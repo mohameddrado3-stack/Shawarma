@@ -25,7 +25,10 @@ export class App {
     this.screens.render(splashPage);
     this.router.subscribe(route => this.render(route));
     lifecycle.subscribe(event => {
-      if (event === 'pause') audio.pause();
+      if (event === 'pause') {
+        audio.pause();
+        void this.artStudio?.flushAutosave().catch(() => undefined);
+      }
       if (event === 'resume') audio.resume();
     });
     lifecycle.start();

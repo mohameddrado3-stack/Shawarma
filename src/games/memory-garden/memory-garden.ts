@@ -316,7 +316,6 @@ export class MemoryGardenGame {
     if (this.previewTimer !== null) window.clearTimeout(this.previewTimer);
     this.previewTimer = null;
     this.previewCardIds.clear();
-    this.previewKind = null;
   }
 
   private isInputLocked(): boolean {

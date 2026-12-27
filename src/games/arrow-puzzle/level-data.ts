@@ -25,7 +25,7 @@ function createArrowStage(stage:number):ArrowPuzzleLevel{
   const bendA=((stage%3)-1)*0.45,bendB=(stage%4)*0.3,bendC=((stage%5)-2)*0.25;
   const rotation=(stage-1)%4;
   const chain=[
-    makeArrow(1,[{x:10,y:30},{x:23,y:30},{x:36,y:28+bendA},{x:50,y:30}],'right',stage,rotation),
+    makeArrow(1,[{x:40,y:30},{x:48,y:30},{x:56,y:28+bendA},{x:65,y:30}],'right',stage,rotation),
     makeArrow(2,[{x:70,y:75},{x:70,y:58},{x:70+bendB,y:42},{x:70,y:20}],'up',stage,rotation),
     makeArrow(3,[{x:94,y:10},{x:82,y:10+bendC},{x:70,y:10},{x:60,y:10}],'left',stage,rotation),
     makeArrow(4,[{x:30,y:4},{x:30,y:10},{x:28.5+bendA,y:18},{x:30,y:24}],'down',stage,rotation),

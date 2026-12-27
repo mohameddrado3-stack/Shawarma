@@ -5,3 +5,5 @@
 @import './responsive.css';
 @import '../ui/notifications/toast.css';
 @import '../games/art-studio/styles/art-studio.css';
+
+@import '../games/ball-sort/styles/ball-sort.css';

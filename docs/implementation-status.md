@@ -85,16 +85,18 @@
 
 ## الفحوصات
 آخر تشغيل ناجح موثق على `develop`:
-- GitHub Actions run #164.
+- GitHub Actions run #176.
 - 87 اختبارًا ناجحًا عبر 22 ملف اختبار.
 - TypeScript check نجح.
 - Vite production build نجح.
 
 ## Android APK
-- Workflow بناء Debug APK موجود.
-- تشغيل Android APK رقم 12 على فرع `main` نجح، وتم رفع Artifact باسم `shawarma-debug-apk`.
-- هذا الـAPK من النسخة المستقرة `main` وليس من كود الألعاب الأحدث في `develop`.
-- يلزم بناء APK من `develop` بعد إكمال مراجعة الألعاب، ثم اختباره على جهاز Android فعلي.
+- Workflow بناء Debug APK يعمل يدويًا وعلى تغييرات الكود المحددة في `develop`.
+- GitHub Actions Android APK run #5 نجح من فرع `develop` عند commit `fc01e115fb6773b4376e1ba14d6692b28cad4274`.
+- Gradle أعلن `BUILD SUCCESSFUL`، وتم رفع Artifact باسم `shawarma-debug-apk`، بحجم 4,591,677 bytes (حوالي 4.59 MB).
+- تم تنزيل الـArtifact وفحص محتواه: يحتوي على `app-debug.apk` بحجم 4,963,468 bytes، وملف Capacitor config به `appId: com.shawarma.midnight` و`appName: شاورما`.
+- فُحصت أصول التطبيق المجمعة داخل APK، وظهرت فيها واجهات ومفاتيح الألعاب الأربع: Art Studio وBall Sort وMemory Garden وArrow Puzzle.
+- هذا يؤكد سلامة إنشاء الحزمة وضم أصول التطبيق، لكنه لا يثبت أن التطبيق يعمل بلا أخطاء على كل جهاز. ما زال يلزم تثبيته وتجربة اللمس والصوت والحفظ والأداء على Android فعلي.
 
 ## قرارات لا تزال مفتوحة
 - عدد تحديات Art Studio وطريقة تقييمها.

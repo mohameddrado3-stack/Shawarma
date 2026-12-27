@@ -1,0 +1,65 @@
+export type ArtTool =
+  | 'pencil'
+  | 'soft-brush'
+  | 'thick-brush'
+  | 'eraser'
+  | 'fill'
+  | 'eyedropper'
+  | 'line'
+  | 'rectangle'
+  | 'ellipse';
+
+export type BrushTool = Extract<ArtTool, 'pencil' | 'soft-brush' | 'thick-brush' | 'eraser'>;
+export type ShapeTool = Extract<ArtTool, 'line' | 'rectangle' | 'ellipse'>;
+
+export interface ArtPoint {
+  x: number;
+  y: number;
+}
+
+export interface BrushSettings {
+  color: string;
+  size: number;
+  opacity: number;
+  tool: BrushTool;
+}
+
+export interface LayerView {
+  id: string;
+  name: string;
+  visible: boolean;
+  opacity: number;
+  active: boolean;
+}
+
+export interface SavedLayer {
+  id: string;
+  name: string;
+  visible: boolean;
+  opacity: number;
+  bitmap: Blob;
+}
+
+export interface SavedArtProject {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  activeLayerId: string;
+  layers: SavedLayer[];
+  thumbnail: Blob;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type CanvasPreset = 'square' | 'portrait' | 'landscape' | 'custom';
+
+export const CANVAS_PRESETS: Record<Exclude<CanvasPreset, 'custom'>, { width: number; height: number }> = {
+  square: { width: 1024, height: 1024 },
+  portrait: { width: 960, height: 1280 },
+  landscape: { width: 1280, height: 960 }
+};
+
+export const MAX_CANVAS_DIMENSION = 2048;
+export const MIN_CANVAS_DIMENSION = 256;
+export const MAX_LAYERS = 12;

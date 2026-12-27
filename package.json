@@ -1,25 +1,28 @@
 {
   "name": "shawarma",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
+  "engines": { "node": ">=24.0.0" },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
+    "check": "npm run test && npm run build",
+    "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:open": "cap open android"
   },
   "dependencies": {
-    "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3",
-    "@types/node": "^24.0.0",
-    "typescript": "~5.8.3",
-    "vite": "^6.3.5",
-    "vitest": "^3.2.4"
+    "@capacitor/cli": "^9.2.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

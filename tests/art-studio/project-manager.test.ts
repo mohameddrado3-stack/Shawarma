@@ -1,10 +1,8 @@
+import 'fake-indexeddb/auto';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { ProjectManager } from '../../src/games/art-studio/project-manager';
 
-const canUseIndexedDb = typeof indexedDB !== 'undefined';
-const suite = canUseIndexedDb ? describe : describe.skip;
-
-suite('Art Studio IndexedDB project storage', () => {
+describe('Art Studio IndexedDB project storage', () => {
   const manager = new ProjectManager();
   const testNamePrefix = 'اختبار تخزين شاورما ';
 

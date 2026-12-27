@@ -146,9 +146,9 @@ export class App {
       });
     });
 
-    this.root.querySelectorAll<HTMLButtonElement>('[data-memory-mode]').forEach(button => {
+    this.root.querySelectorAll<HTMLButtonElement>('[data-memory-mode-select]').forEach(button => {
       button.addEventListener('click', () => {
-        const mode = button.dataset.memoryMode === 'timed' ? 'timed' : 'normal';
+        const mode = button.dataset.memoryModeSelect === 'timed' ? 'timed' : 'normal';
         audio.play('tap');
         this.router.navigate({ name: 'stages', gameId: 'memory-garden', mode });
       });

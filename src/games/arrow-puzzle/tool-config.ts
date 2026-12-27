@@ -1,0 +1,4 @@
+export const ARROW_TOOL_USES=2;
+export const ARROW_STARTING_HEARTS=3;
+export const ARROW_HINT_PREVIEW_MS=1400;
+export const ARROW_MOVE_ANIMATION_MS=420;

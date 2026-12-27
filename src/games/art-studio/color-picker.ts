@@ -51,3 +51,39 @@ export const ART_PALETTE = [
   '#5c9e9a', '#7e9cce', '#b4c8ec', '#9caa7b', '#6d7f59',
   '#ffffff', '#d6d6dc', '#888895', '#42424d', '#171722'
 ] as const;
+
+export function hsvToHex(hue: number, saturation: number, value = 1): string {
+  const h = ((Number.isFinite(hue) ? hue : 0) % 360 + 360) % 360;
+  const s = Math.min(1, Math.max(0, Number.isFinite(saturation) ? saturation : 0));
+  const v = Math.min(1, Math.max(0, Number.isFinite(value) ? value : 1));
+  const chroma = v * s;
+  const sector = h / 60;
+  const secondary = chroma * (1 - Math.abs((sector % 2) - 1));
+  const offset = v - chroma;
+  const rgb = sector < 1 ? [chroma, secondary, 0] :
+    sector < 2 ? [secondary, chroma, 0] :
+    sector < 3 ? [0, chroma, secondary] :
+    sector < 4 ? [0, secondary, chroma] :
+    sector < 5 ? [secondary, 0, chroma] :
+    [chroma, 0, secondary];
+  return rgbaToHex({
+    r: Math.round(((rgb[0] ?? 0) + offset) * 255),
+    g: Math.round(((rgb[1] ?? 0) + offset) * 255),
+    b: Math.round(((rgb[2] ?? 0) + offset) * 255),
+    a: 1
+  });
+}
+
+export function pointToColorWheel(
+  clientX: number,
+  clientY: number,
+  rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
+): string {
+  const radius = Math.min(rect.width, rect.height) / 2;
+  if (radius <= 0) return '#ffffff';
+  const dx = clientX - (rect.left + rect.width / 2);
+  const dy = clientY - (rect.top + rect.height / 2);
+  const hue = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+  const saturation = Math.min(1, Math.hypot(dx, dy) / radius);
+  return hsvToHex(hue, saturation, 1);
+}

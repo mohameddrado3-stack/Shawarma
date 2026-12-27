@@ -3,4 +3,4 @@
 @import './typography.css';
 @import './global.css';
 @import './responsive.css';
-@import '../ui/notifications/toast.css';
+@import '../ui/notifications/toast.css';\n@import '../games/art-studio/styles/art-studio.css';

@@ -68,7 +68,7 @@ export function normalizeMemorySession(
     quickPeeksRemaining: mode === 'timed' ? Math.min(MEMORY_TOOL_USES, boundedInteger(saved.quickPeeksRemaining, MEMORY_TOOL_USES, MEMORY_TOOL_USES)) : 0,
     freezeTimeRemaining: mode === 'timed' ? Math.min(MEMORY_TOOL_USES, boundedInteger(saved.freezeTimeRemaining, MEMORY_TOOL_USES, MEMORY_TOOL_USES)) : 0,
     freezeMs: mode === 'timed' ? Math.min(5000, boundedInteger(saved.freezeMs, 0, 5000)) : 0,
-    complete: Boolean(saved.complete) || matchedPairIds.length === level.pairCount
+    complete: matchedPairIds.length === level.pairCount
   };
 }
 

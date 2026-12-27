@@ -356,6 +356,7 @@ export class ArtStudio {
         this.renderLayers();
         this.syncLayerOpacity();
         this.updateHistoryButtons();
+        this.markDirty();
       });
     });
 

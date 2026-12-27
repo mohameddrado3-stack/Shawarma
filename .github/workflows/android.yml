@@ -20,8 +20,11 @@ jobs:
       - run: npx cap add android
         continue-on-error: true
       - run: npx cap sync android
-      - uses: android-actions/setup-android@v3
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: android-actions/setup-android@v4
+      - name: Install Capacitor 7 Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build debug APK
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: shawarma-debug-apk

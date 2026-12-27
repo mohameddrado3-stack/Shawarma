@@ -2,7 +2,7 @@ import { audio } from '../../core/audio-manager';
 import { showToast } from '../../ui/notifications/toast';
 import { BRUSH_PRESETS, defaultBrushSettings } from './brush-tools';
 import { CanvasControls } from './canvas-controls';
-import { ART_PALETTE } from './color-picker';
+import { ART_PALETTE, pointToColorWheel } from './color-picker';
 import { ArtChallenges } from './challenges';
 import { DrawingEngine } from './drawing-engine';
 import { renderGallery } from './gallery';
@@ -108,7 +108,7 @@ export class ArtStudio {
 
           <section class="art-controls-panel">
             <div class="art-control-top">
-              <label class="art-control-field"><span>اللون</span><input type="color" id="art-color" value="${this.brush.color}" /></label>
+              <label class="art-control-field"><span>اللون</span><div class="art-color-pickers"><input type="color" id="art-color" value="${this.brush.color}" /><button type="button" class="art-color-wheel" id="art-color-wheel" aria-label="عجلة اختيار الألوان"></button></div></label>
               <label class="art-control-field art-range-field"><span>حجم الفرشاة <output id="art-size-output">${this.brush.size}</output></span><input type="range" id="art-size" min="1" max="96" value="${this.brush.size}" /></label>
               <label class="art-control-field art-range-field"><span>الشفافية <output id="art-opacity-output">${Math.round(this.brush.opacity * 100)}%</output></span><input type="range" id="art-opacity" min="5" max="100" value="${Math.round(this.brush.opacity * 100)}" /></label>
             </div>
@@ -201,6 +201,23 @@ export class ArtStudio {
     this.root.querySelector<HTMLInputElement>('#art-color')?.addEventListener('input', event => {
       this.setColor((event.currentTarget as HTMLInputElement).value);
     });
+    const colorWheel = this.root.querySelector<HTMLButtonElement>('#art-color-wheel');
+    let wheelDragging = false;
+    const pickWheelColor = (event: PointerEvent): void => {
+      if (!colorWheel) return;
+      const rect = colorWheel.getBoundingClientRect();
+      this.setColor(pointToColorWheel(event.clientX, event.clientY, rect));
+    };
+    colorWheel?.addEventListener('pointerdown', event => {
+      wheelDragging = true;
+      colorWheel.setPointerCapture(event.pointerId);
+      pickWheelColor(event);
+    });
+    colorWheel?.addEventListener('pointermove', event => {
+      if (wheelDragging) pickWheelColor(event);
+    });
+    colorWheel?.addEventListener('pointerup', () => { wheelDragging = false; });
+    colorWheel?.addEventListener('pointercancel', () => { wheelDragging = false; });
     this.root.querySelector<HTMLInputElement>('#art-size')?.addEventListener('input', event => {
       this.brush.size = Number((event.currentTarget as HTMLInputElement).value);
       this.setOutput('#art-size-output', String(this.brush.size));
@@ -327,6 +344,7 @@ export class ArtStudio {
     this.brush.color = color;
     const input = this.root.querySelector<HTMLInputElement>('#art-color');
     if (input) input.value = color;
+    this.root.querySelector<HTMLButtonElement>('#art-color-wheel')?.style.setProperty('--selected-color', color);
     this.root.querySelectorAll<HTMLElement>('[data-art-color]').forEach(button => {
       button.classList.toggle('is-active', button.dataset.artColor === color);
     });

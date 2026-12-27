@@ -54,6 +54,7 @@ export class ProjectManager {
     const database = await this.openDatabase();
     const now = Date.now();
     const project: SavedArtProject = {
+      schemaVersion: 1,
       id: input.id ?? createId(),
       name: input.name.trim().slice(0, 48) || 'رسمة جديدة',
       width: this.validateDimension(input.width),
@@ -66,6 +67,26 @@ export class ProjectManager {
     };
     if (project.layers.length === 0 || project.layers.length > 12) {
       throw new Error('عدد طبقات المشروع غير صالح');
+    }
+    const layerIds = new Set<string>();
+    for (const layer of project.layers) {
+      if (
+        !layer.id ||
+        typeof layer.name !== 'string' ||
+        !layer.name.trim() ||
+        typeof layer.visible !== 'boolean' ||
+        !Number.isFinite(layer.opacity) ||
+        layer.opacity < 0 ||
+        layer.opacity > 1 ||
+        !(layer.bitmap instanceof Blob) ||
+        layerIds.has(layer.id)
+      ) {
+        throw new Error('بيانات إحدى طبقات الرسمة غير صالحة');
+      }
+      layerIds.add(layer.id);
+    }
+    if (!layerIds.has(project.activeLayerId)) {
+      throw new Error('الطبقة النشطة مش موجودة في المشروع');
     }
     const transaction = database.transaction(STORE_NAME, 'readwrite');
     transaction.objectStore(STORE_NAME).put(project);
@@ -94,7 +115,11 @@ export class ProjectManager {
       transaction.objectStore(STORE_NAME).get(id)
     );
     await completed;
-    return record ?? null;
+    if (!record) return null;
+    if (record.schemaVersion !== 1 || !Array.isArray(record.layers)) {
+      throw new Error('إصدار ملف الرسمة غير مدعوم');
+    }
+    return record;
   }
 
   async deleteProject(id: string): Promise<boolean> {
@@ -170,7 +195,14 @@ export class ProjectManager {
           store.createIndex('updatedAt', 'updatedAt', { unique: false });
         }
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        const database = request.result;
+        database.onversionchange = () => {
+          database.close();
+          this.database = null;
+        };
+        resolve(database);
+      };
       request.onerror = () => {
         this.database = null;
         reject(request.error ?? new Error('تعذر فتح معرض الرسومات'));

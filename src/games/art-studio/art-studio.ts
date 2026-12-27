@@ -80,6 +80,7 @@ export class ArtStudio {
         <button type="button" class="art-icon-button" data-art-home aria-label="الرئيسية" title="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></button>
         <div class="art-project-heading"><span class="art-eyebrow">ART STUDIO</span><input id="art-project-name" maxlength="48" value="${this.escapeHtml(this.projectName)}" aria-label="اسم الرسمة" /></div>
         <div class="art-header-actions">
+          <button type="button" class="art-icon-button" data-art-new title="رسمة جديدة" aria-label="رسمة جديدة">＋</button>
           <button type="button" class="art-icon-button" data-art-gallery title="المعرض" aria-label="المعرض">▦</button>
           <button type="button" class="art-icon-button" data-art-save title="حفظ الرسمة" aria-label="حفظ الرسمة">⌑</button>
           <button type="button" class="art-icon-button" data-art-export title="تصدير PNG" aria-label="تصدير PNG">⇩</button>
@@ -179,6 +180,7 @@ export class ArtStudio {
   private bindControls(): void {
     this.root.querySelector('[data-art-home]')?.addEventListener('click', () => void this.leaveStudio());
     this.root.querySelector('[data-art-gallery]')?.addEventListener('click', () => void this.openGallery());
+    this.root.querySelector('[data-art-new]')?.addEventListener('click', () => void this.startNewProject());
     this.root.querySelector('[data-art-save]')?.addEventListener('click', () => void this.saveProject(true));
     this.root.querySelector('[data-art-export]')?.addEventListener('click', () => void this.exportPng());
 

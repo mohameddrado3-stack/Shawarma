@@ -462,11 +462,14 @@ export class ArtStudio {
 
   private mergeLayer(): void {
     const upperId = this.layers.activeLayer.id;
+    const activeIndex = this.layers.getLayers().findIndex(layer => layer.id === upperId);
+    const lowerId = activeIndex > 0 ? this.layers.getLayers()[activeIndex - 1]?.id : undefined;
     if (!this.layers.mergeActiveDown()) {
       showToast('اختاري طبقة فوق طبقة تانية عشان ندمجها.');
       return;
     }
     this.engine?.clearHistory(upperId);
+    if (lowerId) this.engine?.clearHistory(lowerId);
     this.engine?.render();
     this.renderLayers();
     this.updateHistoryButtons();

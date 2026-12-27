@@ -28,6 +28,7 @@ const FILL_TOLERANCE = 26;
 export class DrawingEngine {
   private stroke: StrokeGesture | null = null;
   private shape: ShapeGesture | null = null;
+  private committing = false;
   private readonly histories = new Map<string, LayerHistory>();
   private readonly compositeContext: CanvasRenderingContext2D;
   private readonly previewContext: CanvasRenderingContext2D;
@@ -50,7 +51,7 @@ export class DrawingEngine {
   }
 
   get toolInProgress(): boolean {
-    return this.stroke !== null || this.shape !== null;
+    return this.stroke !== null || this.shape !== null || this.committing;
   }
 
   get activeLayerId(): string {
@@ -82,16 +83,21 @@ export class DrawingEngine {
     const gesture = this.stroke;
     if (!gesture) return false;
     this.stroke = null;
+    this.committing = true;
     this.clearPreview();
-    const layer = this.layers.getLayer(gesture.layerId);
-    if (!layer) return false;
-    const context = layer.canvas.getContext('2d');
-    if (!context) return false;
-    const snapshot = await gesture.snapshot;
-    this.pushUndo(gesture.layerId, snapshot);
-    this.drawStroke(context, gesture.points, gesture.settings);
-    this.render();
-    return true;
+    try {
+      const layer = this.layers.getLayer(gesture.layerId);
+      if (!layer) return false;
+      const context = layer.canvas.getContext('2d');
+      if (!context) return false;
+      const snapshot = await gesture.snapshot;
+      this.pushUndo(gesture.layerId, snapshot);
+      this.drawStroke(context, gesture.points, gesture.settings);
+      this.render();
+      return true;
+    } finally {
+      this.committing = false;
+    }
   }
 
   beginShape(tool: ShapeTool, start: ArtPoint, settings: BrushSettings): void {
@@ -119,15 +125,20 @@ export class DrawingEngine {
     const gesture = this.shape;
     if (!gesture) return false;
     this.shape = null;
+    this.committing = true;
     this.clearPreview();
-    const layer = this.layers.getLayer(gesture.layerId);
-    const context = layer?.canvas.getContext('2d');
-    if (!layer || !context) return false;
-    const snapshot = await gesture.snapshot;
-    this.pushUndo(gesture.layerId, snapshot);
-    this.drawShape(context, gesture.tool, gesture.start, gesture.end, gesture.settings);
-    this.render();
-    return true;
+    try {
+      const layer = this.layers.getLayer(gesture.layerId);
+      const context = layer?.canvas.getContext('2d');
+      if (!layer || !context) return false;
+      const snapshot = await gesture.snapshot;
+      this.pushUndo(gesture.layerId, snapshot);
+      this.drawShape(context, gesture.tool, gesture.start, gesture.end, gesture.settings);
+      this.render();
+      return true;
+    } finally {
+      this.committing = false;
+    }
   }
 
   cancelGesture(): void {

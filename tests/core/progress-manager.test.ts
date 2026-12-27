@@ -39,6 +39,16 @@ describe('ProgressManager', () => {
     expect(manager.getCompletedCount()).toBe(2);
   });
 
+  it('records completion without inventing a star rating when none is defined', () => {
+    const store = new SafeStorage(createMemoryStorage());
+    const manager = new ProgressManager(store);
+    manager.completeStage('ball-sort', 1);
+    const game = manager.getGame('ball-sort');
+    expect(game.completedStages).toEqual([1]);
+    expect(game.unlockedStage).toBe(2);
+    expect(game.bestStars).toEqual({});
+  });
+
   it('ignores invalid stage numbers', () => {
     const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
     manager.completeStage('memory-garden', 0, 3);

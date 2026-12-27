@@ -8,8 +8,8 @@ export function gamePage(game: GameInfo): string {
     ? `<button class="primary-button" data-art-open>ابدئي الرسم</button>
        <button class="secondary-button" data-art-gallery>معرض رسوماتك</button>`
     : game.id === 'memory-garden'
-      ? `<button class="primary-button" data-memory-mode="normal">ابدئي بهدوء</button>
-         <button class="secondary-button" data-memory-mode="timed">تحدي الوقت</button>`
+      ? `<button class="primary-button" data-memory-mode-select="normal">ابدئي بهدوء</button>
+         <button class="secondary-button" data-memory-mode-select="timed">تحدي الوقت</button>`
       : `<button class="primary-button" data-show-stages="${game.id}">عرض المراحل</button>
          <button class="secondary-button" disabled aria-disabled="true">اللعبة قيد التنفيذ</button>`;
   const footer = game.id === 'art-studio'

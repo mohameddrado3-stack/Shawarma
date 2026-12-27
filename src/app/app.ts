@@ -30,7 +30,7 @@ export class App {
       if (event === 'pause') {
         audio.pause();
         void this.artStudio?.flushAutosave().catch(() => undefined);
-        this.ballSort?.destroy();
+        this.ballSort?.flushSave();
       }
       if (event === 'resume') audio.resume();
     });

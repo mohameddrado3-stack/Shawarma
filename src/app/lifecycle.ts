@@ -2,11 +2,11 @@ export type AppLifecycleEvent = 'active' | 'inactive' | 'resume' | 'pause';
 
 export class AppLifecycle {
   private readonly listeners = new Set<(event: AppLifecycleEvent) => void>();
-  private active = !document.hidden;
+  private active = typeof document !== 'undefined' && !document.hidden;
   private started = false;
 
   start(): void {
-    if (this.started) return;
+    if (this.started || typeof document === 'undefined') return;
     this.started = true;
     document.addEventListener('visibilitychange', this.onVisibilityChange);
     window.addEventListener('pagehide', this.onPageHide);
@@ -14,12 +14,11 @@ export class AppLifecycle {
   }
 
   stop(): void {
-    if (!this.started) return;
+    if (!this.started || typeof document === 'undefined') return;
     this.started = false;
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
     window.removeEventListener('pagehide', this.onPageHide);
     window.removeEventListener('pageshow', this.onPageShow);
-    this.listeners.clear();
   }
 
   subscribe(listener: (event: AppLifecycleEvent) => void): () => void {

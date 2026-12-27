@@ -19,7 +19,7 @@ export interface MemoryGardenActions {
 
 const MISMATCH_DELAY = 850;
 const HINT_PREVIEW_DELAY = 1250;
-const QUICK_PEEK_DELAY = 1700;
+const QUICK_PEEK_DELAY = 2000;
 const FREEZE_DURATION = 5000;
 
 const HOME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg>';
@@ -273,7 +273,7 @@ export class MemoryGardenGame {
     const pairCards = this.level.cards.filter(card => card.pairId === availablePair.pairId);
     if (pairCards.length !== 2) return;
     this.session.hintsRemaining--;
-    this.showPreview(pairCards.map(card => card.id), 'hint', HINT_PREVIEW_DELAY);
+    this.showPreview(pairCards.map(card => card.id), HINT_PREVIEW_DELAY);
     audio.play('open');
     this.persist();
     this.render();
@@ -285,7 +285,7 @@ export class MemoryGardenGame {
     const matched = new Set(snapshot.matchedPairIds);
     const available = this.level.cards.filter(card => !matched.has(card.pairId)).map(card => card.id);
     this.session.quickPeeksRemaining--;
-    this.showPreview(available, 'peek', QUICK_PEEK_DELAY);
+    this.showPreview(available, QUICK_PEEK_DELAY);
     audio.play('open');
     this.persist();
     this.render();
@@ -301,7 +301,7 @@ export class MemoryGardenGame {
     this.render();
   }
 
-  private showPreview(cardIds: number[], kind: 'hint' | 'peek', duration: number): void {
+  private showPreview(cardIds: number[], duration: number): void {
     this.clearPreview();
     this.previewCardIds = new Set(cardIds);
     this.previewTimer = window.setTimeout(() => {

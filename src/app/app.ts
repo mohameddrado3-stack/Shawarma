@@ -9,11 +9,13 @@ import { splashPage } from '../ui/pages/splash-page';
 import { gamePage } from '../ui/pages/game-page';
 import { stagesPage } from '../ui/pages/stages-page';
 import { settingsPage } from '../ui/pages/settings-page';
+import { ArtStudio } from '../games/art-studio/art-studio';
 
 export class App {
   private readonly router = new Router();
   private readonly screens: ScreenManager;
   private welcomeTimer = 0;
+  private artStudio: ArtStudio | null = null;
 
   constructor(private readonly root: HTMLElement) {
     this.screens = new ScreenManager(root);
@@ -36,8 +38,12 @@ export class App {
 
   private render(route: AppRoute): void {
     window.clearTimeout(this.welcomeTimer);
-    let page: () => string = homePage;
+    if (this.artStudio) {
+      this.artStudio.destroy();
+      this.artStudio = null;
+    }
 
+    let page: () => string = homePage;
     if (route.name === 'settings') page = settingsPage;
     if (route.name === 'game') {
       const game = games.find(item => item.id === route.gameId);
@@ -86,6 +92,26 @@ export class App {
         this.router.navigate({ name: 'stages', gameId: game.id });
       });
     });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-art-open]').forEach(button => {
+      button.addEventListener('click', () => {
+        audio.play('open');
+        this.openArtStudio(false);
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-art-gallery]').forEach(button => {
+      button.addEventListener('click', () => {
+        audio.play('open');
+        this.openArtStudio(true);
+      });
+    });
+  }
+
+  private openArtStudio(openGallery: boolean): void {
+    this.artStudio?.destroy();
+    this.artStudio = new ArtStudio(this.root, () => this.router.home());
+    this.artStudio.mount(openGallery);
   }
 
   private bindSettings(): void {

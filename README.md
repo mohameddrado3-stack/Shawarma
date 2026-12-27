@@ -51,8 +51,9 @@ npm run android:open
 - Ball Sort يحتوي على 100 مرحلة ثابتة وقواعد النقل والأدوات والحفظ المحلي والتحقق من حلول المراحل.
 - Memory Garden يحتوي على وضع عادي ووضع وقت، ومراحل متدرجة إلى 24 بطاقة، ورسومات أصلية، وأدوات وحفظ وتقييم محلي.
 - Arrow Puzzle يحتوي على 20 مرحلة قابلة للحل، وتصادم مستمر لمسار خروج جسم السهم، وقلوب وأدوات وحفظ محلي وتحكم بالتكبير والتحريك.
-- آخر فحص ناجح على develop هو GitHub Actions #164: 87 اختبارًا عبر 22 ملفًا، وTypeScript check، وVite production build.
-- تشغيل Android APK رقم 12 نجح على main وتم رفع Artifact؛ هذا APK لا يحتوي على أحدث تطويرات develop.
+- آخر فحص ناجح على develop هو GitHub Actions #176: 87 اختبارًا عبر 22 ملفًا، وTypeScript check، وVite production build.
+- بناء Android APK رقم 5 نجح من develop، ورفع Artifact باسم shawarma-debug-apk بحجم 4.59 MB. الحزمة: com.shawarma.midnight.
+- الاختبار الآلي للبناء لا يغني عن تثبيت APK وتجربته على جهاز Android فعلي.
 
 لا تعتبر أي لعبة مكتملة نهائيًا قبل الاختبار الفعلي على Android، بالإضافة إلى الاختبارات الآلية.
 

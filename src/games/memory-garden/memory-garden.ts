@@ -296,7 +296,7 @@ export class MemoryGardenGame {
     this.session.freezeTimeRemaining--;
     this.session.freezeMs = Math.min(10_000, this.session.freezeMs + FREEZE_DURATION);
     audio.play('save');
-    this.feedback('الوقت متجمّد خمس ثواني.');
+    this.feedback('الوقت متجمّد، خدي وقتك في اللعب.');
     this.persist();
     this.render();
   }
@@ -307,7 +307,7 @@ export class MemoryGardenGame {
     this.previewTimer = window.setTimeout(() => {
       this.previewTimer = null;
       this.previewCardIds.clear();
-        this.render();
+      this.render();
     }, duration);
     this.render();
   }

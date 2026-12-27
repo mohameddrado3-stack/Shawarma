@@ -108,8 +108,21 @@ export class MusicEngine {
 
   stop(): void {
     this.stopClock();
-    if (this.master) {
-      try { this.master.disconnect(); } catch { /* Already disconnected. */ }
+    const previousMaster = this.master;
+    const previousContext = this.context;
+    if (previousMaster) {
+      try {
+        if (previousContext) {
+          const now = previousContext.currentTime;
+          previousMaster.gain.cancelScheduledValues(now);
+          previousMaster.gain.setTargetAtTime(0, now, 0.045);
+        }
+      } catch {
+        // The context may already be closed by the platform.
+      }
+      window.setTimeout(() => {
+        try { previousMaster.disconnect(); } catch { /* Already disconnected. */ }
+      }, 240);
     }
     this.master = null;
     this.context = null;

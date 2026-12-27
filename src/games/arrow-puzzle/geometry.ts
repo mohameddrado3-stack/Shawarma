@@ -140,7 +140,118 @@ export function getArrowExitTranslation(arrow: ArrowEntity,width: number,height:
   const direction=directionVector(arrow.direction), distance=getArrowExitDistance(arrow,width,height);
   return {x:direction.x*distance,y:direction.y*distance};
 }
-export function arrowShapesOverlap(first: ArrowEntity,second: ArrowEntity): boolean {
-  const clearance=(first.width+second.width)/2;
-  return arrowBodySegments(first).some(a=>arrowBodySegments(second).some(b=>segmentToSegmentDistance(a,b)<=clearance+EPSILON));
+function polygonEdges(polygon: Point2D[]): Segment2D[] {
+  return polygon.map((point, index) => ({
+    a: point,
+    b: polygon[(index + 1) % polygon.length]!
+  }));
+}
+
+function convexHull(points: Point2D[]): Point2D[] {
+  const sorted = [...points]
+    .map(point => ({ x: point.x, y: point.y }))
+    .sort((a, b) => a.x - b.x || a.y - b.y);
+  const unique = sorted.filter((point, index) =>
+    index === 0 || Math.hypot(point.x - sorted[index - 1]!.x, point.y - sorted[index - 1]!.y) > EPSILON
+  );
+  if (unique.length <= 2) return unique;
+
+  const lower: Point2D[] = [];
+  for (const point of unique) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2]!, lower[lower.length - 1]!, point) <= EPSILON) lower.pop();
+    lower.push(point);
+  }
+
+  const upper: Point2D[] = [];
+  for (let index = unique.length - 1; index >= 0; index--) {
+    const point = unique[index]!;
+    while (upper.length >= 2 && cross(upper[upper.length - 2]!, upper[upper.length - 1]!, point) <= EPSILON) upper.pop();
+    upper.push(point);
+  }
+  lower.pop();
+  upper.pop();
+  return [...lower, ...upper];
+}
+
+function polygonDistance(first: Point2D[], second: Point2D[]): number {
+  if (first.length < 3 || second.length < 3) return Number.POSITIVE_INFINITY;
+  if (pointInPolygon(first[0]!, second) || pointInPolygon(second[0]!, first)) return 0;
+  let minimum = Number.POSITIVE_INFINITY;
+  const firstEdges = polygonEdges(first);
+  const secondEdges = polygonEdges(second);
+  for (const a of firstEdges) {
+    for (const b of secondEdges) {
+      minimum = Math.min(minimum, segmentToSegmentDistance(a, b));
+      if (minimum <= EPSILON) return 0;
+    }
+  }
+  return minimum;
+}
+
+export function polygonsWithinDistance(first: Point2D[], second: Point2D[], clearance = 0): boolean {
+  const safeClearance = Number.isFinite(clearance) ? Math.max(0, clearance) : 0;
+  return polygonDistance(first, second) <= safeClearance + EPSILON;
+}
+
+export function sweptSegmentHitsPolygon(
+  moving: Segment2D,
+  translation: Point2D,
+  stationaryPolygon: Point2D[],
+  clearance: number
+): boolean {
+  const swept = convexHull([
+    moving.a,
+    moving.b,
+    { x: moving.b.x + translation.x, y: moving.b.y + translation.y },
+    { x: moving.a.x + translation.x, y: moving.a.y + translation.y }
+  ]);
+  if (swept.length >= 3) return polygonsWithinDistance(swept, stationaryPolygon, clearance);
+  if (swept.length === 2) return segmentToPolygonDistance({ a: swept[0]!, b: swept[1]! }, stationaryPolygon) <= Math.max(0, clearance) + EPSILON;
+  return swept.length === 1 && pointInPolygon(swept[0]!, stationaryPolygon);
+}
+
+export function sweptPolygonHitsSegment(
+  movingPolygon: Point2D[],
+  translation: Point2D,
+  stationary: Segment2D,
+  clearance: number
+): boolean {
+  const swept = convexHull([
+    ...movingPolygon,
+    ...movingPolygon.map(point => ({ x: point.x + translation.x, y: point.y + translation.y }))
+  ]);
+  if (swept.length >= 3) {
+    return segmentToPolygonDistance(stationary, swept) <= Math.max(0, clearance) + EPSILON;
+  }
+  if (swept.length === 2) return segmentToSegmentDistance(stationary, { a: swept[0]!, b: swept[1]! }) <= Math.max(0, clearance) + EPSILON;
+  return swept.length === 1 && pointToSegmentDistance(swept[0]!, stationary) <= Math.max(0, clearance) + EPSILON;
+}
+
+export function sweptPolygonHitsPolygon(
+  movingPolygon: Point2D[],
+  translation: Point2D,
+  stationaryPolygon: Point2D[],
+  clearance: number
+): boolean {
+  const swept = convexHull([
+    ...movingPolygon,
+    ...movingPolygon.map(point => ({ x: point.x + translation.x, y: point.y + translation.y }))
+  ]);
+  if (swept.length < 3) return false;
+  return polygonsWithinDistance(swept, stationaryPolygon, clearance);
+}
+
+export function arrowShapesOverlap(first: ArrowEntity, second: ArrowEntity): boolean {
+  const clearance = (first.width + second.width) / 2;
+  const firstSegments = arrowBodySegments(first);
+  const secondSegments = arrowBodySegments(second);
+  const firstHead = arrowHeadPoints(first);
+  const secondHead = arrowHeadPoints(second);
+
+  return firstSegments.some(segment =>
+    secondSegments.some(other => segmentToSegmentDistance(segment, other) <= clearance + EPSILON) ||
+    segmentToPolygonDistance(segment, secondHead) <= clearance + EPSILON
+  ) ||
+    secondSegments.some(segment => segmentToPolygonDistance(segment, firstHead) <= clearance + EPSILON) ||
+    polygonsWithinDistance(firstHead, secondHead, clearance);
 }

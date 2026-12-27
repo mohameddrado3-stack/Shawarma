@@ -9,6 +9,9 @@ on:
       - 'index.html'
       - 'package.json'
       - 'capacitor.config.ts'
+      - 'android/**'
+      - 'README.md'
+      - 'docs/android-build.md'
       - '.github/workflows/build-android.yml'
 
 permissions:

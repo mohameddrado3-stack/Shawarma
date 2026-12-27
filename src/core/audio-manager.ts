@@ -71,6 +71,10 @@ class AudioManager {
         previous.currentTime = 0;
       });
     }
+    if (this.pausedByApp) {
+      this.sequencer.stop();
+      return;
+    }
     const context = this.getContext();
     if (!context) return;
     this.sequencer.play(scene, context, this.settings.muted ? 0 : this.settings.musicVolume);
@@ -136,10 +140,27 @@ class AudioManager {
       void this.music.play().catch(() => undefined);
     }
     if (this.context?.state === 'suspended') {
-      void this.context.resume().then(() => this.sequencer.resume()).catch(() => undefined);
+      void this.context.resume().then(() => this.resumeScene()).catch(() => undefined);
     } else {
-      this.sequencer.resume();
+      this.resumeScene();
     }
+  }
+
+  private resumeScene(): void {
+    if (this.currentScene) {
+      const context = this.context ?? this.getContext();
+      if (context && this.sequencer.currentScene !== this.currentScene) {
+        this.sequencer.play(
+          this.currentScene,
+          context,
+          this.settings.muted ? 0 : this.settings.musicVolume
+        );
+      } else {
+        this.sequencer.resume();
+      }
+      return;
+    }
+    this.sequencer.resume();
   }
 
   play(effect: 'tap' | 'open' | 'blocked' | 'success' | 'save' = 'tap'): void {

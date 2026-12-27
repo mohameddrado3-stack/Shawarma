@@ -1,5 +1,12 @@
 import { projects, type ProjectSummary } from './project-manager';
 
+const thumbnailUrls = new Set<string>();
+
+function releaseThumbnailUrls(): void {
+  thumbnailUrls.forEach(url => URL.revokeObjectURL(url));
+  thumbnailUrls.clear();
+}
+
 export interface GalleryActions {
   onOpen: (id: string) => void;
   onBack: () => void;
@@ -7,6 +14,7 @@ export interface GalleryActions {
 }
 
 export async function renderGallery(container: HTMLElement, actions: GalleryActions): Promise<void> {
+  releaseThumbnailUrls();
   container.innerHTML = `
     <main class="art-gallery-screen">
       <header class="art-gallery-header">
@@ -22,11 +30,6 @@ export async function renderGallery(container: HTMLElement, actions: GalleryActi
 
   container.querySelector('[data-gallery-back]')?.addEventListener('click', actions.onBack);
   container.querySelector('[data-gallery-new]')?.addEventListener('click', actions.onNew);
-
-  const previousImages = [...container.querySelectorAll<HTMLImageElement>('.art-gallery-thumb')];
-  previousImages.forEach(image => {
-    if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src);
-  });
 
   const status = container.querySelector<HTMLElement>('[data-gallery-status]');
   const grid = container.querySelector<HTMLElement>('[data-gallery-grid]');
@@ -50,8 +53,14 @@ export async function renderGallery(container: HTMLElement, actions: GalleryActi
       const image = card?.querySelector<HTMLImageElement>('.art-gallery-thumb');
       if (image) {
         const thumbnailUrl = URL.createObjectURL(record.thumbnail);
+        thumbnailUrls.add(thumbnailUrl);
         image.src = thumbnailUrl;
-        image.addEventListener('load', () => URL.revokeObjectURL(thumbnailUrl), { once: true });
+        const release = (): void => {
+          URL.revokeObjectURL(thumbnailUrl);
+          thumbnailUrls.delete(thumbnailUrl);
+        };
+        image.addEventListener('load', release, { once: true });
+        image.addEventListener('error', release, { once: true });
       }
       card?.querySelector('[data-project-open]')?.addEventListener('click', () => actions.onOpen(record.id));
       card?.querySelector('[data-project-delete]')?.addEventListener('click', async () => {

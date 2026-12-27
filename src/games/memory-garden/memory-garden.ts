@@ -9,7 +9,7 @@ import {
   saveMemorySession
 } from './session-store';
 import { getMemoryBestRecord, saveMemoryBestRecord } from './record-store';
-import type { MemoryMode, MemorySession } from './types';
+import type { MemoryGardenLevel, MemoryMode, MemorySession } from './types';
 
 export interface MemoryGardenActions {
   onHome: () => void;
@@ -28,7 +28,7 @@ const PEEK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.
 const FREEZE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4 6l16 12M20 6 4 18M7 3l5 4 5-4M7 21l5-4 5 4"/></svg>';
 
 export class MemoryGardenGame {
-  private readonly level;
+  private readonly level: MemoryGardenLevel;
   private readonly engine: MatchingEngine;
   private session: MemorySession;
   private mismatchTimer: number | null = null;
@@ -39,8 +39,7 @@ export class MemoryGardenGame {
   private paused = false;
   private disposed = false;
   private previewCardIds = new Set<number>();
-  private previewKind: 'hint' | 'peek' | null = null;
-  private bestRecord = getMemoryBestRecord(1, 'normal');
+  private bestRecord: ReturnType<typeof getMemoryBestRecord>;
   private isNewBest = false;
 
   constructor(
@@ -102,7 +101,6 @@ export class MemoryGardenGame {
     const snapshot = this.engine.snapshot();
     const revealed = new Set(snapshot.revealedIds);
     const matched = new Set(snapshot.matchedPairIds);
-    const columns = this.level.pairCount <= 5 ? 4 : 4;
     const tools = this.mode === 'timed' ? this.renderTools() : '';
     const modeLabel = this.mode === 'timed' ? 'تحدي الوقت' : 'من غير وقت';
     const timerLabel = this.mode === 'timed'
@@ -129,7 +127,7 @@ export class MemoryGardenGame {
         </section>
 
         <section class="memory-board-frame">
-          <div class="memory-card-grid memory-layout-${this.level.layoutVariant}" id="memory-card-grid" style="--memory-columns:${columns}" aria-label="بطاقات حديقة الذاكرة">
+          <div class="memory-card-grid memory-layout-${this.level.layoutVariant}" id="memory-card-grid" aria-label="بطاقات حديقة الذاكرة">
             ${this.level.cards.map(card => {
               const isMatched = matched.has(card.pairId);
               const isRevealed = revealed.has(card.id);
@@ -291,12 +289,10 @@ export class MemoryGardenGame {
   private showPreview(cardIds: number[], kind: 'hint' | 'peek', duration: number): void {
     this.clearPreview();
     this.previewCardIds = new Set(cardIds);
-    this.previewKind = kind;
     this.previewTimer = window.setTimeout(() => {
       this.previewTimer = null;
       this.previewCardIds.clear();
-      this.previewKind = null;
-      this.render();
+        this.render();
     }, duration);
     this.render();
   }

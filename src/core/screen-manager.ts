@@ -3,17 +3,23 @@ import { animations } from './animation-manager';
 export type ScreenRenderer = () => string;
 
 export class ScreenManager {
+  private renderVersion = 0;
+
   constructor(private readonly root: HTMLElement) {}
 
-  async show(renderer: ScreenRenderer): Promise<void> {
-    const previous = this.root.firstElementChild;
-    if (previous instanceof HTMLElement) await animations.exit(previous);
+  render(renderer: ScreenRenderer): void {
+    const version = ++this.renderVersion;
     this.root.innerHTML = renderer();
     const current = this.root.firstElementChild;
-    if (current instanceof HTMLElement) await animations.enter(current);
+    if (current instanceof HTMLElement) {
+      requestAnimationFrame(() => {
+        if (version === this.renderVersion) void animations.enter(current);
+      });
+    }
   }
 
   renderImmediately(renderer: ScreenRenderer): void {
+    this.renderVersion += 1;
     this.root.innerHTML = renderer();
   }
 }

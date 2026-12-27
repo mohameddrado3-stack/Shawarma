@@ -1,4 +1,4 @@
-import { storage } from '../../core/storage';
+import { storage, type SafeStorage } from '../../core/storage';
 import type { MemoryBestRecord, MemoryMode } from './types';
 
 type RecordState = {
@@ -8,8 +8,8 @@ type RecordState = {
 
 const RECORD_KEY = 'memory-garden:records';
 
-function readState(): RecordState {
-  const raw = storage.get<unknown>(RECORD_KEY, null);
+function readState(store: Pick<SafeStorage, 'get' | 'set'> = storage): RecordState {
+  const raw = store.get<unknown>(RECORD_KEY, null);
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { schemaVersion: 1, records: {} };
   const candidate = raw as Partial<RecordState>;
   if (candidate.schemaVersion !== 1 || !candidate.records || typeof candidate.records !== 'object' || Array.isArray(candidate.records)) {
@@ -34,12 +34,12 @@ function recordKey(stage: number, mode: MemoryMode): string {
   return mode + ':' + stage;
 }
 
-export function getMemoryBestRecord(stage: number, mode: MemoryMode): MemoryBestRecord | null {
-  return readState().records[recordKey(stage, mode)] ?? null;
+export function getMemoryBestRecord(stage: number, mode: MemoryMode, store: Pick<SafeStorage, 'get' | 'set'> = storage): MemoryBestRecord | null {
+  return readState(store).records[recordKey(stage, mode)] ?? null;
 }
 
-export function saveMemoryBestRecord(next: MemoryBestRecord): { record: MemoryBestRecord; isNewBest: boolean } {
-  const state = readState();
+export function saveMemoryBestRecord(next: MemoryBestRecord, store: Pick<SafeStorage, 'get' | 'set'> = storage): { record: MemoryBestRecord; isNewBest: boolean } {
+  const state = readState(store);
   const key = recordKey(next.stage, next.mode);
   const current = state.records[key];
   const isBetter = !current ||
@@ -50,6 +50,6 @@ export function saveMemoryBestRecord(next: MemoryBestRecord): { record: MemoryBe
         : next.attempts < current.attempts
     ));
   if (isBetter) state.records[key] = { ...next };
-  storage.set(RECORD_KEY, state);
+  store.set(RECORD_KEY, state);
   return { record: state.records[key] ?? next, isNewBest: isBetter };
 }

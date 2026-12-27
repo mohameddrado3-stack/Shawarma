@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { getMemoryGardenLevel } from '../../src/games/memory-garden/level-data';
+import { createMemorySession, normalizeMemorySession } from '../../src/games/memory-garden/session-store';
+
+describe('Memory Garden session validation', () => {
+  it('creates independent normal and timed tool inventories', () => {
+    const level = getMemoryGardenLevel(1);
+    const normal = createMemorySession(level, 'normal');
+    const timed = createMemorySession(level, 'timed');
+    expect(normal.hintsRemaining).toBe(2);
+    expect(normal.quickPeeksRemaining).toBe(2);
+    expect(normal.freezeTimeRemaining).toBe(2);
+    expect(timed.hintsRemaining).toBe(2);
+  });
+
+  it('preserves safe progress and clamps tool counts', () => {
+    const level = getMemoryGardenLevel(3);
+    const card = level.cards[0]!;
+    const saved = {
+      ...createMemorySession(level, 'timed'),
+      matchedPairIds: [0, 0, 1, 99],
+      revealedCardIds: [card.id],
+      attempts: 9,
+      elapsedMs: 12500,
+      hintsRemaining: 50,
+      quickPeeksRemaining: -2,
+      freezeTimeRemaining: 1,
+      freezeMs: 9000
+    };
+    const restored = normalizeMemorySession(saved, level, 'timed');
+    expect(restored.matchedPairIds).toEqual([0, 1]);
+    expect(restored.revealedCardIds).toEqual([]);
+    expect(restored.attempts).toBe(9);
+    expect(restored.elapsedMs).toBe(12500);
+    expect(restored.hintsRemaining).toBe(2);
+    expect(restored.quickPeeksRemaining).toBe(0);
+    expect(restored.freezeMs).toBe(5000);
+  });
+
+  it('drops a half-resolved pair and resets mismatched saves', () => {
+    const level = getMemoryGardenLevel(1);
+    const base = createMemorySession(level, 'timed');
+    const restored = normalizeMemorySession({
+      ...base,
+      revealedCardIds: [level.cards[0]!.id, level.cards[1]!.id]
+    }, level, 'timed');
+    expect(restored.revealedCardIds).toEqual([]);
+    expect(normalizeMemorySession({ ...base, stage: 20 }, level, 'timed')).toEqual(base);
+  });
+
+  it('does not enable timed tools in normal mode', () => {
+    const level = getMemoryGardenLevel(1);
+    const normal = normalizeMemorySession({
+      ...createMemorySession(level, 'normal'),
+      hintsRemaining: 2,
+      quickPeeksRemaining: 2,
+      freezeTimeRemaining: 2,
+      freezeMs: 5000,
+      timerStarted: true
+    }, level, 'normal');
+    expect(normal.hintsRemaining).toBe(0);
+    expect(normal.quickPeeksRemaining).toBe(0);
+    expect(normal.freezeTimeRemaining).toBe(0);
+    expect(normal.freezeMs).toBe(0);
+    expect(normal.timerStarted).toBe(false);
+  });
+});

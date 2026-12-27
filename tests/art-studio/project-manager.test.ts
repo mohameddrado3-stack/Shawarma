@@ -38,6 +38,7 @@ describe('Art Studio IndexedDB project storage', () => {
     });
 
     expect(saved.id).toBeTruthy();
+    expect(saved.schemaVersion).toBe(1);
     expect(saved.createdAt).toBe(now);
 
     const listed = await manager.listProjects();
@@ -91,6 +92,30 @@ describe('Art Studio IndexedDB project storage', () => {
     expect(updated.id).toBe(original.id);
     expect(updated.createdAt).toBe(1234);
     expect((await manager.loadProject(original.id))?.name).toBe(testNamePrefix + 'بعد');
+  });
+
+  it('rejects an active layer that is missing or duplicate layer ids', async () => {
+    const validLayer = {
+      id: 'layer-a',
+      name: 'الطبقة',
+      visible: true,
+      opacity: 1,
+      bitmap: new Blob(['bitmap'])
+    };
+    const base = {
+      name: testNamePrefix + 'طبقات',
+      width: 960,
+      height: 960,
+      activeLayerId: 'missing',
+      layers: [validLayer],
+      thumbnail: new Blob(['preview'])
+    };
+    await expect(manager.save(base)).rejects.toThrow('الطبقة النشطة مش موجودة');
+    await expect(manager.save({
+      ...base,
+      activeLayerId: 'layer-a',
+      layers: [validLayer, { ...validLayer, name: 'مكررة' }]
+    })).rejects.toThrow('بيانات إحدى طبقات الرسمة');
   });
 
   it('rejects invalid canvas dimensions and empty layer lists', async () => {

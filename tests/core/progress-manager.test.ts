@@ -49,6 +49,47 @@ describe('ProgressManager', () => {
     expect(game.bestStars).toEqual({});
   });
 
+
+  it('persists progress across manager instances and returns defensive copies', () => {
+    const store = new SafeStorage(createMemoryStorage());
+    const first = new ProgressManager(store);
+    first.completeStage('memory-garden', 4, 3);
+
+    const restored = new ProgressManager(store);
+    const snapshot = restored.getGame('memory-garden');
+    expect(snapshot.completedStages).toEqual([4]);
+    expect(snapshot.unlockedStage).toBe(5);
+    expect(snapshot.bestStars['4']).toBe(3);
+
+    snapshot.completedStages.push(999);
+    snapshot.bestStars['4'] = 1;
+    expect(restored.getGame('memory-garden').completedStages).toEqual([4]);
+    expect(restored.getGame('memory-garden').bestStars['4']).toBe(3);
+  });
+
+  it('sanitizes corrupted progress records and ignores invalid star values', () => {
+    const store = new SafeStorage(createMemoryStorage());
+    store.set('progress', {
+      schemaVersion: 1,
+      games: {
+        'ball-sort': {
+          visited: true,
+          unlockedStage: -5,
+          completedStages: [1, 1, 0, -2, '4'],
+          bestStars: { '1': 5, '2': 3, '4': 2, '-1': 1 }
+        }
+      }
+    });
+
+    const manager = new ProgressManager(store);
+    const ballSort = manager.getGame('ball-sort');
+    expect(ballSort.visited).toBe(true);
+    expect(ballSort.unlockedStage).toBe(1);
+    expect(ballSort.completedStages).toEqual([1]);
+    expect(ballSort.bestStars).toEqual({});
+    expect(manager.getGame('arrow-puzzle').completedStages).toEqual([]);
+  });
+
   it('ignores invalid stage numbers', () => {
     const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
     manager.completeStage('memory-garden', 0, 3);

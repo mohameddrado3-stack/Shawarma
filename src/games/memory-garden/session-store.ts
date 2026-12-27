@@ -14,9 +14,9 @@ export function createMemorySession(level: MemoryGardenLevel, mode: MemoryMode):
     attempts: 0,
     elapsedMs: 0,
     timerStarted: false,
-    hintsRemaining: MEMORY_TOOL_USES,
-    quickPeeksRemaining: MEMORY_TOOL_USES,
-    freezeTimeRemaining: MEMORY_TOOL_USES,
+    hintsRemaining: mode === 'timed' ? MEMORY_TOOL_USES : 0,
+    quickPeeksRemaining: mode === 'timed' ? MEMORY_TOOL_USES : 0,
+    freezeTimeRemaining: mode === 'timed' ? MEMORY_TOOL_USES : 0,
     freezeMs: 0,
     complete: false
   };

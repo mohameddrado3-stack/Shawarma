@@ -22,7 +22,7 @@ function makeArrow(id:number,points:Array<{x:number;y:number}>,direction:ArrowDi
   return {id,points:points.map(point=>rotatePoint(point,rotation)),direction:rotateDirection(direction,rotation),color:PALETTE[(stage+id*3)%PALETTE.length]!,width:3.2};
 }
 function createArrowStage(stage:number):ArrowPuzzleLevel{
-  const bendA=((stage%3)-1)*0.015,bendB=(stage%4)*0.015,bendC=((stage%5)-2)*0.015;
+  const bendA=((stage%3)-1)*0.08,bendB=(stage%4)*0.08,bendC=((stage%5)-2)*0.06;
   const rotation=(stage-1)%4;
   const chain=[
     makeArrow(1,[{x:40,y:30},{x:48,y:30},{x:56,y:28+bendA},{x:65,y:30}],'right',stage,rotation),
@@ -31,14 +31,9 @@ function createArrowStage(stage:number):ArrowPuzzleLevel{
     makeArrow(4,[{x:30,y:4},{x:30,y:10},{x:28.5+bendA,y:18},{x:30,y:24}],'down',stage,rotation),
     makeArrow(5,[{x:52,y:50},{x:38,y:50+bendC},{x:25,y:50},{x:10,y:50}],'left',stage,rotation)
   ];
-  const chainLength=Math.min(5,3+Math.floor((stage-1)/2));
-  const decoyCount=stage<7?0:Math.min(3,1+Math.floor((stage-7)/2));
-  const decoys:ArrowEntity[]=[];
-  for(let index=0;index<decoyCount;index++){
-    const y=78+index*9,xStart=8;
-    decoys.push(makeArrow(6+index,[{x:xStart,y},{x:xStart+12,y:y-0.4},{x:xStart+28,y}],'right',stage,rotation));
-  }
-  return {id:stage,boardWidth:ARROW_BOARD_SIZE,boardHeight:ARROW_BOARD_SIZE,arrows:[...chain.slice(0,chainLength),...decoys],layoutVariant:rotation};
+  const plannedLength=Math.min(5,3+Math.floor((stage-1)/2));
+  const chainLength=rotation===2&&stage>=7?4:plannedLength;
+  return {id:stage,boardWidth:ARROW_BOARD_SIZE,boardHeight:ARROW_BOARD_SIZE,arrows:chain.slice(0,chainLength),layoutVariant:rotation};
 }
 export function validateArrowPuzzleLevel(level:ArrowPuzzleLevel):string[]{
   const errors:string[]=[];

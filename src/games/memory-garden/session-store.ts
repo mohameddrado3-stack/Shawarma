@@ -47,7 +47,7 @@ export function normalizeMemorySession(
   const matched = new Set(matchedPairIds);
   const rawRevealed = Array.isArray(saved.revealedCardIds) ? saved.revealedCardIds : [];
   const validCardIds = new Set(level.cards.filter(card => !matched.has(card.pairId)).map(card => card.id));
-  const revealedCardIds = rawRevealed.length === 1 && Number.isInteger(rawRevealed[0]) && validCardIds.has(rawRevealed[0])
+  const revealedCardIds = rawRevealed.length === 1 && typeof rawRevealed[0] === 'number' && Number.isInteger(rawRevealed[0]) && validCardIds.has(rawRevealed[0])
     ? [rawRevealed[0] as number]
     : [];
 

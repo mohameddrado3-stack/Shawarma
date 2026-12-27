@@ -34,7 +34,7 @@ describe('Memory Garden session validation', () => {
     expect(restored.elapsedMs).toBe(12500);
     expect(restored.hintsRemaining).toBe(2);
     expect(restored.quickPeeksRemaining).toBe(0);
-    expect(restored.freezeMs).toBe(5000);
+    expect(restored.freezeMs).toBe(9000);
   });
 
   it('drops a half-resolved pair and resets mismatched saves', () => {

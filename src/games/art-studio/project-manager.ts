@@ -76,8 +76,9 @@ export class ProjectManager {
   async listProjects(): Promise<ProjectSummary[]> {
     const database = await this.openDatabase();
     const transaction = database.transaction(STORE_NAME, 'readonly');
+    const completed = transactionDone(transaction);
     const records = await requestResult<SavedArtProject[]>(transaction.objectStore(STORE_NAME).getAll());
-    await transactionDone(transaction);
+    await completed;
     return records
       .map(({ id, name, width, height, thumbnail, createdAt, updatedAt }) => ({
         id, name, width, height, thumbnail, createdAt, updatedAt
@@ -88,24 +89,26 @@ export class ProjectManager {
   async loadProject(id: string): Promise<SavedArtProject | null> {
     const database = await this.openDatabase();
     const transaction = database.transaction(STORE_NAME, 'readonly');
+    const completed = transactionDone(transaction);
     const record = await requestResult<SavedArtProject | undefined>(
       transaction.objectStore(STORE_NAME).get(id)
     );
-    await transactionDone(transaction);
+    await completed;
     return record ?? null;
   }
 
   async deleteProject(id: string): Promise<boolean> {
     const database = await this.openDatabase();
     const transaction = database.transaction(STORE_NAME, 'readwrite');
+    const completed = transactionDone(transaction);
     const store = transaction.objectStore(STORE_NAME);
     const existing = await requestResult<SavedArtProject | undefined>(store.get(id));
     if (!existing) {
-      await transactionDone(transaction);
+      await completed;
       return false;
     }
     store.delete(id);
-    await transactionDone(transaction);
+    await completed;
     return true;
   }
 

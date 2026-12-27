@@ -11,6 +11,8 @@ import { stagesPage } from '../ui/pages/stages-page';
 import { settingsPage } from '../ui/pages/settings-page';
 import { ArtStudio } from '../games/art-studio/art-studio';
 import { BallSortGame } from '../games/ball-sort/ball-sort';
+import { MemoryGardenGame } from '../games/memory-garden/memory-garden';
+import type { MemoryMode } from '../games/memory-garden/types';
 
 export class App {
   private readonly router = new Router();
@@ -18,6 +20,7 @@ export class App {
   private welcomeTimer = 0;
   private artStudio: ArtStudio | null = null;
   private ballSort: BallSortGame | null = null;
+  private memoryGarden: MemoryGardenGame | null = null;
 
   constructor(private readonly root: HTMLElement) {
     this.screens = new ScreenManager(root);
@@ -31,8 +34,12 @@ export class App {
         audio.pause();
         void this.artStudio?.flushAutosave().catch(() => undefined);
         this.ballSort?.flushSave();
+        this.memoryGarden?.pause();
       }
-      if (event === 'resume') audio.resume();
+      if (event === 'resume') {
+        audio.resume();
+        this.memoryGarden?.resume();
+      }
     });
     lifecycle.start();
 
@@ -52,9 +59,15 @@ export class App {
       this.ballSort.destroy();
       this.ballSort = null;
     }
+    if (this.memoryGarden) {
+      this.memoryGarden.destroy();
+      this.memoryGarden = null;
+    }
 
     let page: () => string = homePage;
     let ballSortStage: number | null = null;
+    let memoryGardenStage: number | null = null;
+    let memoryGardenMode: MemoryMode = 'normal';
     if (route.name === 'home') audio.playScene('home');
     if (route.name === 'settings') page = settingsPage;
 
@@ -64,6 +77,10 @@ export class App {
       if (game?.id === 'ball-sort' && route.stage !== undefined) {
         ballSortStage = route.stage;
         page = () => '<main class="game-screen ball-sort-screen" id="ball-sort-root"></main>';
+      } else if (game?.id === 'memory-garden' && route.stage !== undefined) {
+        memoryGardenStage = route.stage;
+        memoryGardenMode = route.mode === 'timed' ? 'timed' : 'normal';
+        page = () => '<main class="game-screen memory-garden-screen" id="memory-garden-root"></main>';
       } else {
         page = game ? () => gamePage(game) : homePage;
       }
@@ -72,7 +89,7 @@ export class App {
     if (route.name === 'stages') {
       const game = games.find(item => item.id === route.gameId);
       if (game) audio.playScene(game.id);
-      page = game ? () => stagesPage(game) : homePage;
+      page = game ? () => stagesPage(game, route.mode ?? 'normal') : homePage;
     }
 
     this.screens.render(page);
@@ -83,6 +100,14 @@ export class App {
         onNext: stage => this.router.navigate({ name: 'game', gameId: 'ball-sort', stage })
       });
       this.ballSort.mount();
+    }
+    if (memoryGardenStage !== null) {
+      this.memoryGarden = new MemoryGardenGame(this.root, memoryGardenStage, memoryGardenMode, {
+        onHome: () => this.router.home(),
+        onStages: mode => this.router.navigate({ name: 'stages', gameId: 'memory-garden', mode }),
+        onNext: (stage, mode) => this.router.navigate({ name: 'game', gameId: 'memory-garden', stage, mode })
+      });
+      this.memoryGarden.mount();
     }
     if (route.name === 'settings') this.bindSettings();
   }
@@ -118,6 +143,24 @@ export class App {
         if (!game) return;
         audio.play('tap');
         this.router.navigate({ name: 'stages', gameId: game.id });
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-memory-mode]').forEach(button => {
+      button.addEventListener('click', () => {
+        const mode = button.dataset.memoryMode === 'timed' ? 'timed' : 'normal';
+        audio.play('tap');
+        this.router.navigate({ name: 'stages', gameId: 'memory-garden', mode });
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-play-memory-stage]').forEach(button => {
+      button.addEventListener('click', () => {
+        const stage = Number(button.dataset.playMemoryStage);
+        if (!Number.isSafeInteger(stage) || stage < 1) return;
+        const mode = button.dataset.memoryMode === 'timed' ? 'timed' : 'normal';
+        audio.play('open');
+        this.router.navigate({ name: 'game', gameId: 'memory-garden', stage, mode });
       });
     });
 

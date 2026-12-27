@@ -1,0 +1,201 @@
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+import type { SavedArtProject } from './types';
+
+const DATABASE_NAME = 'shawarma-art-studio';
+const DATABASE_VERSION = 1;
+const STORE_NAME = 'projects';
+
+export interface ProjectSummary {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  thumbnail: Blob;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface NewProjectInput {
+  name: string;
+  width: number;
+  height: number;
+  activeLayerId: string;
+  layers: SavedArtProject['layers'];
+  thumbnail: Blob;
+  id?: string;
+  createdAt?: number;
+}
+
+function createId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `art-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function requestResult<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error('فشل الوصول لمشروع الرسم'));
+  });
+}
+
+function transactionDone(transaction: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error ?? new Error('عملية الحفظ اتلغت'));
+    transaction.onerror = () => reject(transaction.error ?? new Error('حصل خطأ أثناء حفظ المشروع'));
+  });
+}
+
+export class ProjectManager {
+  private database: Promise<IDBDatabase> | null = null;
+
+  async save(input: NewProjectInput): Promise<SavedArtProject> {
+    const database = await this.openDatabase();
+    const now = Date.now();
+    const project: SavedArtProject = {
+      id: input.id ?? createId(),
+      name: input.name.trim().slice(0, 48) || 'رسمة جديدة',
+      width: this.validateDimension(input.width),
+      height: this.validateDimension(input.height),
+      activeLayerId: input.activeLayerId,
+      layers: input.layers,
+      thumbnail: input.thumbnail,
+      createdAt: input.createdAt ?? now,
+      updatedAt: now
+    };
+    if (project.layers.length === 0 || project.layers.length > 12) {
+      throw new Error('عدد طبقات المشروع غير صالح');
+    }
+    const transaction = database.transaction(STORE_NAME, 'readwrite');
+    transaction.objectStore(STORE_NAME).put(project);
+    await transactionDone(transaction);
+    return project;
+  }
+
+  async listProjects(): Promise<ProjectSummary[]> {
+    const database = await this.openDatabase();
+    const transaction = database.transaction(STORE_NAME, 'readonly');
+    const records = await requestResult<SavedArtProject[]>(transaction.objectStore(STORE_NAME).getAll());
+    await transactionDone(transaction);
+    return records
+      .map(({ id, name, width, height, thumbnail, createdAt, updatedAt }) => ({
+        id, name, width, height, thumbnail, createdAt, updatedAt
+      }))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  async loadProject(id: string): Promise<SavedArtProject | null> {
+    const database = await this.openDatabase();
+    const transaction = database.transaction(STORE_NAME, 'readonly');
+    const record = await requestResult<SavedArtProject | undefined>(
+      transaction.objectStore(STORE_NAME).get(id)
+    );
+    await transactionDone(transaction);
+    return record ?? null;
+  }
+
+  async deleteProject(id: string): Promise<boolean> {
+    const database = await this.openDatabase();
+    const transaction = database.transaction(STORE_NAME, 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+    const existing = await requestResult<SavedArtProject | undefined>(store.get(id));
+    if (!existing) {
+      await transactionDone(transaction);
+      return false;
+    }
+    store.delete(id);
+    await transactionDone(transaction);
+    return true;
+  }
+
+  async exportPng(blob: Blob, suggestedName: string): Promise<void> {
+    const safeName = suggestedName
+      .trim()
+      .replace(/[^\p{L}\p{N}_-]+/gu, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'shawarma-art';
+    const fileName = `${safeName}.png`;
+
+    if (Capacitor.isNativePlatform()) {
+      const data = await this.blobToBase64(blob);
+      const path = `shawarma-exports/${fileName}`;
+      const saved = await Filesystem.writeFile({
+        path,
+        data,
+        directory: Directory.Cache,
+        recursive: true
+      });
+      await Share.share({
+        title: 'رسمة من شاورما',
+        text: 'رسمة اتعملت في استوديو شاورما',
+        files: [saved.uri],
+        dialogTitle: 'مشاركة الرسمة'
+      });
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.style.display = 'none';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  }
+
+  close(): void {
+    if (!this.database) return;
+    void this.database.then(database => database.close()).catch(() => undefined);
+    this.database = null;
+  }
+
+  private openDatabase(): Promise<IDBDatabase> {
+    if (typeof indexedDB === 'undefined') {
+      return Promise.reject(new Error('التخزين المحلي المتقدم مش متاح في المتصفح ده'));
+    }
+    if (this.database) return this.database;
+
+    this.database = new Promise((resolve, reject) => {
+      const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          store.createIndex('updatedAt', 'updatedAt', { unique: false });
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => {
+        this.database = null;
+        reject(request.error ?? new Error('تعذر فتح معرض الرسومات'));
+      };
+      request.onblocked = () => {
+        this.database = null;
+        reject(new Error('اقفل أي نسخة قديمة من التطبيق وافتحه تاني'));
+      };
+    });
+    return this.database;
+  }
+
+  private validateDimension(value: number): number {
+    if (!Number.isInteger(value) || value < 256 || value > 2048) {
+      throw new Error('مقاس لوحة الرسم لازم يكون من 256 لحد 2048 بكسل');
+    }
+    return value;
+  }
+
+  private async blobToBase64(blob: Blob): Promise<string> {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = '';
+    const chunkSize = 0x8000;
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+    }
+    return btoa(binary);
+  }
+}
+
+export const projects = new ProjectManager();

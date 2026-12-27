@@ -57,7 +57,22 @@ export class MemoryGardenGame {
       attempts: this.session.attempts
     });
     this.bestRecord = getMemoryBestRecord(stage, mode);
-    if (this.engine.isComplete) this.session.complete = true;
+    if (this.engine.isComplete) {
+      this.session.complete = true;
+      const snapshot = this.engine.snapshot();
+      const stars = calculateMemoryStars(this.mode, this.level.pairCount, snapshot.attempts, this.session.elapsedMs);
+      progress.completeStage('memory-garden', this.level.id, stars);
+      const recoveredRecord = saveMemoryBestRecord({
+        stage: this.level.id,
+        mode: this.mode,
+        stars,
+        attempts: snapshot.attempts,
+        elapsedMs: this.session.elapsedMs
+      });
+      this.bestRecord = recoveredRecord.record;
+      this.isNewBest = recoveredRecord.isNewBest;
+      this.persist();
+    }
   }
 
   mount(): void {

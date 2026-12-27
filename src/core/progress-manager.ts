@@ -20,21 +20,43 @@ const freshState = (): ProgressState => ({
 
 function normalizeProgress(value: unknown): ProgressState {
   const fallback = freshState();
-  if (!value || typeof value !== 'object') return fallback;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return fallback;
   const candidate = value as Partial<ProgressState>;
-  if (candidate.schemaVersion !== 1 || !candidate.games) return fallback;
+  if (candidate.schemaVersion !== 1 || !candidate.games || typeof candidate.games !== 'object') return fallback;
+
   for (const id of GAME_IDS) {
     const game = candidate.games[id] as Partial<GameProgress> | undefined;
     if (!game || !Number.isInteger(game.unlockedStage) || !Array.isArray(game.completedStages)) {
       fallback.games[id] = freshGameProgress();
       continue;
     }
-    const completedStages = game.completedStages.filter(Number.isInteger).filter((n) => n > 0);
+
+    const completedStages = [...new Set(
+      game.completedStages.filter((n): n is number => Number.isInteger(n) && n > 0)
+    )].sort((a, b) => a - b);
+    const bestStars: Record<string, number> = {};
+    if (game.bestStars && typeof game.bestStars === 'object' && !Array.isArray(game.bestStars)) {
+      for (const [stage, stars] of Object.entries(game.bestStars)) {
+        const stageNumber = Number(stage);
+        if (
+          Number.isInteger(stageNumber) &&
+          stageNumber > 0 &&
+          completedStages.includes(stageNumber) &&
+          Number.isInteger(stars) &&
+          typeof stars === 'number' &&
+          stars >= 1 &&
+          stars <= 3
+        ) {
+          bestStars[stage] = stars;
+        }
+      }
+    }
+
     fallback.games[id] = {
       visited: Boolean(game.visited) || completedStages.length > 0,
-      unlockedStage: Math.max(1, game.unlockedStage ?? 1),
+      unlockedStage: Math.max(1, Math.trunc(game.unlockedStage as number)),
       completedStages,
-      bestStars: game.bestStars && typeof game.bestStars === 'object' ? game.bestStars : {}
+      bestStars
     };
   }
   return fallback;
@@ -48,7 +70,13 @@ export class ProgressManager {
   }
 
   getGame(id: GameId): GameProgress {
-    return structuredClone(this.state.games[id]);
+    const game = this.state.games[id];
+    return {
+      visited: game.visited,
+      unlockedStage: game.unlockedStage,
+      completedStages: [...game.completedStages],
+      bestStars: { ...game.bestStars }
+    };
   }
 
   getCompletedCount(): number {
@@ -73,7 +101,8 @@ export class ProgressManager {
     game.completedStages.sort((a, b) => a - b);
     game.unlockedStage = Math.max(game.unlockedStage, stage + 1);
     const key = String(stage);
-    game.bestStars[key] = Math.max(game.bestStars[key] ?? 0, Math.min(3, Math.max(1, Math.trunc(stars))));
+    const award = Math.min(3, Math.max(1, Math.trunc(stars)));
+    game.bestStars[key] = Math.max(game.bestStars[key] ?? 0, award);
     this.persist();
   }
 

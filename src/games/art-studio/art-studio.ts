@@ -64,6 +64,11 @@ export class ArtStudio {
     if (openGallery) void this.openGallery();
   }
 
+  async flushAutosave(): Promise<void> {
+    window.clearTimeout(this.saveTimer);
+    if (this.dirty) await this.saveProject(false);
+  }
+
   destroy(): void {
     this.destroyed = true;
     window.clearTimeout(this.saveTimer);

@@ -3,7 +3,7 @@ import type { GameId } from '../data/games';
 export type AppRoute =
   | { name: 'home' }
   | { name: 'settings' }
-  | { name: 'game'; gameId: GameId }
+  | { name: 'game'; gameId: GameId; stage?: number }
   | { name: 'stages'; gameId: GameId };
 
 export class Router {

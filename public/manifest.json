@@ -1,11 +1,22 @@
 {
-  "name": "شاورما",
+  "id": "/",
+  "name": "شاورما — The Midnight Star",
   "short_name": "شاورما",
   "description": "عالم ألعاب أوفلاين بطابع ليلي ساحر",
-  "start_url": ".",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#11152c",
   "theme_color": "#11152c",
   "lang": "ar",
-  "dir": "rtl"
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/assets/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

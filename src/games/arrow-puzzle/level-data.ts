@@ -22,7 +22,7 @@ function makeArrow(id:number,points:Array<{x:number;y:number}>,direction:ArrowDi
   return {id,points:points.map(point=>rotatePoint(point,rotation)),direction:rotateDirection(direction,rotation),color:PALETTE[(stage+id*3)%PALETTE.length]!,width:3.2};
 }
 function createArrowStage(stage:number):ArrowPuzzleLevel{
-  const bendA=((stage%3)-1)*0.45,bendB=(stage%4)*0.3,bendC=((stage%5)-2)*0.25;
+  const bendA=((stage%3)-1)*0.015,bendB=(stage%4)*0.015,bendC=((stage%5)-2)*0.015;
   const rotation=(stage-1)%4;
   const chain=[
     makeArrow(1,[{x:40,y:30},{x:48,y:30},{x:56,y:28+bendA},{x:65,y:30}],'right',stage,rotation),

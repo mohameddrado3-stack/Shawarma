@@ -493,6 +493,7 @@ export class ArtStudio {
     this.savePromise = this.performSave();
     try {
       await this.savePromise;
+      if (force) showToast('رسمةك اتحفظت في المعرض.');
     } finally {
       this.savePromise = null;
     }
@@ -502,8 +503,8 @@ export class ArtStudio {
     if (!this.engine || this.destroyed) return;
     try {
       const thumbnail = await this.createThumbnail();
-      const saved = await projects.save({
-        id: this.projectId,
+      const projectInput = {
+        ...(this.projectId ? { id: this.projectId } : {}),
         name: this.projectName,
         width: this.layers.width,
         height: this.layers.height,
@@ -511,13 +512,13 @@ export class ArtStudio {
         layers: await this.layers.serialize(),
         thumbnail,
         createdAt: this.createdAt
-      });
+      };
+      const saved = await projects.save(projectInput);
       this.projectId = saved.id;
       this.createdAt = saved.createdAt;
       this.dirty = false;
       const status = this.root.querySelector<HTMLElement>('#art-status');
       if (status) status.textContent = 'اتحفظت رسمةك على الجهاز.';
-      if (force) showToast('رسمةك اتحفظت في المعرض.');
       audio.play('save');
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'حصلت مشكلة وإحنا بنحفظ الرسمة.');

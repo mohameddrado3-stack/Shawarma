@@ -1,0 +1,410 @@
+import { createBrushStyle } from './brush-tools';
+import { hexToRgba, sampleCanvasColor } from './color-picker';
+import { canvasToBlob, LayersManager } from './layers-manager';
+import type { ArtPoint, ArtTool, BrushSettings, ShapeTool } from './types';
+
+interface StrokeGesture {
+  layerId: string;
+  points: ArtPoint[];
+  settings: BrushSettings;
+  snapshot: Promise<Blob>;
+}
+interface ShapeGesture {
+  layerId: string;
+  start: ArtPoint;
+  end: ArtPoint;
+  settings: BrushSettings;
+  tool: ShapeTool;
+  snapshot: Promise<Blob>;
+}
+interface LayerHistory {
+  undo: Blob[];
+  redo: Blob[];
+}
+
+const MAX_HISTORY = 40;
+const FILL_TOLERANCE = 26;
+
+export class DrawingEngine {
+  private stroke: StrokeGesture | null = null;
+  private shape: ShapeGesture | null = null;
+  private readonly histories = new Map<string, LayerHistory>();
+  private readonly compositeContext: CanvasRenderingContext2D;
+  private readonly previewContext: CanvasRenderingContext2D;
+
+  constructor(
+    readonly layers: LayersManager,
+    readonly compositeCanvas: HTMLCanvasElement,
+    readonly previewCanvas: HTMLCanvasElement
+  ) {
+    compositeCanvas.width = layers.width;
+    compositeCanvas.height = layers.height;
+    previewCanvas.width = layers.width;
+    previewCanvas.height = layers.height;
+    const composite = compositeCanvas.getContext('2d');
+    const preview = previewCanvas.getContext('2d');
+    if (!composite || !preview) throw new Error('تعذر تشغيل مساحة الرسم');
+    this.compositeContext = composite;
+    this.previewContext = preview;
+    this.render();
+  }
+
+  get toolInProgress(): boolean {
+    return this.stroke !== null || this.shape !== null;
+  }
+
+  get activeLayerId(): string {
+    return this.layers.activeLayer.id;
+  }
+
+  beginStroke(point: ArtPoint, settings: BrushSettings): void {
+    if (this.toolInProgress) return;
+    const layer = this.layers.activeLayer;
+    this.stroke = {
+      layerId: layer.id,
+      points: [this.clampPoint(point)],
+      settings: { ...settings },
+      snapshot: this.captureSnapshot(layer.canvas)
+    };
+    this.renderStrokePreview();
+  }
+
+  appendStroke(point: ArtPoint): void {
+    if (!this.stroke) return;
+    const next = this.clampPoint(point);
+    const previous = this.stroke.points[this.stroke.points.length - 1];
+    if (previous && Math.hypot(next.x - previous.x, next.y - previous.y) < 0.8) return;
+    this.stroke.points.push(next);
+    this.renderStrokePreview();
+  }
+
+  async finishStroke(): Promise<boolean> {
+    const gesture = this.stroke;
+    if (!gesture) return false;
+    this.stroke = null;
+    this.clearPreview();
+    const layer = this.layers.getLayer(gesture.layerId);
+    if (!layer) return false;
+    const context = layer.canvas.getContext('2d');
+    if (!context) return false;
+    const snapshot = await gesture.snapshot;
+    this.pushUndo(gesture.layerId, snapshot);
+    this.drawStroke(context, gesture.points, gesture.settings);
+    this.render();
+    return true;
+  }
+
+  beginShape(tool: ShapeTool, start: ArtPoint, settings: BrushSettings): void {
+    if (this.toolInProgress) return;
+    const layer = this.layers.activeLayer;
+    const point = this.clampPoint(start);
+    this.shape = {
+      layerId: layer.id,
+      start: point,
+      end: point,
+      settings: { ...settings },
+      tool,
+      snapshot: this.captureSnapshot(layer.canvas)
+    };
+    this.renderShapePreview();
+  }
+
+  updateShape(point: ArtPoint): void {
+    if (!this.shape) return;
+    this.shape.end = this.clampPoint(point);
+    this.renderShapePreview();
+  }
+
+  async finishShape(): Promise<boolean> {
+    const gesture = this.shape;
+    if (!gesture) return false;
+    this.shape = null;
+    this.clearPreview();
+    const layer = this.layers.getLayer(gesture.layerId);
+    const context = layer?.canvas.getContext('2d');
+    if (!layer || !context) return false;
+    const snapshot = await gesture.snapshot;
+    this.pushUndo(gesture.layerId, snapshot);
+    this.drawShape(context, gesture.tool, gesture.start, gesture.end, gesture.settings);
+    this.render();
+    return true;
+  }
+
+  cancelGesture(): void {
+    this.stroke = null;
+    this.shape = null;
+    this.clearPreview();
+  }
+
+  async fill(point: ArtPoint, color: string, opacity = 1, tolerance = FILL_TOLERANCE): Promise<boolean> {
+    if (this.toolInProgress) return false;
+    const layer = this.layers.activeLayer;
+    const context = layer.canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return false;
+    const snapshot = this.captureSnapshot(layer.canvas);
+    const changed = this.floodFill(context, point, color, opacity, tolerance);
+    if (!changed) return false;
+    this.pushUndo(layer.id, await snapshot);
+    this.render();
+    return true;
+  }
+
+  async clearActiveLayer(): Promise<void> {
+    if (this.toolInProgress) return;
+    const layer = this.layers.activeLayer;
+    const context = layer.canvas.getContext('2d');
+    if (!context) return;
+    const snapshot = await this.captureSnapshot(layer.canvas);
+    this.pushUndo(layer.id, snapshot);
+    context.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+    this.render();
+  }
+
+  async undo(): Promise<boolean> {
+    if (this.toolInProgress) return false;
+    const layer = this.layers.activeLayer;
+    const history = this.historyFor(layer.id);
+    const previous = history.undo.pop();
+    if (!previous) return false;
+    history.redo.push(await this.captureSnapshot(layer.canvas));
+    await this.restoreSnapshot(layer.canvas, previous);
+    this.render();
+    return true;
+  }
+
+  async redo(): Promise<boolean> {
+    if (this.toolInProgress) return false;
+    const layer = this.layers.activeLayer;
+    const history = this.historyFor(layer.id);
+    const next = history.redo.pop();
+    if (!next) return false;
+    history.undo.push(await this.captureSnapshot(layer.canvas));
+    await this.restoreSnapshot(layer.canvas, next);
+    this.render();
+    return true;
+  }
+
+  canUndo(): boolean {
+    return this.historyFor(this.layers.activeLayer.id).undo.length > 0;
+  }
+
+  canRedo(): boolean {
+    return this.historyFor(this.layers.activeLayer.id).redo.length > 0;
+  }
+
+  clearHistory(layerId: string): void {
+    this.histories.delete(layerId);
+  }
+
+  render(): void {
+    this.layers.drawComposite(this.compositeContext);
+  }
+
+  sampleColor(point: ArtPoint): string | null {
+    return sampleCanvasColor(this.compositeContext, point.x, point.y);
+  }
+
+  private renderStrokePreview(): void {
+    this.clearPreview();
+    if (!this.stroke) return;
+    this.drawStroke(this.previewContext, this.stroke.points, this.stroke.settings);
+  }
+
+  private renderShapePreview(): void {
+    this.clearPreview();
+    if (!this.shape) return;
+    this.drawShape(
+      this.previewContext,
+      this.shape.tool,
+      this.shape.start,
+      this.shape.end,
+      this.shape.settings
+    );
+  }
+
+  private clearPreview(): void {
+    this.previewContext.clearRect(0, 0, this.previewCanvas.width, this.previewCanvas.height);
+  }
+
+  private drawStroke(
+    context: CanvasRenderingContext2D,
+    points: ArtPoint[],
+    settings: BrushSettings
+  ): void {
+    if (points.length === 0) return;
+    const style = createBrushStyle(settings);
+    context.save();
+    context.globalCompositeOperation = style.composite;
+    context.globalAlpha = style.opacity;
+    context.strokeStyle = style.color;
+    context.fillStyle = style.color;
+    context.lineWidth = style.width;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.shadowColor = settings.tool === 'soft-brush' ? style.color : 'transparent';
+    context.shadowBlur = style.shadowBlur;
+
+    if (points.length === 1) {
+      context.beginPath();
+      context.arc(points[0]!.x, points[0]!.y, style.width / 2, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+      return;
+    }
+
+    context.beginPath();
+    context.moveTo(points[0]!.x, points[0]!.y);
+    for (let index = 1; index < points.length - 1; index++) {
+      const current = points[index]!;
+      const next = points[index + 1]!;
+      const midX = (current.x + next.x) / 2;
+      const midY = (current.y + next.y) / 2;
+      context.quadraticCurveTo(current.x, current.y, midX, midY);
+    }
+    const last = points[points.length - 1]!;
+    context.lineTo(last.x, last.y);
+    context.stroke();
+    context.restore();
+  }
+
+  private drawShape(
+    context: CanvasRenderingContext2D,
+    tool: ShapeTool,
+    start: ArtPoint,
+    end: ArtPoint,
+    settings: BrushSettings
+  ): void {
+    const style = createBrushStyle({ ...settings, tool: 'pencil' });
+    const left = Math.min(start.x, end.x);
+    const top = Math.min(start.y, end.y);
+    const width = Math.abs(end.x - start.x);
+    const height = Math.abs(end.y - start.y);
+
+    context.save();
+    context.globalAlpha = Math.min(1, Math.max(0, settings.opacity));
+    context.strokeStyle = settings.color;
+    context.lineWidth = style.width;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.beginPath();
+
+    if (tool === 'line') {
+      context.moveTo(start.x, start.y);
+      context.lineTo(end.x, end.y);
+    } else if (tool === 'rectangle') {
+      context.rect(left, top, width, height);
+    } else {
+      context.ellipse(left + width / 2, top + height / 2, Math.max(0.5, width / 2), Math.max(0.5, height / 2), 0, 0, Math.PI * 2);
+    }
+    context.stroke();
+    context.restore();
+  }
+
+  private floodFill(
+    context: CanvasRenderingContext2D,
+    point: ArtPoint,
+    hexColor: string,
+    opacity: number,
+    tolerance: number
+  ): boolean {
+    const width = context.canvas.width;
+    const height = context.canvas.height;
+    const x = Math.floor(point.x);
+    const y = Math.floor(point.y);
+    if (x < 0 || y < 0 || x >= width || y >= height) return false;
+
+    const image = context.getImageData(0, 0, width, height);
+    const data = image.data;
+    const start = (y * width + x) * 4;
+    const target = [data[start]!, data[start + 1]!, data[start + 2]!, data[start + 3]!];
+    const fill = hexToRgba(hexColor, opacity);
+    const replacement = [fill.r, fill.g, fill.b, Math.round(fill.a * 255)];
+    if (target.every((channel, index) => Math.abs(channel - replacement[index]!) <= 1)) return false;
+
+    const pixelCount = width * height;
+    const queued = new Uint8Array(pixelCount);
+    const queue = new Int32Array(pixelCount);
+    let readIndex = 0;
+    let writeIndex = 0;
+    const firstPixel = y * width + x;
+    queue[writeIndex++] = firstPixel;
+    queued[firstPixel] = 1;
+
+    const matches = (pixelIndex: number): boolean => {
+      const offset = pixelIndex * 4;
+      return (
+        Math.abs(data[offset]! - target[0]!) <= tolerance &&
+        Math.abs(data[offset + 1]! - target[1]!) <= tolerance &&
+        Math.abs(data[offset + 2]! - target[2]!) <= tolerance &&
+        Math.abs(data[offset + 3]! - target[3]!) <= tolerance
+      );
+    };
+
+    let changed = 0;
+    while (readIndex < writeIndex) {
+      const pixelIndex = queue[readIndex++]!;
+      if (!matches(pixelIndex)) continue;
+      const offset = pixelIndex * 4;
+      data[offset] = replacement[0]!;
+      data[offset + 1] = replacement[1]!;
+      data[offset + 2] = replacement[2]!;
+      data[offset + 3] = replacement[3]!;
+      changed++;
+
+      const px = pixelIndex % width;
+      const py = Math.floor(pixelIndex / width);
+      const enqueue = (next: number): void => {
+        if (queued[next] || !matches(next)) return;
+        queued[next] = 1;
+        queue[writeIndex++] = next;
+      };
+      if (px > 0) enqueue(pixelIndex - 1);
+      if (px < width - 1) enqueue(pixelIndex + 1);
+      if (py > 0) enqueue(pixelIndex - width);
+      if (py < height - 1) enqueue(pixelIndex + width);
+    }
+
+    if (changed === 0) return false;
+    context.putImageData(image, 0, 0);
+    return true;
+  }
+
+  private captureSnapshot(canvas: HTMLCanvasElement): Promise<Blob> {
+    return canvasToBlob(canvas, 'image/webp', 0.78).catch(() => canvasToBlob(canvas, 'image/png'));
+  }
+
+  private async restoreSnapshot(canvas: HTMLCanvasElement, blob: Blob): Promise<void> {
+    const bitmap = await createImageBitmap(blob);
+    const context = canvas.getContext('2d');
+    if (!context) {
+      bitmap.close();
+      throw new Error('تعذر استرجاع الطبقة');
+    }
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+  }
+
+  private pushUndo(layerId: string, snapshot: Blob): void {
+    const history = this.historyFor(layerId);
+    history.undo.push(snapshot);
+    if (history.undo.length > MAX_HISTORY) history.undo.shift();
+    history.redo = [];
+  }
+
+  private historyFor(layerId: string): LayerHistory {
+    let history = this.histories.get(layerId);
+    if (!history) {
+      history = { undo: [], redo: [] };
+      this.histories.set(layerId, history);
+    }
+    return history;
+  }
+
+  private clampPoint(point: ArtPoint): ArtPoint {
+    return {
+      x: Math.min(this.layers.width, Math.max(0, point.x)),
+      y: Math.min(this.layers.height, Math.max(0, point.y))
+    };
+  }
+}

@@ -1,67 +1,115 @@
 import { games } from '../data/games';
 import { audio } from '../core/audio-manager';
-import { storage } from '../core/storage';
-import { renderGame } from '../games/game-shell';
+import { Router, type AppRoute } from './router';
+import { homePage } from '../ui/pages/home-page';
+import { splashPage } from '../ui/pages/splash-page';
+import { gamePage } from '../ui/pages/game-page';
+import { stagesPage } from '../ui/pages/stages-page';
+import { settingsPage } from '../ui/pages/settings-page';
 
 export class App {
+  private readonly router = new Router();
   private welcomeTimer = 0;
+
   constructor(private readonly root: HTMLElement) {}
 
   start(): void {
-    this.renderHome();
-    if (!storage.get<boolean>('shawarma.welcomed', false)) {
-      const welcome = document.querySelector<HTMLElement>('#welcome');
-      if (welcome) {
-        welcome.classList.add('is-visible');
-        storage.set('shawarma.welcomed', true);
-        this.welcomeTimer = window.setTimeout(() => welcome.classList.remove('is-visible'), 3000);
-      }
+    this.root.innerHTML = splashPage();
+    this.router.subscribe(route => this.render(route));
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    window.addEventListener('pagehide', this.onPageHide, { passive: true });
+
+    window.setTimeout(() => {
+      this.router.home();
+      this.showWelcome();
+    }, 1050);
+  }
+
+  private readonly onVisibilityChange = (): void => {
+    if (document.hidden) audio.pause();
+    else audio.resume();
+  };
+
+  private readonly onPageHide = (): void => audio.pause();
+
+  private render(route: AppRoute): void {
+    window.clearTimeout(this.welcomeTimer);
+    if (route.name === 'home') this.root.innerHTML = homePage();
+    if (route.name === 'settings') this.root.innerHTML = settingsPage();
+    if (route.name === 'game') {
+      const game = games.find(item => item.id === route.gameId);
+      this.root.innerHTML = game ? gamePage(game) : homePage();
     }
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) audio.pause(); else audio.resume();
+    if (route.name === 'stages') {
+      const game = games.find(item => item.id === route.gameId);
+      this.root.innerHTML = game ? stagesPage(game) : homePage();
+    }
+    this.bindNavigation();
+    if (route.name === 'settings') this.bindSettings();
+  }
+
+  private bindNavigation(): void {
+    this.root.querySelectorAll<HTMLElement>('[data-go-home]').forEach(button => {
+      button.addEventListener('click', () => {
+        audio.play('tap');
+        this.router.home();
+      });
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-go-settings]').forEach(button => {
+      button.addEventListener('click', () => {
+        audio.play('tap');
+        this.router.navigate({ name: 'settings' });
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-open-game]').forEach(button => {
+      button.addEventListener('click', () => {
+        const game = games.find(item => item.id === button.dataset.openGame);
+        if (!game) return;
+        audio.play('open');
+        this.router.navigate({ name: 'game', gameId: game.id });
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-show-stages]').forEach(button => {
+      button.addEventListener('click', () => {
+        const game = games.find(item => item.id === button.dataset.showStages);
+        if (!game) return;
+        audio.play('tap');
+        this.router.navigate({ name: 'stages', gameId: game.id });
+      });
     });
   }
 
-  private renderHome(): void {
-    this.root.innerHTML = `
-      <main class="app-shell">
-        <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-        <header class="topbar">
-          <div class="brand-mark" aria-hidden="true"><span>✦</span></div>
-          <div class="brand-copy"><p class="eyebrow">THE MIDNIGHT WORLD</p><h1>شاورما</h1></div>
-          <button class="icon-button sound-toggle" aria-label="تشغيل أو كتم الصوت" title="الصوت">♫</button>
-        </header>
-        <section class="hero">
-          <p class="hero-kicker">ليلتك فيها حكاية جديدة</p>
-          <h2>اختاري لعبتك<br><em>وادخلي عالمك</em></h2>
-          <p class="hero-note">أربع تجارب صغيرة، معمولة بحب وتفاصيل تستاهل وقتك.</p>
-          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-star">✧</div>
-        </section>
-        <section class="games-section">
-          <div class="section-heading"><div><p class="eyebrow">YOUR LITTLE UNIVERSE</p><h2>عالم الألعاب</h2></div><span class="game-count">04 تجارب</span></div>
-          <div class="game-grid" id="game-grid"></div>
-        </section>
-        <footer class="home-footer"><span>صُمّم لعالم صغير مميز</span><span class="footer-star">✦</span><span>يشتغل من غير إنترنت</span></footer>
-        <div class="welcome-toast" id="welcome">أهلاً بحضرتك يا مزّة ✨💗 نورتي شاورما!</div>
-      </main>`;
-    const grid = this.root.querySelector<HTMLElement>('#game-grid')!;
-    grid.innerHTML = games.map(game => `
-      <button class="game-card ${game.theme}" data-game="${game.id}">
-        <span class="card-art" aria-hidden="true">${game.art}</span>
-        <span class="card-copy"><strong>${game.title}</strong><small>${game.subtitle}</small></span>
-        <span class="card-arrow" aria-hidden="true">←</span>
-      </button>`).join('');
-    grid.querySelectorAll<HTMLButtonElement>('[data-game]').forEach(button => {
-      button.addEventListener('click', () => {
-        const game = games.find(item => item.id === button.dataset.game);
-        if (game) { audio.play('open'); renderGame(this.root, game, () => this.renderHome()); }
-      });
+  private bindSettings(): void {
+    const music = this.root.querySelector<HTMLInputElement>('#music-volume');
+    const effects = this.root.querySelector<HTMLInputElement>('#effects-volume');
+    const musicOutput = this.root.querySelector<HTMLOutputElement>('#music-output');
+    const effectsOutput = this.root.querySelector<HTMLOutputElement>('#effects-output');
+    const muteButton = this.root.querySelector<HTMLButtonElement>('#mute-toggle');
+
+    music?.addEventListener('input', () => {
+      audio.setMusicVolume(Number(music.value) / 100);
+      if (musicOutput) musicOutput.value = music.value + '%';
     });
-    this.root.querySelector('.sound-toggle')?.addEventListener('click', event => {
-      const button = event.currentTarget as HTMLButtonElement;
+    effects?.addEventListener('input', () => {
+      audio.setEffectsVolume(Number(effects.value) / 100);
+      if (effectsOutput) effectsOutput.value = effects.value + '%';
+      audio.play('tap');
+    });
+    muteButton?.addEventListener('click', () => {
       const muted = audio.toggleMute();
-      button.classList.toggle('is-muted', muted);
-      button.textContent = muted ? '♫̸' : '♫';
+      muteButton.textContent = muted ? 'تشغيل الصوت' : 'كتم كل الأصوات';
+      muteButton.classList.toggle('is-muted', muted);
+      muteButton.setAttribute('aria-pressed', String(muted));
     });
+  }
+
+  private showWelcome(): void {
+    const welcome = this.root.querySelector<HTMLElement>('#welcome');
+    if (!welcome) return;
+    welcome.classList.add('is-visible');
+    this.welcomeTimer = window.setTimeout(() => welcome.classList.remove('is-visible'), 3000);
   }
 }

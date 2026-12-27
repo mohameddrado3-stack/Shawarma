@@ -1,0 +1,1 @@
+export type Arrow = { id:string; points:{x:number;y:number}[]; direction:'up'|'down'|'left'|'right'; color:string };

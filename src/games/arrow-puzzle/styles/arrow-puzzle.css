@@ -1,0 +1,44 @@
+.arrow-puzzle-screen{display:flex;flex-direction:column;gap:0;padding-bottom:calc(16px + var(--safe-bottom));min-height:100svh}
+.arrow-topbar{margin-bottom:13px}
+.arrow-topbar .level-title{flex:1}
+.arrow-stage-button{border:1px solid #ffffff1c;background:#ffffff09;color:#f5c77f;border-radius:13px;padding:9px 12px;font-size:11px}
+.arrow-status-row{display:flex;align-items:center;justify-content:space-between;margin:3px 3px 12px}
+.arrow-hearts{display:flex;align-items:center;gap:6px}
+.arrow-heart{width:23px;height:23px;display:inline-flex}
+.arrow-heart svg{width:100%;height:100%;fill:#ffffff14;stroke:#ffffff35;stroke-width:1.1}
+.arrow-heart.is-full svg{fill:#ef9db8;stroke:#ffd9e5;filter:drop-shadow(0 0 5px #ef9db866)}
+.arrow-progress-copy{display:flex;align-items:center;gap:9px;color:#aeb2c8;font-size:10px}
+.arrow-progress-copy strong{font-size:14px;color:#f5c77f}
+.arrow-board-frame{position:relative;width:min(100%,min(68svh,560px));aspect-ratio:1;margin:0 auto;border:1px solid #ffffff1d;border-radius:25px;padding:11px;background:radial-gradient(ellipse at 50% 25%,#343954,#171d37 75%);box-shadow:inset 0 0 34px #090c1d77,0 13px 30px #05071442;overflow:hidden}
+.arrow-board{display:block;width:100%;height:100%;border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.arrow-board-border{stroke:#f4d49d44;stroke-width:.8}
+.arrow-piece{cursor:pointer;transition:filter .18s}
+.arrow-piece:focus{outline:none}
+.arrow-piece.is-hinted{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #f5c77f)}
+.arrow-piece.is-hinted .arrow-visible-path,.arrow-piece.is-hinted .arrow-visible-head{stroke:#fff0be;fill:#fff0be}
+.arrow-hit-target{pointer-events:stroke;stroke-linecap:round;stroke-linejoin:round}
+.arrow-head-hit-target{pointer-events:all}
+.arrow-hint-guide{fill:none;stroke:#fff1bb;stroke-width:1.5;stroke-dasharray:2.5 2.5;stroke-linecap:round;opacity:.9;filter:drop-shadow(0 0 3px #f5c77f)}
+.arrow-camera-controls{position:absolute;bottom:17px;right:17px;display:flex;gap:6px;padding:5px;border:1px solid #ffffff17;border-radius:14px;background:#11172acc;backdrop-filter:blur(7px)}
+.arrow-camera-controls button{width:34px;height:34px;border:1px solid #ffffff12;border-radius:10px;background:#ffffff09;color:#f4d8ac;display:grid;place-items:center}
+.arrow-camera-controls svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.arrow-instructions{text-align:center;color:#9299b4;font-size:9px;margin:10px 4px 9px}
+.arrow-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.arrow-tool{min-height:65px;border:1px solid #ffffff19;border-radius:15px;background:linear-gradient(145deg,#ffffff12,#ffffff05);color:#e3d9cd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px}
+.arrow-tool svg{width:19px;height:19px;fill:none;stroke:#f5c77f;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.arrow-tool b{font-size:10px;color:#82d5cf}
+.arrow-tool:disabled{opacity:.38}
+.arrow-tool-reset{color:#efb4c6;border-color:#ef9db833}
+.arrow-tool-reset svg,.arrow-tool-reset b{color:#efb4c6;stroke:#efb4c6}
+.arrow-feedback{min-height:29px;margin:11px 6px 0;text-align:center;color:#bfc2d4;font-size:10px;line-height:1.8}
+.arrow-win-overlay{position:fixed;z-index:20;inset:0;display:grid;place-items:center;padding:20px;background:#090c1dcc;backdrop-filter:blur(8px)}
+.arrow-win-card{width:min(100%,350px);padding:27px 22px;border:1px solid #f5c77f4d;border-radius:25px;background:radial-gradient(circle at 50% 0,#3c3658,#1a203a 70%);box-shadow:0 25px 70px #0008;text-align:center}
+.arrow-win-emblem{display:grid;place-items:center;width:63px;height:63px;margin:0 auto 11px;border:1px solid #f5c77f77;border-radius:20px;color:#f5c77f;background:#ffffff09}
+.arrow-win-emblem svg{width:34px;height:34px;fill:#f5c77f}
+.arrow-win-card h2{margin:7px 0 8px;color:#fff0df;font-size:23px}
+.arrow-win-stars{margin:12px 0;color:#f5c77f;font-size:29px;letter-spacing:4px;text-shadow:0 0 16px #f5c77f55}
+.arrow-win-card>p:not(.eyebrow){color:#c9c8d8;font-size:12px}
+.arrow-win-card .primary-button,.arrow-win-card .secondary-button{width:100%;margin-top:9px}
+@media(max-height:740px){.arrow-board-frame{width:min(100%,58svh,500px)}.arrow-instructions{margin:6px 4px}.arrow-tool{min-height:58px}}
+@media(max-width:360px){.arrow-board-frame{padding:7px;border-radius:20px}.arrow-tools{gap:6px}.arrow-tool{min-height:59px}}
+@media(prefers-reduced-motion:reduce){.arrow-piece{transition:none}}

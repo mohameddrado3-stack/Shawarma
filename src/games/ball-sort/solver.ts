@@ -1,4 +1,5 @@
-import { canMoveBall, isCompleteTube, isSolved, stateKey, cloneTubeState } from './tube-system';
+import { isCompleteTube, isSolved, stateKey, cloneTubeState } from './tube-system';
+import { canMoveBall } from './move-validator';
 import type { BallSortMove, TubeState } from './types';
 
 interface SearchNode {

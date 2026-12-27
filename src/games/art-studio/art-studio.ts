@@ -42,6 +42,7 @@ export class ArtStudio {
   private brush = defaultBrushSettings();
   private selectedTool: ArtTool = 'pencil';
   private activePointerId: number | null = null;
+  private activeGesture: 'stroke' | 'shape' | null = null;
   private suppressDrawing = false;
   private projectId: string | undefined;
   private projectName = 'رسمة جديدة';
@@ -166,6 +167,7 @@ export class ArtStudio {
         if (active) {
           this.suppressDrawing = true;
           this.activePointerId = null;
+          this.activeGesture = null;
           this.engine?.cancelGesture();
         }
       }
@@ -291,17 +293,19 @@ export class ArtStudio {
       return;
     }
     if (SHAPE_TOOLS.includes(this.selectedTool as ShapeTool)) {
+      this.activeGesture = 'shape';
       this.engine.beginShape(this.selectedTool as ShapeTool, point, this.brush);
       return;
     }
+    this.activeGesture = 'stroke';
     this.engine.beginStroke(point, { ...this.brush, tool: this.selectedTool as BrushSettings['tool'] });
   };
 
   private readonly onPointerMove = (event: PointerEvent): void => {
     if (this.activePointerId !== event.pointerId || this.suppressDrawing || !this.engine || this.controls?.pointerCount !== 1) return;
     const point = this.canvasPoint(event);
-    if (SHAPE_TOOLS.includes(this.selectedTool as ShapeTool)) this.engine.updateShape(point);
-    else this.engine.appendStroke(point);
+    if (this.activeGesture === 'shape') this.engine.updateShape(point);
+    else if (this.activeGesture === 'stroke') this.engine.appendStroke(point);
   };
 
   private readonly onPointerUp = (event: PointerEvent): void => {
@@ -312,9 +316,13 @@ export class ArtStudio {
     }
     if (this.activePointerId !== event.pointerId || !this.engine) return;
     this.activePointerId = null;
-    const finished = SHAPE_TOOLS.includes(this.selectedTool as ShapeTool)
+    const gesture = this.activeGesture;
+    this.activeGesture = null;
+    const finished = gesture === 'shape'
       ? this.engine.finishShape()
-      : this.engine.finishStroke();
+      : gesture === 'stroke'
+        ? this.engine.finishStroke()
+        : Promise.resolve(false);
     void finished.then(changed => {
       if (changed) {
         this.audioDrawFeedback();
@@ -328,6 +336,7 @@ export class ArtStudio {
     if (this.controls?.pointerCount === 0) this.suppressDrawing = false;
     if (this.activePointerId === event.pointerId) {
       this.activePointerId = null;
+      this.activeGesture = null;
       this.engine?.cancelGesture();
     }
   };

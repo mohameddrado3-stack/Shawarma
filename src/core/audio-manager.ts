@@ -1,4 +1,5 @@
 import { storage } from './storage';
+import { MusicEngine, type MusicScene } from './music-engine';
 
 export interface AudioSettings {
   musicVolume: number;
@@ -29,6 +30,8 @@ class AudioManager {
   private context: AudioContext | null = null;
   private music: HTMLAudioElement | null = null;
   private pausedByApp = false;
+  private readonly sequencer = new MusicEngine();
+  private currentScene: MusicScene | null = null;
 
   getSettings(): AudioSettings {
     return { ...this.settings };
@@ -37,6 +40,7 @@ class AudioManager {
   setMusicVolume(value: number): void {
     this.settings.musicVolume = this.clamp(value);
     this.applyMusicVolume();
+    this.sequencer.setVolume(this.settings.muted ? 0 : this.settings.musicVolume);
     this.persist();
   }
 
@@ -48,6 +52,7 @@ class AudioManager {
   setMuted(muted: boolean): void {
     this.settings.muted = muted;
     this.applyMusicVolume();
+    this.sequencer.setVolume(muted ? 0 : this.settings.musicVolume);
     this.persist();
   }
 
@@ -56,8 +61,25 @@ class AudioManager {
     return this.settings.muted;
   }
 
+  playScene(scene: MusicScene): void {
+    this.currentScene = scene;
+    const previous = this.music;
+    this.music = null;
+    if (previous) {
+      this.fadeVolume(previous, 0, 260, () => {
+        previous.pause();
+        previous.currentTime = 0;
+      });
+    }
+    const context = this.getContext();
+    if (!context) return;
+    this.sequencer.play(scene, context, this.settings.muted ? 0 : this.settings.musicVolume);
+  }
+
   playMusic(source: string): void {
     if (!source.trim()) return;
+    this.currentScene = null;
+    this.sequencer.stop();
     if (this.music?.src.endsWith(source)) {
       if (!this.settings.muted && this.music.paused && !this.pausedByApp) {
         void this.music.play().catch(() => undefined);
@@ -90,6 +112,8 @@ class AudioManager {
   }
 
   stopMusic(): void {
+    this.currentScene = null;
+    this.sequencer.stop();
     const current = this.music;
     this.music = null;
     if (!current) return;
@@ -102,6 +126,7 @@ class AudioManager {
   pause(): void {
     this.pausedByApp = true;
     this.music?.pause();
+    this.sequencer.pause();
     if (this.context?.state === 'running') void this.context.suspend();
   }
 
@@ -111,7 +136,9 @@ class AudioManager {
       void this.music.play().catch(() => undefined);
     }
     if (this.context?.state === 'suspended') {
-      void this.context.resume().catch(() => undefined);
+      void this.context.resume().then(() => this.sequencer.resume()).catch(() => undefined);
+    } else {
+      this.sequencer.resume();
     }
   }
 

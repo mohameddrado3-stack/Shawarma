@@ -1,8 +1,7 @@
 import { audio } from '../../core/audio-manager';
 import { progress } from '../../core/progress-manager';
 import { storage } from '../../core/storage';
-import { showToast } from '../../ui/notifications/toast';
-import { ballMarkup, ballColor } from './ball-system';
+import { ballMarkup } from './ball-system';
 import { findHintMove } from './hint-system';
 import { getBallSortLevel } from './level-generator';
 import { validateBallMove } from './move-validator';
@@ -82,6 +81,7 @@ export class BallSortGame {
   private readonly undoStack = new UndoSystem();
   private selectedTube: number | null = null;
   private disposed = false;
+  private feedbackMessage = 'اختاري أنبوبة فيها كرة، وبعدها اختاري المكان اللي هتنقلي له الكرة.';
 
   constructor(
     private readonly root: HTMLElement,
@@ -93,6 +93,12 @@ export class BallSortGame {
     this.level = level;
     this.session = normalizeSession(storage.get<unknown>(this.sessionKey(), null), level);
     this.undoStack.restore(this.session.history);
+    if (!this.session.complete && isSolved(this.session.tubes, this.level.colors, this.level.capacity)) {
+      this.session.complete = true;
+      progress.completeStage('ball-sort', this.level.id);
+      this.feedbackMessage = 'المرحلة اتكملت بنجاح!';
+      this.persist();
+    }
   }
 
   mount(): void {
@@ -158,7 +164,7 @@ export class BallSortGame {
           </button>
         </section>
 
-        <p class="ball-sort-feedback" id="ball-sort-feedback">${this.session.complete ? 'المرحلة اتكملت بنجاح!' : 'اختاري أنبوبة، وبعدها اختاري المكان اللي هتنقلي له الكرة.'}</p>
+        <p class="ball-sort-feedback" id="ball-sort-feedback">${this.escapeHtml(this.feedbackMessage)}</p>
         ${this.session.complete ? this.renderCompleteOverlay() : ''}
       </main>`;
 
@@ -262,6 +268,7 @@ export class BallSortGame {
     this.session.tubes = applied.state;
     this.session.movesCount++;
     this.selectedTube = null;
+    this.feedbackMessage = 'نقلة صح! كمّلي تجميع كل لون لوحده.';
     audio.play('tap');
     this.afterStateChange();
     return true;
@@ -327,6 +334,7 @@ export class BallSortGame {
   private afterStateChange(): void {
     if (isSolved(this.session.tubes, this.level.colors, this.level.capacity)) {
       this.session.complete = true;
+      this.feedbackMessage = 'المرحلة اتكملت بنجاح!';
       progress.completeStage('ball-sort', this.level.id);
       audio.play('success');
     }
@@ -335,7 +343,14 @@ export class BallSortGame {
   }
 
   private feedback(message: string): void {
+    this.feedbackMessage = message;
     const element = this.root.querySelector<HTMLElement>('#ball-sort-feedback');
     if (element) element.textContent = message;
+  }
+
+  private escapeHtml(value: string): string {
+    return value.replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character] ?? character);
   }
 }

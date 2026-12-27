@@ -5,6 +5,6 @@
 @import './responsive.css';
 @import '../ui/notifications/toast.css';
 @import '../games/art-studio/styles/art-studio.css';
-
 @import '../games/ball-sort/styles/ball-sort.css';
 @import '../games/memory-garden/styles/memory-garden.css';
+@import '../games/arrow-puzzle/styles/arrow-puzzle.css';

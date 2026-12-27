@@ -11,12 +11,14 @@ export function gamePage(game: GameInfo): string {
       ? `<button class="primary-button" data-memory-mode-select="normal">ابدئي بهدوء</button>
          <button class="secondary-button" data-memory-mode-select="timed">تحدي الوقت</button>`
       : `<button class="primary-button" data-show-stages="${game.id}">عرض المراحل</button>
-         <button class="secondary-button" disabled aria-disabled="true">اللعبة قيد التنفيذ</button>`;
+         <button class="secondary-button" disabled aria-disabled="true">${game.id === 'arrow-puzzle' ? '20 مرحلة' : 'اللعبة قيد التنفيذ'}</button>`;
   const footer = game.id === 'art-studio'
     ? 'تقدري تحفظي رسوماتك على الجهاز وتفتحيها وتكمّلي عليها في أي وقت.'
     : game.id === 'memory-garden'
       ? 'اختاري الوضع اللي يناسبك. اللعب والتقدم بيتحفظوا على نفس الجهاز.'
-      : 'بنجهّز اللعبة واختباراتها قبل ما تبقى متاحة للعب.';
+      : game.id === 'arrow-puzzle'
+        ? 'فكّي تشابك المسارات، وطلّعي الأسهم من غير ما تخبطي في سهم تاني.'
+        : 'بنجهّز اللعبة واختباراتها قبل ما تبقى متاحة للعب.';
 
   return `<main class="subpage game-landing">
     <header class="subpage-header"><button class="icon-button home-button" data-go-home aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></button><span class="eyebrow">عالم شاورما / اللعبة ${game.order}</span><button class="text-button" data-go-settings>الإعدادات</button></header>

@@ -12,6 +12,7 @@ import { settingsPage } from '../ui/pages/settings-page';
 import { ArtStudio } from '../games/art-studio/art-studio';
 import { BallSortGame } from '../games/ball-sort/ball-sort';
 import { MemoryGardenGame } from '../games/memory-garden/memory-garden';
+import { ArrowPuzzleGame } from '../games/arrow-puzzle/arrow-puzzle';
 import type { MemoryMode } from '../games/memory-garden/types';
 
 export class App {
@@ -21,6 +22,7 @@ export class App {
   private artStudio: ArtStudio | null = null;
   private ballSort: BallSortGame | null = null;
   private memoryGarden: MemoryGardenGame | null = null;
+  private arrowPuzzle: ArrowPuzzleGame | null = null;
 
   constructor(private readonly root: HTMLElement) {
     this.screens = new ScreenManager(root);
@@ -35,10 +37,12 @@ export class App {
         void this.artStudio?.flushAutosave().catch(() => undefined);
         this.ballSort?.flushSave();
         this.memoryGarden?.pause();
+        this.arrowPuzzle?.pause();
       }
       if (event === 'resume') {
         audio.resume();
         this.memoryGarden?.resume();
+        this.arrowPuzzle?.resume();
       }
     });
     lifecycle.start();
@@ -63,11 +67,16 @@ export class App {
       this.memoryGarden.destroy();
       this.memoryGarden = null;
     }
+    if (this.arrowPuzzle) {
+      this.arrowPuzzle.destroy();
+      this.arrowPuzzle = null;
+    }
 
     let page: () => string = homePage;
     let ballSortStage: number | null = null;
     let memoryGardenStage: number | null = null;
     let memoryGardenMode: MemoryMode = 'normal';
+    let arrowPuzzleStage: number | null = null;
     if (route.name === 'home') audio.playScene('home');
     if (route.name === 'settings') page = settingsPage;
 
@@ -81,6 +90,9 @@ export class App {
         memoryGardenStage = route.stage;
         memoryGardenMode = route.mode === 'timed' ? 'timed' : 'normal';
         page = () => '<main class="game-screen memory-garden-screen" id="memory-garden-root"></main>';
+      } else if (game?.id === 'arrow-puzzle' && route.stage !== undefined) {
+        arrowPuzzleStage = route.stage;
+        page = () => '<main class="game-screen arrow-puzzle-screen" id="arrow-puzzle-root"></main>';
       } else {
         page = game ? () => gamePage(game) : homePage;
       }
@@ -108,6 +120,14 @@ export class App {
         onNext: (stage, mode) => this.router.navigate({ name: 'game', gameId: 'memory-garden', stage, mode })
       });
       this.memoryGarden.mount();
+    }
+    if (arrowPuzzleStage !== null) {
+      this.arrowPuzzle = new ArrowPuzzleGame(this.root, arrowPuzzleStage, {
+        onHome: () => this.router.home(),
+        onStages: () => this.router.navigate({ name: 'stages', gameId: 'arrow-puzzle' }),
+        onNext: stage => this.router.navigate({ name: 'game', gameId: 'arrow-puzzle', stage })
+      });
+      this.arrowPuzzle.mount();
     }
     if (route.name === 'settings') this.bindSettings();
   }
@@ -170,6 +190,15 @@ export class App {
         if (!Number.isInteger(stage) || stage < 1) return;
         audio.play('open');
         this.router.navigate({ name: 'game', gameId: 'ball-sort', stage });
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-play-arrow-stage]').forEach(button => {
+      button.addEventListener('click', () => {
+        const stage = Number(button.dataset.playArrowStage);
+        if (!Number.isSafeInteger(stage) || stage < 1 || stage > 20) return;
+        audio.play('open');
+        this.router.navigate({ name: 'game', gameId: 'arrow-puzzle', stage });
       });
     });
 

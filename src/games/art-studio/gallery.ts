@@ -23,6 +23,11 @@ export async function renderGallery(container: HTMLElement, actions: GalleryActi
   container.querySelector('[data-gallery-back]')?.addEventListener('click', actions.onBack);
   container.querySelector('[data-gallery-new]')?.addEventListener('click', actions.onNew);
 
+  const previousImages = [...container.querySelectorAll<HTMLImageElement>('.art-gallery-thumb')];
+  previousImages.forEach(image => {
+    if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src);
+  });
+
   const status = container.querySelector<HTMLElement>('[data-gallery-status]');
   const grid = container.querySelector<HTMLElement>('[data-gallery-grid]');
   if (!grid || !status) return;
@@ -40,9 +45,14 @@ export async function renderGallery(container: HTMLElement, actions: GalleryActi
 
     grid.innerHTML = records.map(record => galleryCard(record)).join('');
     records.forEach(record => {
-      const card = grid.querySelector<HTMLElement>(`[data-project-id="${CSS.escape(record.id)}"]`);
+      const card = [...grid.querySelectorAll<HTMLElement>('[data-project-id]')]
+        .find(element => element.dataset.projectId === record.id);
       const image = card?.querySelector<HTMLImageElement>('.art-gallery-thumb');
-      if (image) image.src = URL.createObjectURL(record.thumbnail);
+      if (image) {
+        const thumbnailUrl = URL.createObjectURL(record.thumbnail);
+        image.src = thumbnailUrl;
+        image.addEventListener('load', () => URL.revokeObjectURL(thumbnailUrl), { once: true });
+      }
       card?.querySelector('[data-project-open]')?.addEventListener('click', () => actions.onOpen(record.id));
       card?.querySelector('[data-project-delete]')?.addEventListener('click', async () => {
         const confirmed = window.confirm(`تمسحي رسمة "${record.name}"؟`);

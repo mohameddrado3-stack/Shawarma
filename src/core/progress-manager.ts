@@ -1,7 +1,8 @@
-import { storage } from './storage';
+import { storage, type SafeStorage } from './storage';
 import type { GameId } from '../data/games';
 
 export interface GameProgress {
+  visited: boolean;
   unlockedStage: number;
   completedStages: number[];
   bestStars: Record<string, number>;
@@ -11,7 +12,7 @@ export interface ProgressState {
   games: Record<GameId, GameProgress>;
 }
 const GAME_IDS: GameId[] = ['art-studio', 'ball-sort', 'memory-garden', 'arrow-puzzle'];
-const freshGameProgress = (): GameProgress => ({ unlockedStage: 1, completedStages: [], bestStars: {} });
+const freshGameProgress = (): GameProgress => ({ visited: false, unlockedStage: 1, completedStages: [], bestStars: {} });
 const freshState = (): ProgressState => ({
   schemaVersion: 1,
   games: Object.fromEntries(GAME_IDS.map(id => [id, freshGameProgress()])) as Record<GameId, GameProgress>
@@ -28,9 +29,11 @@ function normalizeProgress(value: unknown): ProgressState {
       fallback.games[id] = freshGameProgress();
       continue;
     }
+    const completedStages = game.completedStages.filter(Number.isInteger).filter((n) => n > 0);
     fallback.games[id] = {
+      visited: Boolean(game.visited) || completedStages.length > 0,
       unlockedStage: Math.max(1, game.unlockedStage ?? 1),
-      completedStages: game.completedStages.filter(Number.isInteger).filter((n) => n > 0),
+      completedStages,
       bestStars: game.bestStars && typeof game.bestStars === 'object' ? game.bestStars : {}
     };
   }
@@ -38,7 +41,11 @@ function normalizeProgress(value: unknown): ProgressState {
 }
 
 export class ProgressManager {
-  private state = normalizeProgress(storage.get<unknown>('progress', null));
+  private state: ProgressState;
+
+  constructor(private readonly store: Pick<SafeStorage, 'get' | 'set'> = storage) {
+    this.state = normalizeProgress(this.store.get<unknown>('progress', null));
+  }
 
   getGame(id: GameId): GameProgress {
     return structuredClone(this.state.games[id]);
@@ -49,12 +56,19 @@ export class ProgressManager {
   }
 
   getUnlockedCount(): number {
-    return GAME_IDS.filter(id => this.state.games[id].completedStages.length > 0).length;
+    return GAME_IDS.filter(id => this.state.games[id].visited).length;
+  }
+
+  markVisited(id: GameId): void {
+    if (this.state.games[id].visited) return;
+    this.state.games[id].visited = true;
+    this.persist();
   }
 
   completeStage(id: GameId, stage: number, stars: number): void {
     if (!Number.isInteger(stage) || stage < 1) return;
     const game = this.state.games[id];
+    game.visited = true;
     if (!game.completedStages.includes(stage)) game.completedStages.push(stage);
     game.completedStages.sort((a, b) => a - b);
     game.unlockedStage = Math.max(game.unlockedStage, stage + 1);
@@ -64,7 +78,7 @@ export class ProgressManager {
   }
 
   private persist(): void {
-    storage.set('progress', this.state);
+    this.store.set('progress', this.state);
   }
 }
 

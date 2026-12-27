@@ -1,0 +1,395 @@
+import { audio } from '../../core/audio-manager';
+import { progress } from '../../core/progress-manager';
+import { getMemoryGardenLevel } from './level-data';
+import { MatchingEngine } from './matching-engine';
+import { memoryCardArt } from './card-art';
+import { calculateMemoryStars } from './scoring-system';
+import {
+  loadMemorySession,
+  saveMemorySession
+} from './session-store';
+import { getMemoryBestRecord, saveMemoryBestRecord } from './record-store';
+import type { MemoryMode, MemorySession } from './types';
+
+export interface MemoryGardenActions {
+  onHome: () => void;
+  onStages: (mode: MemoryMode) => void;
+  onNext: (stage: number, mode: MemoryMode) => void;
+}
+
+const MISMATCH_DELAY = 850;
+const HINT_PREVIEW_DELAY = 1250;
+const QUICK_PEEK_DELAY = 1700;
+const FREEZE_DURATION = 5000;
+
+const HOME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg>';
+const HINT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.3 6.1L21 10l-6.7 1.9L12 18l-2.3-6.1L3 10l6.7-1.9L12 2Z"/><path d="M19 16v5m-2.5-2.5h5"/></svg>';
+const PEEK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>';
+const FREEZE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4 6l16 12M20 6 4 18M7 3l5 4 5-4M7 21l5-4 5 4"/></svg>';
+
+export class MemoryGardenGame {
+  private readonly level;
+  private readonly engine: MatchingEngine;
+  private session: MemorySession;
+  private mismatchTimer: number | null = null;
+  private previewTimer: number | null = null;
+  private clockTimer: number | null = null;
+  private lastTickAt = 0;
+  private lastPersistAt = 0;
+  private paused = false;
+  private disposed = false;
+  private previewCardIds = new Set<number>();
+  private previewKind: 'hint' | 'peek' | null = null;
+  private bestRecord = getMemoryBestRecord(1, 'normal');
+  private isNewBest = false;
+
+  constructor(
+    private readonly root: HTMLElement,
+    stage: number,
+    private readonly mode: MemoryMode,
+    private readonly actions: MemoryGardenActions
+  ) {
+    this.level = getMemoryGardenLevel(stage);
+    this.session = loadMemorySession(this.level, mode);
+    this.engine = new MatchingEngine(this.level.cards);
+    this.engine.restore({
+      revealedIds: this.session.revealedCardIds,
+      matchedPairIds: this.session.matchedPairIds,
+      attempts: this.session.attempts
+    });
+    this.bestRecord = getMemoryBestRecord(stage, mode);
+    if (this.engine.isComplete) this.session.complete = true;
+  }
+
+  mount(): void {
+    this.render();
+    if (this.mode === 'timed' && this.session.timerStarted && !this.session.complete) this.startClock();
+  }
+
+  pause(): void {
+    if (this.paused || this.disposed) return;
+    this.tickClock();
+    this.paused = true;
+    this.stopClock();
+    this.clearMismatchTimer();
+    if (this.engine.snapshot().phase === 'resolving') this.engine.resolveMismatch();
+    this.clearPreview();
+    this.persist();
+  }
+
+  resume(): void {
+    if (!this.paused || this.disposed) return;
+    this.paused = false;
+    if (this.mode === 'timed' && this.session.timerStarted && !this.session.complete) this.startClock();
+    this.render();
+  }
+
+  flushSave(): void {
+    this.tickClock();
+    this.persist();
+  }
+
+  destroy(): void {
+    if (this.disposed) return;
+    this.flushSave();
+    this.stopClock();
+    this.clearMismatchTimer();
+    this.clearPreview();
+    this.disposed = true;
+  }
+
+  private render(): void {
+    const snapshot = this.engine.snapshot();
+    const revealed = new Set(snapshot.revealedIds);
+    const matched = new Set(snapshot.matchedPairIds);
+    const columns = this.level.pairCount <= 5 ? 4 : 4;
+    const tools = this.mode === 'timed' ? this.renderTools() : '';
+    const modeLabel = this.mode === 'timed' ? 'تحدي الوقت' : 'من غير وقت';
+    const timerLabel = this.mode === 'timed'
+      ? `<div class="memory-stat memory-time"><span>الوقت</span><strong id="memory-timer">${this.formatTime(this.session.elapsedMs)}</strong></div>`
+      : '';
+
+    this.root.innerHTML = `
+      <main class="game-screen memory-garden-screen">
+        <header class="game-topbar memory-topbar">
+          <button class="icon-button home-button" data-memory-home aria-label="الرئيسية">${HOME_ICON}</button>
+          <div class="level-title"><span class="eyebrow">حديقة الذاكرة</span><strong>المرحلة ${this.level.id}</strong></div>
+          <button class="memory-stage-button" data-memory-stages>المراحل</button>
+        </header>
+
+        <section class="memory-mode-row">
+          <span class="memory-mode-pill">${modeLabel}</span>
+          <span class="memory-pair-progress"><b id="memory-pairs">${snapshot.matchedPairIds.length}</b> / ${this.level.pairCount} زوج</span>
+        </section>
+
+        <section class="memory-stats" aria-label="إحصائيات المرحلة">
+          <div class="memory-stat"><span>المحاولات</span><strong id="memory-attempts">${snapshot.attempts}</strong></div>
+          ${timerLabel}
+          <div class="memory-stat"><span>البطاقات</span><strong>${this.level.cards.length}</strong></div>
+        </section>
+
+        <section class="memory-board-frame">
+          <div class="memory-card-grid memory-layout-${this.level.layoutVariant}" id="memory-card-grid" style="--memory-columns:${columns}" aria-label="بطاقات حديقة الذاكرة">
+            ${this.level.cards.map(card => {
+              const isMatched = matched.has(card.pairId);
+              const isRevealed = revealed.has(card.id);
+              const isPreview = this.previewCardIds.has(card.id);
+              const visible = isMatched || isRevealed || isPreview;
+              const label = isMatched ? 'زوج مكتمل' : visible ? 'بطاقة مكشوفة' : 'بطاقة مخفية';
+              return `<button type="button" class="memory-card ${visible ? 'is-visible' : ''} ${isMatched ? 'is-matched' : ''} ${isPreview && !isMatched ? 'is-preview' : ''}" data-memory-card="${card.id}" aria-label="${label} رقم ${card.id + 1}" aria-pressed="${visible}" ${isMatched || this.isInputLocked() || this.session.complete ? 'disabled' : ''}>
+                <span class="memory-card-inner">
+                  <span class="memory-card-back" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 16 57 39 80 46 57 53 50 76 43 53 20 46 43 39Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="46" r="5" fill="currentColor"/></svg></span>
+                  <span class="memory-card-front">${memoryCardArt(card.symbol)}</span>
+                </span>
+              </button>`;
+            }).join('')}
+          </div>
+        </section>
+
+        <p class="memory-feedback" id="memory-feedback">${this.session.complete ? 'المرحلة دي متكملة بالفعل.' : this.mode === 'timed' && !this.session.timerStarted ? 'الوقت هيبدأ مع أول بطاقة تفتحيها.' : 'اقلبي بطاقتين وحاولي تفتكري أماكن الأزواج.'}</p>
+        ${tools}
+        ${this.session.complete ? this.renderCompleteOverlay(snapshot.attempts) : ''}
+      </main>`;
+
+    this.bindEvents();
+  }
+
+  private renderTools(): string {
+    const locked = this.isInputLocked() || this.session.complete;
+    return `<section class="memory-tools" aria-label="أدوات اللعبة">
+      <button class="memory-tool" data-memory-hint ${this.session.hintsRemaining <= 0 || locked ? 'disabled' : ''}>
+        ${HINT_ICON}<span>تلميح</span><b>${this.session.hintsRemaining}</b>
+      </button>
+      <button class="memory-tool" data-memory-peek ${this.session.quickPeeksRemaining <= 0 || locked ? 'disabled' : ''}>
+        ${PEEK_ICON}<span>كشف سريع</span><b>${this.session.quickPeeksRemaining}</b>
+      </button>
+      <button class="memory-tool" data-memory-freeze ${this.session.freezeTimeRemaining <= 0 || locked ? 'disabled' : ''}>
+        ${FREEZE_ICON}<span>تجميد الوقت</span><b>${this.session.freezeTimeRemaining}</b>
+      </button>
+    </section>`;
+  }
+
+  private renderCompleteOverlay(attempts: number): string {
+    const stars = calculateMemoryStars(this.mode, this.level.pairCount, attempts, this.session.elapsedMs);
+    const nextLabel = 'المرحلة اللي بعدها';
+    const recordText = this.isNewBest ? 'رقم قياسي جديد!' : this.bestRecord ? 'أحسن نتيجة ليكي محفوظة.' : 'اتحفظت نتيجتك على الجهاز.';
+    const timeText = this.mode === 'timed' ? `<span>${this.formatTime(this.session.elapsedMs)}</span>` : '';
+    return `<div class="memory-win-overlay" role="dialog" aria-modal="true" aria-label="إكمال المرحلة">
+      <section class="memory-win-card">
+        <span class="memory-win-flower" aria-hidden="true">${memoryCardArt('flower')}</span>
+        <p class="eyebrow">GARDEN BLOOMED</p>
+        <h2>كل الأزواج اتجمعت!</h2>
+        <div class="memory-win-stars" aria-label="${stars} نجوم">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+        <p>محاولاتك: ${attempts} ${timeText}</p>
+        <p class="memory-record-note">${recordText}</p>
+        <button type="button" class="primary-button" data-memory-next>${nextLabel}</button>
+        <button type="button" class="secondary-button" data-memory-home-win>الرجوع للرئيسية</button>
+      </section>
+    </div>`;
+  }
+
+  private bindEvents(): void {
+    this.root.querySelector('[data-memory-home]')?.addEventListener('click', () => {
+      this.flushSave();
+      audio.play('tap');
+      this.actions.onHome();
+    });
+    this.root.querySelector('[data-memory-stages]')?.addEventListener('click', () => {
+      this.flushSave();
+      audio.play('tap');
+      this.actions.onStages(this.mode);
+    });
+    this.root.querySelector('[data-memory-next]')?.addEventListener('click', () => {
+      audio.play('open');
+      this.actions.onNext(this.level.id + 1, this.mode);
+    });
+    this.root.querySelector('[data-memory-home-win]')?.addEventListener('click', () => {
+      this.flushSave();
+      this.actions.onHome();
+    });
+    this.root.querySelectorAll<HTMLButtonElement>('[data-memory-card]').forEach(button => {
+      button.addEventListener('click', () => {
+        const id = Number(button.dataset.memoryCard);
+        this.tapCard(id);
+      });
+    });
+    this.root.querySelector('[data-memory-hint]')?.addEventListener('click', () => this.useHint());
+    this.root.querySelector('[data-memory-peek]')?.addEventListener('click', () => this.useQuickPeek());
+    this.root.querySelector('[data-memory-freeze]')?.addEventListener('click', () => this.useFreeze());
+  }
+
+  private tapCard(cardId: number): void {
+    if (this.isInputLocked() || this.session.complete) return;
+    const result = this.engine.tap(cardId);
+    if (result.kind === 'ignored') return;
+    if (this.mode === 'timed' && !this.session.timerStarted) {
+      this.session.timerStarted = true;
+      this.startClock();
+    }
+    audio.play('tap');
+
+    if (result.kind === 'mismatch') {
+      this.feedback('مش نفس الرسمة، حاولي تفتكري مكان كل واحدة.');
+      this.mismatchTimer = window.setTimeout(() => {
+        this.mismatchTimer = null;
+        this.engine.resolveMismatch();
+        this.persist();
+        this.render();
+      }, MISMATCH_DELAY);
+    } else if (result.kind === 'match') {
+      audio.play('open');
+      this.feedback('لقينا زوج متطابق! كمّلي.');
+    } else if (result.kind === 'complete') {
+      this.finishStage();
+    } else {
+      this.feedback('اختاري البطاقة اللي شبهها.');
+    }
+
+    this.persist();
+    this.render();
+  }
+
+  private useHint(): void {
+    if (this.mode !== 'timed' || this.session.hintsRemaining <= 0 || this.isInputLocked() || this.session.complete) return;
+    const snapshot = this.engine.snapshot();
+    const alreadyOpen = snapshot.revealedIds[0];
+    const availablePair = this.level.cards.find(card =>
+      !this.engine.isMatched(card.pairId) && (alreadyOpen === undefined || card.id !== alreadyOpen)
+    );
+    if (!availablePair) return;
+    const pairCards = this.level.cards.filter(card => card.pairId === availablePair.pairId);
+    if (pairCards.length !== 2) return;
+    this.session.hintsRemaining--;
+    this.showPreview(pairCards.map(card => card.id), 'hint', HINT_PREVIEW_DELAY);
+    audio.play('open');
+    this.persist();
+    this.render();
+  }
+
+  private useQuickPeek(): void {
+    if (this.mode !== 'timed' || this.session.quickPeeksRemaining <= 0 || this.isInputLocked() || this.session.complete) return;
+    const snapshot = this.engine.snapshot();
+    const matched = new Set(snapshot.matchedPairIds);
+    const available = this.level.cards.filter(card => !matched.has(card.pairId)).map(card => card.id);
+    this.session.quickPeeksRemaining--;
+    this.showPreview(available, 'peek', QUICK_PEEK_DELAY);
+    audio.play('open');
+    this.persist();
+    this.render();
+  }
+
+  private useFreeze(): void {
+    if (this.mode !== 'timed' || this.session.freezeTimeRemaining <= 0 || this.session.complete || this.isInputLocked()) return;
+    this.session.freezeTimeRemaining--;
+    this.session.freezeMs = Math.min(10_000, this.session.freezeMs + FREEZE_DURATION);
+    audio.play('save');
+    this.feedback('الوقت متجمّد خمس ثواني.');
+    this.persist();
+    this.render();
+  }
+
+  private showPreview(cardIds: number[], kind: 'hint' | 'peek', duration: number): void {
+    this.clearPreview();
+    this.previewCardIds = new Set(cardIds);
+    this.previewKind = kind;
+    this.previewTimer = window.setTimeout(() => {
+      this.previewTimer = null;
+      this.previewCardIds.clear();
+      this.previewKind = null;
+      this.render();
+    }, duration);
+    this.render();
+  }
+
+  private clearPreview(): void {
+    if (this.previewTimer !== null) window.clearTimeout(this.previewTimer);
+    this.previewTimer = null;
+    this.previewCardIds.clear();
+    this.previewKind = null;
+  }
+
+  private isInputLocked(): boolean {
+    return this.mismatchTimer !== null || this.previewTimer !== null;
+  }
+
+  private finishStage(): void {
+    if (this.session.complete) return;
+    this.session.complete = true;
+    this.session.revealedCardIds = [];
+    const snapshot = this.engine.snapshot();
+    const stars = calculateMemoryStars(this.mode, this.level.pairCount, snapshot.attempts, this.session.elapsedMs);
+    progress.completeStage('memory-garden', this.level.id, stars);
+    const result = saveMemoryBestRecord({
+      stage: this.level.id,
+      mode: this.mode,
+      stars,
+      attempts: snapshot.attempts,
+      elapsedMs: this.session.elapsedMs
+    });
+    this.bestRecord = result.record;
+    this.isNewBest = result.isNewBest;
+    this.stopClock();
+    audio.play('success');
+    this.feedback('المرحلة اتكملت!');
+  }
+
+  private startClock(): void {
+    if (this.mode !== 'timed' || !this.session.timerStarted || this.session.complete || this.paused || this.disposed || this.clockTimer !== null) return;
+    this.lastTickAt = Date.now();
+    this.lastPersistAt = this.lastTickAt;
+    this.clockTimer = window.setInterval(() => this.tickClock(), 250);
+  }
+
+  private tickClock(): void {
+    if (this.clockTimer === null || this.paused || !this.session.timerStarted || this.session.complete) return;
+    const now = Date.now();
+    const delta = Math.max(0, now - this.lastTickAt);
+    this.lastTickAt = now;
+    if (this.session.freezeMs > 0) {
+      const consumed = Math.min(delta, this.session.freezeMs);
+      this.session.freezeMs -= consumed;
+      this.session.elapsedMs += delta - consumed;
+    } else {
+      this.session.elapsedMs += delta;
+    }
+
+    const timer = this.root.querySelector<HTMLElement>('#memory-timer');
+    if (timer) timer.textContent = this.formatTime(this.session.elapsedMs);
+    if (now - this.lastPersistAt >= 1000) {
+      this.lastPersistAt = now;
+      this.persist();
+    }
+  }
+
+  private stopClock(): void {
+    if (this.clockTimer === null) return;
+    window.clearInterval(this.clockTimer);
+    this.clockTimer = null;
+  }
+
+  private clearMismatchTimer(): void {
+    if (this.mismatchTimer !== null) window.clearTimeout(this.mismatchTimer);
+    this.mismatchTimer = null;
+  }
+
+  private persist(): void {
+    if (this.disposed) return;
+    const snapshot = this.engine.snapshot();
+    this.session.matchedPairIds = snapshot.matchedPairIds;
+    this.session.revealedCardIds = snapshot.phase === 'one-open' ? snapshot.revealedIds : [];
+    this.session.attempts = snapshot.attempts;
+    this.session.complete = this.session.complete || snapshot.phase === 'complete';
+    saveMemorySession(this.session);
+  }
+
+  private feedback(message: string): void {
+    const element = this.root.querySelector<HTMLElement>('#memory-feedback');
+    if (element) element.textContent = message;
+  }
+
+  private formatTime(milliseconds: number): string {
+    const seconds = Math.floor(Math.max(0, milliseconds) / 1000);
+    const minutes = Math.floor(seconds / 60);
+    return `${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+}

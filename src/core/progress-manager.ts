@@ -93,16 +93,18 @@ export class ProgressManager {
     this.persist();
   }
 
-  completeStage(id: GameId, stage: number, stars: number): void {
+  completeStage(id: GameId, stage: number, stars?: number): void {
     if (!Number.isInteger(stage) || stage < 1) return;
     const game = this.state.games[id];
     game.visited = true;
     if (!game.completedStages.includes(stage)) game.completedStages.push(stage);
     game.completedStages.sort((a, b) => a - b);
     game.unlockedStage = Math.max(game.unlockedStage, stage + 1);
-    const key = String(stage);
-    const award = Math.min(3, Math.max(1, Math.trunc(stars)));
-    game.bestStars[key] = Math.max(game.bestStars[key] ?? 0, award);
+    if (stars !== undefined && Number.isFinite(stars)) {
+      const key = String(stage);
+      const award = Math.min(3, Math.max(1, Math.trunc(stars)));
+      game.bestStars[key] = Math.max(game.bestStars[key] ?? 0, award);
+    }
     this.persist();
   }
 

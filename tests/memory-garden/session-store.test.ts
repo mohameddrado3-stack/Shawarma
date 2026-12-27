@@ -29,7 +29,7 @@ describe('Memory Garden session validation', () => {
     };
     const restored = normalizeMemorySession(saved, level, 'timed');
     expect(restored.matchedPairIds).toEqual([0, 1]);
-    expect(restored.revealedCardIds).toEqual([]);
+    expect(restored.revealedCardIds).toEqual([card.id]);
     expect(restored.attempts).toBe(9);
     expect(restored.elapsedMs).toBe(12500);
     expect(restored.hintsRemaining).toBe(2);

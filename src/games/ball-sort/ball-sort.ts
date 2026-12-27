@@ -43,6 +43,8 @@ function normalizeSession(value: unknown, level: BallSortLevel): BallSortSession
   const fresh = emptySession(level);
   if (!value || typeof value !== 'object' || Array.isArray(value)) return fresh;
   const saved = value as Partial<BallSortSession>;
+  if (saved.complete) return fresh;
+
   if (
     saved.levelId !== level.id ||
     !isTubeState(saved.tubes) ||

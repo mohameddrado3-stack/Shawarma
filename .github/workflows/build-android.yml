@@ -10,9 +10,6 @@ on:
       - 'package.json'
       - 'capacitor.config.ts'
       - '.github/workflows/build-android.yml'
-  push_tags:
-    tags:
-      - 'v*'
 
 permissions:
   contents: read

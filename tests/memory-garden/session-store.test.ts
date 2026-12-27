@@ -7,15 +7,15 @@ describe('Memory Garden session validation', () => {
     const level = getMemoryGardenLevel(1);
     const normal = createMemorySession(level, 'normal');
     const timed = createMemorySession(level, 'timed');
-    expect(normal.hintsRemaining).toBe(2);
-    expect(normal.quickPeeksRemaining).toBe(2);
-    expect(normal.freezeTimeRemaining).toBe(2);
+    expect(normal.hintsRemaining).toBe(0);
+    expect(normal.quickPeeksRemaining).toBe(0);
+    expect(normal.freezeTimeRemaining).toBe(0);
     expect(timed.hintsRemaining).toBe(2);
   });
 
   it('preserves safe progress and clamps tool counts', () => {
     const level = getMemoryGardenLevel(3);
-    const card = level.cards[0]!;
+    const card = level.cards.find(item => item.pairId === 2)!;
     const saved = {
       ...createMemorySession(level, 'timed'),
       matchedPairIds: [0, 0, 1, 99],

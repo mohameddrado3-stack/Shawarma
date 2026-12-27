@@ -325,6 +325,7 @@ export class MemoryGardenGame {
 
   private finishStage(): void {
     if (this.session.complete) return;
+    this.tickClock();
     this.session.complete = true;
     this.session.revealedCardIds = [];
     const snapshot = this.engine.snapshot();

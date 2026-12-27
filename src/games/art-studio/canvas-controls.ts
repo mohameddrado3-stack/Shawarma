@@ -44,6 +44,10 @@ export class CanvasControls {
     return this.gestureActive;
   }
 
+  get pointerCount(): number {
+    return this.pointers.size;
+  }
+
   get transform(): CanvasTransform {
     return { scale: this.scale, x: this.x, y: this.y };
   }

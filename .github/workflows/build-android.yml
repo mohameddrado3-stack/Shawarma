@@ -37,20 +37,13 @@ jobs:
       - name: Type-check and build web assets
         run: npm run build
 
-      - name: Set up Java 25 for current Gradle toolchain
-        uses: actions/setup-java@v6.1.0
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: gradle
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4.0.4
 
       - name: Accept Android SDK licenses and install platform
         run: |
           yes | sdkmanager --licenses
-          sdkmanager --install "platform-tools" "platforms;android-37"
+          sdkmanager "platform-tools" "platforms;android-37"
 
       - name: Generate the native Android project
         run: npx cap add android
@@ -58,9 +51,14 @@ jobs:
       - name: Synchronize web assets and native plugins
         run: npx cap sync android
 
+      - name: Set up Java 21 for Gradle
+        uses: actions/setup-java@v6.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
       - name: Build debug APK
-        working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        run: chmod +x android/gradlew && cd android && ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

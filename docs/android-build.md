@@ -23,4 +23,11 @@ Workflow `.github/workflows/build-android.yml`:
 - ينشئ مشروع Capacitor Android المؤقت، يزامن الأصول والإضافات، ثم يبني Debug APK.
 - يرفع الملف `shawarma-debug-apk` كـArtifact لمدة 14 يومًا.
 
+## آخر بناء ناجح
+- Android APK workflow run #5 على فرع `develop` انتهى بنجاح.
+- Gradle: `BUILD SUCCESSFUL`.
+- Artifact: `shawarma-debug-apk`، بحجم 4,591,677 bytes، وصالح للتنزيل من صفحة تشغيل GitHub Actions.
+- تم التحقق من أن الحزمة تحتوي `app-debug.apk`، وأن Capacitor appId هو `com.shawarma.midnight`.
+- البناء Debug وليس إصدار Release موقعًا بمفتاح نشر. بعد التنزيل، يجب تثبيته وتجربته على جهاز Android حقيقي.
+
 لا ترفع ملفات `build/` أو SDK أو مفاتيح توقيع أو أسرار إلى المستودع.

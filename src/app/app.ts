@@ -1,7 +1,9 @@
 import { games } from '../data/games';
 import { audio } from '../core/audio-manager';
 import { progress } from '../core/progress-manager';
+import { lifecycle } from './lifecycle';
 import { Router, type AppRoute } from './router';
+import { ScreenManager } from '../core/screen-manager';
 import { homePage } from '../ui/pages/home-page';
 import { splashPage } from '../ui/pages/splash-page';
 import { gamePage } from '../ui/pages/game-page';
@@ -10,15 +12,21 @@ import { settingsPage } from '../ui/pages/settings-page';
 
 export class App {
   private readonly router = new Router();
+  private readonly screens: ScreenManager;
   private welcomeTimer = 0;
 
-  constructor(private readonly root: HTMLElement) {}
+  constructor(private readonly root: HTMLElement) {
+    this.screens = new ScreenManager(root);
+  }
 
   start(): void {
-    this.root.innerHTML = splashPage();
+    this.screens.render(splashPage);
     this.router.subscribe(route => this.render(route));
-    document.addEventListener('visibilitychange', this.onVisibilityChange);
-    window.addEventListener('pagehide', this.onPageHide, { passive: true });
+    lifecycle.subscribe(event => {
+      if (event === 'pause') audio.pause();
+      if (event === 'resume') audio.resume();
+    });
+    lifecycle.start();
 
     window.setTimeout(() => {
       this.router.home();
@@ -26,25 +34,21 @@ export class App {
     }, 1050);
   }
 
-  private readonly onVisibilityChange = (): void => {
-    if (document.hidden) audio.pause();
-    else audio.resume();
-  };
-
-  private readonly onPageHide = (): void => audio.pause();
-
   private render(route: AppRoute): void {
     window.clearTimeout(this.welcomeTimer);
-    if (route.name === 'home') this.root.innerHTML = homePage();
-    if (route.name === 'settings') this.root.innerHTML = settingsPage();
+    let page: () => string = homePage;
+
+    if (route.name === 'settings') page = settingsPage;
     if (route.name === 'game') {
       const game = games.find(item => item.id === route.gameId);
-      this.root.innerHTML = game ? gamePage(game) : homePage();
+      page = game ? () => gamePage(game) : homePage;
     }
     if (route.name === 'stages') {
       const game = games.find(item => item.id === route.gameId);
-      this.root.innerHTML = game ? stagesPage(game) : homePage();
+      page = game ? () => stagesPage(game) : homePage;
     }
+
+    this.screens.render(page);
     this.bindNavigation();
     if (route.name === 'settings') this.bindSettings();
   }

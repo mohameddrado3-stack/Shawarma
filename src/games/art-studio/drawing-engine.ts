@@ -29,6 +29,7 @@ export class DrawingEngine {
   private stroke: StrokeGesture | null = null;
   private shape: ShapeGesture | null = null;
   private committing = false;
+  private previewFrame = 0;
   private readonly histories = new Map<string, LayerHistory>();
   private readonly compositeContext: CanvasRenderingContext2D;
   private readonly previewContext: CanvasRenderingContext2D;
@@ -67,7 +68,7 @@ export class DrawingEngine {
       settings: { ...settings },
       snapshot: this.captureSnapshot(layer.canvas)
     };
-    this.renderStrokePreview();
+    this.schedulePreview('stroke');
   }
 
   appendStroke(point: ArtPoint): void {
@@ -76,7 +77,7 @@ export class DrawingEngine {
     const previous = this.stroke.points[this.stroke.points.length - 1];
     if (previous && Math.hypot(next.x - previous.x, next.y - previous.y) < 0.8) return;
     this.stroke.points.push(next);
-    this.renderStrokePreview();
+    this.schedulePreview('stroke');
   }
 
   async finishStroke(): Promise<boolean> {
@@ -84,6 +85,7 @@ export class DrawingEngine {
     if (!gesture) return false;
     this.stroke = null;
     this.committing = true;
+    this.cancelPreviewFrame();
     this.clearPreview();
     try {
       const layer = this.layers.getLayer(gesture.layerId);
@@ -112,13 +114,13 @@ export class DrawingEngine {
       tool,
       snapshot: this.captureSnapshot(layer.canvas)
     };
-    this.renderShapePreview();
+    this.schedulePreview('shape');
   }
 
   updateShape(point: ArtPoint): void {
     if (!this.shape) return;
     this.shape.end = this.clampPoint(point);
-    this.renderShapePreview();
+    this.schedulePreview('shape');
   }
 
   async finishShape(): Promise<boolean> {
@@ -126,6 +128,7 @@ export class DrawingEngine {
     if (!gesture) return false;
     this.shape = null;
     this.committing = true;
+    this.cancelPreviewFrame();
     this.clearPreview();
     try {
       const layer = this.layers.getLayer(gesture.layerId);
@@ -144,6 +147,7 @@ export class DrawingEngine {
   cancelGesture(): void {
     this.stroke = null;
     this.shape = null;
+    this.cancelPreviewFrame();
     this.clearPreview();
   }
 
@@ -233,6 +237,21 @@ export class DrawingEngine {
 
   sampleColor(point: ArtPoint): string | null {
     return sampleCanvasColor(this.compositeContext, point.x, point.y);
+  }
+
+  private schedulePreview(kind: 'stroke' | 'shape'): void {
+    if (this.previewFrame) return;
+    this.previewFrame = requestAnimationFrame(() => {
+      this.previewFrame = 0;
+      if (kind === 'stroke') this.renderStrokePreview();
+      else this.renderShapePreview();
+    });
+  }
+
+  private cancelPreviewFrame(): void {
+    if (!this.previewFrame) return;
+    cancelAnimationFrame(this.previewFrame);
+    this.previewFrame = 0;
   }
 
   private renderStrokePreview(): void {

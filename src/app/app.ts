@@ -44,13 +44,18 @@ export class App {
     }
 
     let page: () => string = homePage;
+    if (route.name === 'home') {
+      audio.playScene('home');
+    }
     if (route.name === 'settings') page = settingsPage;
     if (route.name === 'game') {
       const game = games.find(item => item.id === route.gameId);
+      if (game) audio.playScene(game.id);
       page = game ? () => gamePage(game) : homePage;
     }
     if (route.name === 'stages') {
       const game = games.find(item => item.id === route.gameId);
+      if (game) audio.playScene(game.id);
       page = game ? () => stagesPage(game) : homePage;
     }
 
@@ -109,6 +114,7 @@ export class App {
   }
 
   private openArtStudio(openGallery: boolean): void {
+    audio.playScene('art-studio');
     this.artStudio?.destroy();
     this.artStudio = new ArtStudio(this.root, () => this.router.home());
     this.artStudio.mount(openGallery);

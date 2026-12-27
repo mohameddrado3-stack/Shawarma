@@ -26,7 +26,7 @@ export const games: GameInfo[] = [
   {
     id: 'memory-garden', order: 3, title: 'حديقة الذاكرة', subtitle: 'دوري على كل زوج',
     description: 'اقلبي البطاقات، افتكري أماكن الصور، واجمعي كل زوج متطابق في الحديقة.',
-    theme: 'theme-lilac', stageLabel: 'مراحل بتزيد تدريجيًا', plannedStages: 18,
+    theme: 'theme-lilac', stageLabel: '18 مرحلة أساسية + مراحل إضافية', plannedStages: 18,
     art: '<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-10 42 58)"><rect x="17" y="22" width="48" height="70" rx="10" fill="#d9c8f1"/><path d="M41 40c-13-15-25 4 0 20 25-16 13-35 0-20Z" fill="#fff0cf"/></g><g transform="rotate(10 78 58)"><rect x="55" y="26" width="48" height="70" rx="10" fill="#f4c4d5"/><path d="M79 44c-13-15-25 4 0 20 25-16 13-35 0-20Z" fill="#fff"/></g></svg>'
   },
   {

@@ -6,11 +6,10 @@ export function homePage(): string {
   const gamesTouched = progress.getUnlockedCount();
   const cards = games.map(game => {
     const state = progress.getGame(game.id);
-    const total = game.plannedStages ? `من ${game.plannedStages}` : 'تقدمك محفوظ';
     const count = state.completedStages.length;
     return `<button class="game-card ${game.theme}" data-open-game="${game.id}" aria-label="افتح لعبة ${game.title}">
       <span class="card-art">${game.art}</span>
-      <span class="card-copy"><strong>${game.title}</strong><small>${game.subtitle}</small><span class="card-progress">${count} مرحلة مكتملة · ${total}</span></span>
+      <span class="card-copy"><strong>${game.title}</strong><small>${game.subtitle}</small><span class="card-progress">${count} مرحلة مكتملة · ${game.stageLabel}</span></span>
       <span class="card-arrow" aria-hidden="true">←</span>
     </button>`;
   }).join('');
@@ -33,7 +32,7 @@ export function homePage(): string {
       <div class="game-grid">${cards}</div>
     </section>
     <section class="progress-overview" aria-label="التقدم العام">
-      <div class="progress-heading"><span>رحلتك في شاورما</span><strong>${completed} مرحلة</strong></div>
+      <div class="progress-heading"><span>رحلتك في شاورما</span><strong>${completed} مرحلة مكتملة</strong></div>
       <div class="overall-track"><i style="width:${Math.min(100, completed / 138 * 100)}%"></i></div>
       <div class="progress-caption"><span>${gamesTouched} من 4 ألعاب بدأتيها</span><span>تقدمك بيتحفظ على الجهاز</span></div>
     </section>

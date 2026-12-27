@@ -27,6 +27,11 @@ describe('Memory Garden stage data', () => {
     }
   });
 
+  it('keeps the first 100 shuffled layouts unique', () => {
+    const layouts = Array.from({ length: 100 }, (_, index) => getMemoryGardenLevel(index + 1).cards.map(card => card.pairId).join(','));
+    expect(new Set(layouts).size).toBe(100);
+  });
+
   it('changes the arrangement after the 18-stage ramp', () => {
     const stage19 = getMemoryGardenLevel(19);
     const stage20 = getMemoryGardenLevel(20);

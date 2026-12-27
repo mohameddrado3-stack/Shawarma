@@ -1,0 +1,18 @@
+{
+  "app.name": "شاورما",
+  "app.tagline": "عالم صغير، وحكايات كتير",
+  "home.title": "عالم الألعاب",
+  "home.subtitle": "ليلتك فيها حكاية جديدة",
+  "home.progress": "رحلتك في شاورما",
+  "navigation.home": "الرئيسية",
+  "navigation.settings": "الإعدادات",
+  "settings.title": "الإعدادات",
+  "settings.music": "الموسيقى",
+  "settings.effects": "المؤثرات",
+  "settings.mute": "كتم كل الأصوات",
+  "settings.unmute": "تشغيل الصوت",
+  "game.stages": "المراحل",
+  "game.comingSoon": "اللعبة قيد التنفيذ",
+  "game.offline": "يشتغل من غير إنترنت",
+  "game.welcome": "أهلاً بحضرتك يا مزّة ✨💗 نورتي شاورما!"
+}

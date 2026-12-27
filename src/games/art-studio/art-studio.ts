@@ -47,6 +47,7 @@ export class ArtStudio {
   private projectName = 'رسمة جديدة';
   private createdAt = Date.now();
   private dirty = false;
+  private editVersion = 0;
   private saveTimer = 0;
   private savePromise: Promise<void> | null = null;
   private destroyed = false;
@@ -343,25 +344,29 @@ export class ArtStudio {
     const layers = this.layers.getLayers();
     list.innerHTML = layers.map(layer => `
       <div class="art-layer-row ${layer.active ? 'is-active' : ''}" data-layer-id="${layer.id}">
-        <button type="button" class="art-layer-select" data-layer-select="${layer.id}"><span class="art-layer-visibility ${layer.visible ? 'is-visible' : ''}"></span><span>${this.escapeHtml(layer.name)}</span></button>
+        <button type="button" class="art-layer-select" data-layer-select="${layer.id}"><span>${this.escapeHtml(layer.name)}</span></button>
+        <button type="button" class="art-layer-visibility-button" data-layer-visibility="${layer.id}" aria-label="${layer.visible ? 'إخفاء الطبقة' : 'إظهار الطبقة'}"><span class="art-layer-visibility ${layer.visible ? 'is-visible' : ''}"></span></button>
         <div class="art-layer-row-actions"><button type="button" data-layer-up="${layer.id}" aria-label="رفع الطبقة">↑</button><button type="button" data-layer-down="${layer.id}" aria-label="تنزيل الطبقة">↓</button></div>
       </div>`).join('');
 
     list.querySelectorAll<HTMLElement>('[data-layer-select]').forEach(button => {
       button.addEventListener('click', () => {
         const id = button.dataset.layerSelect;
-        if (!id) return;
-        const layer = this.layers.getLayer(id);
-        if (!layer) return;
-        if (this.layers.activeLayer.id === id) {
-          this.layers.setVisibility(id, !layer.visible);
-        } else {
-          this.layers.setActive(id);
-        }
+        if (!id || !this.layers.setActive(id)) return;
         this.renderLayers();
-        this.engine?.render();
         this.syncLayerOpacity();
         this.updateHistoryButtons();
+      });
+    });
+
+    list.querySelectorAll<HTMLElement>('[data-layer-visibility]').forEach(button => {
+      button.addEventListener('click', () => {
+        const id = button.dataset.layerVisibility;
+        const layer = id ? this.layers.getLayer(id) : null;
+        if (!layer || !id) return;
+        this.layers.setVisibility(id, !layer.visible);
+        this.renderLayers();
+        this.engine?.render();
         this.markDirty();
       });
     });
@@ -478,7 +483,14 @@ export class ArtStudio {
       showToast('المقاس لازم يكون بين 256 و2048 بكسل.');
       return;
     }
-    if (this.dirty && !window.confirm('تغيير مقاس اللوحة هيمسح محتوى الرسمة الحالية. نكمّل؟')) return;
+    if (this.dirty) {
+      if (!window.confirm('تغيير مقاس اللوحة هيمسح محتوى الرسمة الحالية. نحفظها الأول ونكمّل؟')) return;
+      try {
+        await this.saveProject(false);
+      } catch {
+        return;
+      }
+    }
     this.layers = new LayersManager(width, height);
     this.projectId = undefined;
     this.createdAt = Date.now();
@@ -488,37 +500,54 @@ export class ArtStudio {
   }
 
   private async saveProject(force: boolean): Promise<void> {
-    if (this.savePromise) return this.savePromise;
-    if (!force && !this.dirty && this.projectId) return;
-    this.savePromise = this.performSave();
-    try {
+    if (this.savePromise) {
       await this.savePromise;
+      if (force || this.dirty) return this.saveProject(force);
+      return;
+    }
+    if (!force && !this.dirty && this.projectId) return;
+
+    const pending = this.performSave();
+    this.savePromise = pending;
+    try {
+      await pending;
       if (force) showToast('رسمةك اتحفظت في المعرض.');
     } finally {
-      this.savePromise = null;
+      if (this.savePromise === pending) this.savePromise = null;
     }
+    if (this.dirty && !this.destroyed) this.scheduleAutosave(350);
   }
 
   private async performSave(): Promise<void> {
-    if (!this.engine || this.destroyed) return;
+    const targetLayers = this.layers;
+    const targetEngine = this.engine;
+    if (!targetEngine || this.destroyed) return;
+    const version = this.editVersion;
+    const targetId = this.projectId;
+    const targetName = this.projectName;
+    const targetCreatedAt = this.createdAt;
+
     try {
-      const thumbnail = await this.createThumbnail();
-      const projectInput = {
-        ...(this.projectId ? { id: this.projectId } : {}),
-        name: this.projectName,
-        width: this.layers.width,
-        height: this.layers.height,
-        activeLayerId: this.layers.activeLayer.id,
-        layers: await this.layers.serialize(),
+      const thumbnail = await this.createThumbnail(targetEngine);
+      const saved = await projects.save({
+        ...(targetId ? { id: targetId } : {}),
+        name: targetName,
+        width: targetLayers.width,
+        height: targetLayers.height,
+        activeLayerId: targetLayers.activeLayer.id,
+        layers: await targetLayers.serialize(),
         thumbnail,
-        createdAt: this.createdAt
-      };
-      const saved = await projects.save(projectInput);
-      this.projectId = saved.id;
-      this.createdAt = saved.createdAt;
-      this.dirty = false;
-      const status = this.root.querySelector<HTMLElement>('#art-status');
-      if (status) status.textContent = 'اتحفظت رسمةك على الجهاز.';
+        createdAt: targetCreatedAt
+      });
+      if (this.layers === targetLayers && this.projectId === targetId) {
+        this.projectId = saved.id;
+        this.createdAt = saved.createdAt;
+        this.dirty = this.editVersion !== version;
+        const status = this.root.querySelector<HTMLElement>('#art-status');
+        if (status) status.textContent = this.dirty
+          ? 'فيه تعديلات جديدة هتتحفظ كمان لحظات...'
+          : 'اتحفظت رسمةك على الجهاز.';
+      }
       audio.play('save');
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'حصلت مشكلة وإحنا بنحفظ الرسمة.');
@@ -526,9 +555,8 @@ export class ArtStudio {
     }
   }
 
-  private async createThumbnail(): Promise<Blob> {
-    if (!this.engine) throw new Error('مساحة الرسم مش جاهزة');
-    const source = this.engine.compositeCanvas;
+  private async createThumbnail(engine: DrawingEngine): Promise<Blob> {
+    const source = engine.compositeCanvas;
     const ratio = source.width / source.height;
     const width = Math.min(240, Math.max(96, Math.round(220 * ratio)));
     const height = Math.min(240, Math.max(96, Math.round(220 / ratio)));
@@ -556,12 +584,17 @@ export class ArtStudio {
 
   private markDirty(): void {
     this.dirty = true;
+    this.editVersion += 1;
     const status = this.root.querySelector<HTMLElement>('#art-status');
     if (status) status.textContent = 'فيه تعديلات لسه متحفظتش...';
+    this.scheduleAutosave(1000);
+  }
+
+  private scheduleAutosave(delay: number): void {
     window.clearTimeout(this.saveTimer);
     this.saveTimer = window.setTimeout(() => {
       void this.saveProject(false).catch(() => undefined);
-    }, 1000);
+    }, delay);
   }
 
   private async openGallery(): Promise<void> {

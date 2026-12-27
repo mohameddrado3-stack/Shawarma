@@ -152,12 +152,17 @@ export class DrawingEngine {
     const layer = this.layers.activeLayer;
     const context = layer.canvas.getContext('2d', { willReadFrequently: true });
     if (!context) return false;
-    const snapshot = this.captureSnapshot(layer.canvas);
-    const changed = this.floodFill(context, point, color, opacity, tolerance);
-    if (!changed) return false;
-    this.pushUndo(layer.id, await snapshot);
-    this.render();
-    return true;
+    this.committing = true;
+    try {
+      const snapshot = this.captureSnapshot(layer.canvas);
+      const changed = this.floodFill(context, point, color, opacity, tolerance);
+      if (!changed) return false;
+      this.pushUndo(layer.id, await snapshot);
+      this.render();
+      return true;
+    } finally {
+      this.committing = false;
+    }
   }
 
   async clearActiveLayer(): Promise<void> {
@@ -165,10 +170,15 @@ export class DrawingEngine {
     const layer = this.layers.activeLayer;
     const context = layer.canvas.getContext('2d');
     if (!context) return;
-    const snapshot = await this.captureSnapshot(layer.canvas);
-    this.pushUndo(layer.id, snapshot);
-    context.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
-    this.render();
+    this.committing = true;
+    try {
+      const snapshot = await this.captureSnapshot(layer.canvas);
+      this.pushUndo(layer.id, snapshot);
+      context.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      this.render();
+    } finally {
+      this.committing = false;
+    }
   }
 
   async undo(): Promise<boolean> {
@@ -177,10 +187,15 @@ export class DrawingEngine {
     const history = this.historyFor(layer.id);
     const previous = history.undo.pop();
     if (!previous) return false;
-    history.redo.push(await this.captureSnapshot(layer.canvas));
-    await this.restoreSnapshot(layer.canvas, previous);
-    this.render();
-    return true;
+    this.committing = true;
+    try {
+      history.redo.push(await this.captureSnapshot(layer.canvas));
+      await this.restoreSnapshot(layer.canvas, previous);
+      this.render();
+      return true;
+    } finally {
+      this.committing = false;
+    }
   }
 
   async redo(): Promise<boolean> {
@@ -189,10 +204,15 @@ export class DrawingEngine {
     const history = this.historyFor(layer.id);
     const next = history.redo.pop();
     if (!next) return false;
-    history.undo.push(await this.captureSnapshot(layer.canvas));
-    await this.restoreSnapshot(layer.canvas, next);
-    this.render();
-    return true;
+    this.committing = true;
+    try {
+      history.undo.push(await this.captureSnapshot(layer.canvas));
+      await this.restoreSnapshot(layer.canvas, next);
+      this.render();
+      return true;
+    } finally {
+      this.committing = false;
+    }
   }
 
   canUndo(): boolean {

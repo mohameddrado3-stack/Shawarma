@@ -10,12 +10,14 @@ import { gamePage } from '../ui/pages/game-page';
 import { stagesPage } from '../ui/pages/stages-page';
 import { settingsPage } from '../ui/pages/settings-page';
 import { ArtStudio } from '../games/art-studio/art-studio';
+import { BallSortGame } from '../games/ball-sort/ball-sort';
 
 export class App {
   private readonly router = new Router();
   private readonly screens: ScreenManager;
   private welcomeTimer = 0;
   private artStudio: ArtStudio | null = null;
+  private ballSort: BallSortGame | null = null;
 
   constructor(private readonly root: HTMLElement) {
     this.screens = new ScreenManager(root);
@@ -28,6 +30,7 @@ export class App {
       if (event === 'pause') {
         audio.pause();
         void this.artStudio?.flushAutosave().catch(() => undefined);
+        this.ballSort?.destroy();
       }
       if (event === 'resume') audio.resume();
     });
@@ -45,17 +48,27 @@ export class App {
       this.artStudio.destroy();
       this.artStudio = null;
     }
+    if (this.ballSort) {
+      this.ballSort.destroy();
+      this.ballSort = null;
+    }
 
     let page: () => string = homePage;
-    if (route.name === 'home') {
-      audio.playScene('home');
-    }
+    let ballSortStage: number | null = null;
+    if (route.name === 'home') audio.playScene('home');
     if (route.name === 'settings') page = settingsPage;
+
     if (route.name === 'game') {
       const game = games.find(item => item.id === route.gameId);
       if (game) audio.playScene(game.id);
-      page = game ? () => gamePage(game) : homePage;
+      if (game?.id === 'ball-sort' && route.stage !== undefined) {
+        ballSortStage = route.stage;
+        page = () => '<main class="game-screen ball-sort-screen" id="ball-sort-root"></main>';
+      } else {
+        page = game ? () => gamePage(game) : homePage;
+      }
     }
+
     if (route.name === 'stages') {
       const game = games.find(item => item.id === route.gameId);
       if (game) audio.playScene(game.id);
@@ -64,6 +77,13 @@ export class App {
 
     this.screens.render(page);
     this.bindNavigation();
+    if (ballSortStage !== null) {
+      this.ballSort = new BallSortGame(this.root, ballSortStage, {
+        onHome: () => this.router.home(),
+        onNext: stage => this.router.navigate({ name: 'game', gameId: 'ball-sort', stage })
+      });
+      this.ballSort.mount();
+    }
     if (route.name === 'settings') this.bindSettings();
   }
 
@@ -98,6 +118,15 @@ export class App {
         if (!game) return;
         audio.play('tap');
         this.router.navigate({ name: 'stages', gameId: game.id });
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-play-stage]').forEach(button => {
+      button.addEventListener('click', () => {
+        const stage = Number(button.dataset.playStage);
+        if (!Number.isInteger(stage) || stage < 1) return;
+        audio.play('open');
+        this.router.navigate({ name: 'game', gameId: 'ball-sort', stage });
       });
     });
 

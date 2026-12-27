@@ -1,5 +1,6 @@
 import { games } from '../data/games';
 import { audio } from '../core/audio-manager';
+import { progress } from '../core/progress-manager';
 import { Router, type AppRoute } from './router';
 import { homePage } from '../ui/pages/home-page';
 import { splashPage } from '../ui/pages/splash-page';
@@ -67,6 +68,7 @@ export class App {
       button.addEventListener('click', () => {
         const game = games.find(item => item.id === button.dataset.openGame);
         if (!game) return;
+        progress.markVisited(game.id);
         audio.play('open');
         this.router.navigate({ name: 'game', gameId: game.id });
       });

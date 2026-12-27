@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "masterEnabled": true,
+  "defaultMusicVolume": 0.48,
+  "defaultEffectsVolume": 0.78,
+  "musicTracks": {
+    "home": { "asset": "assets/music/home.ogg", "status": "pending-original-asset" },
+    "artStudio": { "asset": "assets/music/art-studio.ogg", "status": "pending-original-asset" },
+    "ballSort": { "asset": "assets/music/ball-sort.ogg", "status": "pending-original-asset" },
+    "memoryGarden": { "asset": "assets/music/memory-garden.ogg", "status": "pending-original-asset" },
+    "arrowPuzzle": { "asset": "assets/music/arrow-puzzle.ogg", "status": "pending-original-asset" }
+  },
+  "effects": {
+    "tap": "procedural",
+    "open": "procedural",
+    "blocked": "procedural",
+    "success": "procedural",
+    "save": "procedural"
+  }
+}

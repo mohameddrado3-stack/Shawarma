@@ -35,8 +35,8 @@ function createArrowStage(stage:number):ArrowPuzzleLevel{
   const decoyCount=stage<7?0:Math.min(3,1+Math.floor((stage-7)/2));
   const decoys:ArrowEntity[]=[];
   for(let index=0;index<decoyCount;index++){
-    const y=80+index*7,xStart=72+index*1.1;
-    decoys.push(makeArrow(6+index,[{x:xStart,y},{x:xStart+9,y:y-0.4},{x:94,y}],'right',stage,rotation));
+    const y=78+index*9,xStart=8;
+    decoys.push(makeArrow(6+index,[{x:xStart,y},{x:xStart+12,y:y-0.4},{x:xStart+28,y}],'right',stage,rotation));
   }
   return {id:stage,boardWidth:ARROW_BOARD_SIZE,boardHeight:ARROW_BOARD_SIZE,arrows:[...chain.slice(0,chainLength),...decoys],layoutVariant:rotation};
 }

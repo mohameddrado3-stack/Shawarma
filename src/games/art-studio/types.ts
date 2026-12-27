@@ -41,6 +41,7 @@ export interface SavedLayer {
 }
 
 export interface SavedArtProject {
+  schemaVersion: 1;
   id: string;
   name: string;
   width: number;

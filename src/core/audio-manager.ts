@@ -7,8 +7,25 @@ export interface AudioSettings {
 }
 const DEFAULTS: AudioSettings = { musicVolume: 0.48, effectsVolume: 0.78, muted: false };
 
+function volumeFrom(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(1, Math.max(0, value))
+    : fallback;
+}
+
+function readSettings(): AudioSettings {
+  const saved = storage.get<unknown>('audio', null);
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return { ...DEFAULTS };
+  const value = saved as Record<string, unknown>;
+  return {
+    musicVolume: volumeFrom(value.musicVolume, DEFAULTS.musicVolume),
+    effectsVolume: volumeFrom(value.effectsVolume, DEFAULTS.effectsVolume),
+    muted: typeof value.muted === 'boolean' ? value.muted : DEFAULTS.muted
+  };
+}
+
 class AudioManager {
-  private settings: AudioSettings = { ...DEFAULTS, ...storage.get<Partial<AudioSettings>>('audio', {}) };
+  private settings = readSettings();
   private context: AudioContext | null = null;
   private music: HTMLAudioElement | null = null;
   private pausedByApp = false;
@@ -40,23 +57,46 @@ class AudioManager {
   }
 
   playMusic(source: string): void {
+    if (!source.trim()) return;
     if (this.music?.src.endsWith(source)) {
-      if (this.music.paused) void this.music.play().catch(() => undefined);
+      if (!this.settings.muted && this.music.paused && !this.pausedByApp) {
+        void this.music.play().catch(() => undefined);
+      }
       return;
     }
-    this.stopMusic();
-    this.music = new Audio(source);
-    this.music.loop = true;
-    this.music.preload = 'none';
-    this.applyMusicVolume();
-    void this.music.play().catch(() => undefined);
+
+    const previous = this.music;
+    const next = new Audio(source);
+    next.loop = true;
+    next.preload = 'none';
+    next.volume = 0;
+    this.music = next;
+
+    void next.play().then(() => {
+      if (this.music !== next) {
+        next.pause();
+        return;
+      }
+      this.fadeVolume(next, this.settings.muted ? 0 : this.settings.musicVolume, 420);
+      if (previous) {
+        this.fadeVolume(previous, 0, 320, () => {
+          previous.pause();
+          previous.currentTime = 0;
+        });
+      }
+    }).catch(() => {
+      if (this.music === next) this.music = previous;
+    });
   }
 
   stopMusic(): void {
-    if (!this.music) return;
-    this.music.pause();
-    this.music.currentTime = 0;
+    const current = this.music;
     this.music = null;
+    if (!current) return;
+    this.fadeVolume(current, 0, 260, () => {
+      current.pause();
+      current.currentTime = 0;
+    });
   }
 
   pause(): void {
@@ -67,8 +107,12 @@ class AudioManager {
 
   resume(): void {
     this.pausedByApp = false;
-    if (!this.settings.muted && this.music?.paused) void this.music.play().catch(() => undefined);
-    if (this.context?.state === 'suspended') void this.context.resume().catch(() => undefined);
+    if (!this.settings.muted && this.music?.paused) {
+      void this.music.play().catch(() => undefined);
+    }
+    if (this.context?.state === 'suspended') {
+      void this.context.resume().catch(() => undefined);
+    }
   }
 
   play(effect: 'tap' | 'open' | 'blocked' | 'success' | 'save' = 'tap'): void {
@@ -100,7 +144,9 @@ class AudioManager {
   private getContext(): AudioContext | null {
     try {
       this.context ??= new AudioContext();
-      if (this.context.state === 'suspended') void this.context.resume().catch(() => undefined);
+      if (this.context.state === 'suspended') {
+        void this.context.resume().catch(() => undefined);
+      }
       return this.context;
     } catch {
       return null;
@@ -109,6 +155,23 @@ class AudioManager {
 
   private applyMusicVolume(): void {
     if (this.music) this.music.volume = this.settings.muted ? 0 : this.settings.musicVolume;
+  }
+
+  private fadeVolume(
+    element: HTMLAudioElement,
+    target: number,
+    duration: number,
+    onComplete?: () => void
+  ): void {
+    const from = element.volume;
+    const start = performance.now();
+    const tick = (now: number): void => {
+      const progress = Math.min(1, (now - start) / duration);
+      element.volume = from + (target - from) * progress;
+      if (progress < 1) window.requestAnimationFrame(tick);
+      else onComplete?.();
+    };
+    window.requestAnimationFrame(tick);
   }
 
   private persist(): void {

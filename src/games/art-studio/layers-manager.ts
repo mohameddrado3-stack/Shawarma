@@ -197,6 +197,8 @@ export class LayersManager {
     if (upperIndex <= 0) return false;
     const lower = this.layers[upperIndex - 1]!;
     const upper = this.layers[upperIndex]!;
+    // Flattening blended or translucent lower layers changes how pixels composite with layers beneath.
+    if (lower.opacity !== 1 || lower.blendMode !== 'source-over' || upper.blendMode !== 'source-over') return false;
     const merged = makeCanvas(this.width, this.height);
     const context = merged.getContext('2d');
     if (!context) throw new Error('تعذر دمج الطبقات');

@@ -1,4 +1,4 @@
-import { arrowShapesOverlap } from '../geometry';
+import { arrowHeadPoints, arrowShapesOverlap, sampleArrowPath } from '../geometry';
 import { getAvailableArrowIds } from '../collision-engine';
 import { solveArrowPuzzle } from '../solver';
 import type { ArrowDirection, ArrowEntity, ArrowPuzzleLevel } from '../types';
@@ -14,29 +14,77 @@ interface ArrowBlueprint {
 const PALETTE = ['#f5c77f', '#ef9db8', '#82d5cf', '#b9a3e8', '#b9d8f0', '#e7a77b', '#9acb9d', '#e6d28b'];
 
 function horizontal(startX: number, endX: number, y: number, phase: number): ArrowBlueprint {
-  const bend = phase % 2 === 0 ? 2 : -2;
-  return {
-    direction: 'right',
-    points: [
-      { x: startX, y },
-      { x: startX + 6, y: y - bend },
-      { x: endX - 6, y: y + bend },
-      { x: endX, y }
-    ]
-  };
+  const span = endX - startX;
+  const style = ((phase % 5) + 5) % 5;
+  const points = style === 0
+    ? [{ x: startX, y }, { x: endX, y }]
+    : style === 1
+      ? [
+          { x: startX, y },
+          { x: startX + span * .2, y: y - 2.4 },
+          { x: endX - span * .2, y: y + 2.4 },
+          { x: endX, y }
+        ]
+      : style === 2
+        ? [
+            { x: startX, y },
+            { x: startX + span * .2, y: y + 2.5 },
+            { x: startX + span * .43, y: y - 2.5 },
+            { x: startX + span * .7, y: y + 2.5 },
+            { x: endX, y }
+          ]
+        : style === 3
+          ? [
+              { x: startX, y },
+              { x: startX + span * .28, y: y - 3 },
+              { x: startX + span * .72, y: y - 3 },
+              { x: endX, y }
+            ]
+          : [
+              { x: startX, y },
+              { x: startX + span * .22, y: y + 2.6 },
+              { x: startX + span * .5, y: y + 3 },
+              { x: startX + span * .78, y: y - 2.6 },
+              { x: endX, y }
+            ];
+  return { direction: 'right', points };
 }
 
 function vertical(x: number, startY: number, endY: number, phase: number): ArrowBlueprint {
-  const bend = phase % 2 === 0 ? 2 : -2;
-  return {
-    direction: 'down',
-    points: [
-      { x, y: startY },
-      { x: x - bend, y: startY + 6 },
-      { x: x + bend, y: endY - 6 },
-      { x, y: endY }
-    ]
-  };
+  const span = endY - startY;
+  const style = ((phase % 5) + 5) % 5;
+  const points = style === 0
+    ? [{ x, y: startY }, { x, y: endY }]
+    : style === 1
+      ? [
+          { x, y: startY },
+          { x: x - 2.4, y: startY + span * .2 },
+          { x: x + 2.4, y: endY - span * .2 },
+          { x, y: endY }
+        ]
+      : style === 2
+        ? [
+            { x, y: startY },
+            { x: x + 2.5, y: startY + span * .2 },
+            { x: x - 2.5, y: startY + span * .43 },
+            { x: x + 2.5, y: startY + span * .7 },
+            { x, y: endY }
+          ]
+        : style === 3
+          ? [
+              { x, y: startY },
+              { x: x - 3, y: startY + span * .28 },
+              { x: x - 3, y: startY + span * .72 },
+              { x, y: endY }
+            ]
+          : [
+              { x, y: startY },
+              { x: x + 2.6, y: startY + span * .22 },
+              { x: x + 3, y: startY + span * .5 },
+              { x: x - 2.6, y: startY + span * .78 },
+              { x, y: endY }
+            ];
+  return { direction: 'down', points };
 }
 
 function rotatePoint(point: { x: number; y: number }, rotation: number): { x: number; y: number } {
@@ -135,6 +183,20 @@ export function validateArrowPuzzleLevel(level: ArrowPuzzleLevel): string[] {
       if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > level.boardWidth || point.y < 0 || point.y > level.boardHeight) {
         errors.push('فيه نقطة مسار خارج حدود اللوحة.');
       }
+    }
+    // Validate the rendered spline, not only its control points: Catmull-Rom
+    // interpolation can overshoot between two points.
+    const sampledPath = sampleArrowPath(arrow.points, 20);
+    if (sampledPath.some(point =>
+      point.x < 0 || point.x > level.boardWidth || point.y < 0 || point.y > level.boardHeight
+    )) {
+      errors.push(`المنحنى المرسوم للسهم ${arrow.id} بيخرج بره حدود اللوحة.`);
+    }
+    const head = arrowHeadPoints(arrow);
+    if (head.some(point =>
+      point.x < 0 || point.x > level.boardWidth || point.y < 0 || point.y > level.boardHeight
+    )) {
+      errors.push(`رأس السهم ${arrow.id} بيخرج بره حدود اللوحة.`);
     }
     const last = arrow.points[arrow.points.length - 1]!;
     const previous = arrow.points[arrow.points.length - 2]!;

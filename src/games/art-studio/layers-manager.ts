@@ -1,4 +1,4 @@
-import { MAX_CANVAS_DIMENSION, MAX_LAYERS, MAX_LAYER_PIXEL_BYTES, MIN_CANVAS_DIMENSION } from './types';
+import { MAX_CANVAS_DIMENSION, MAX_LAYERS, MAX_LAYER_IMAGE_BYTES, MAX_LAYER_PIXEL_BYTES, MAX_PROJECT_IMAGE_BYTES, MIN_CANVAS_DIMENSION } from './types';
 import type { LayerBlendMode, LayerView, SavedLayer } from './types';
 
 export interface CanvasLayer extends LayerView {

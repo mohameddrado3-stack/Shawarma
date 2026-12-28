@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { MAX_CANVAS_DIMENSION, MAX_LAYER_PIXEL_BYTES, MAX_LAYERS, MIN_CANVAS_DIMENSION } from './types';
+import { MAX_CANVAS_DIMENSION, MAX_LAYER_IMAGE_BYTES, MAX_LAYER_PIXEL_BYTES, MAX_LAYERS, MAX_PROJECT_IMAGE_BYTES, MAX_PROJECT_THUMBNAIL_BYTES, MIN_CANVAS_DIMENSION } from './types';
 import type { SavedArtProject } from './types';
 
 const DATABASE_NAME = 'shawarma-art-studio';

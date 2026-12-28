@@ -4,7 +4,8 @@
 هوية رأس السنة تجمع قرية خشبية دافئة في المقدمة مع غابة صنوبر وجبال ومملكة جليدية في الخلفية. السماء ليلية مع شفق قطبي هادئ، ودرجات الثلج والأزرق الجليدي هي الأساس، مع ضوء ذهبي دافئ للنوافذ والتفاصيل.
 
 ## مكونات الهوية
-- `public/assets/icons/app-icon.svg`: أيقونة التطبيق الأساسية، وتُستخدم أيضًا في favicon وPWA.
+- `public/assets/icons/app-icon.svg`: أيقونة التطبيق الأساسية وfavicon وPWA.
+- `public/assets/icons/apple-touch-icon.png`: نسخة PNG بمقاس 180×180 لأيقونة إضافة الموقع إلى شاشة iOS الرئيسية.
 - `public/assets/images/winter-world.svg`: المشهد المتجهي المحلي المستخدم خلف القائمة الرئيسية وشاشة البداية داخل التطبيق.
 - `public/assets/images/app-cover.svg`: غلاف عرض عريض.
 - `public/assets/images/app-splash-portrait.svg` و`app-splash-landscape.svg`: أصول شاشة بدء Android، ويحوّلها Workflow إلى PNG بأبعاد ثابتة.

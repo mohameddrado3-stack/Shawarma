@@ -7,7 +7,7 @@ import { easeArrowExitProgress, getArrowMovement } from './movement-system';
 import { renderArrowHintGuide, renderArrowSvg } from './path-renderer';
 import { loadArrowSession, saveArrowSession, createArrowSession } from './session-store';
 import { resetArrowBoard, undoLastArrow } from './undo-system';
-import { ArrowCameraControls } from './camera-controls';
+import { ArrowCameraControls, normalizeArrowViewBox } from './camera-controls';
 import { ARROW_HINT_PREVIEW_MS, ARROW_MOVE_ANIMATION_MS } from './tool-config';
 import type { ArrowPuzzleLevel, ArrowSession } from './types';
 
@@ -72,6 +72,9 @@ export class ArrowPuzzleGame {
   }
 
   private render():void{
+    const preservedViewBox=normalizeArrowViewBox(
+      this.root.querySelector<SVGSVGElement>('#arrow-board')?.getAttribute('viewBox')??null
+    );
     this.camera?.destroy();this.camera=null;
     const remaining=this.engine.getRemainingArrowIds(this.session.removedArrowIds).length;
     const hearts=Array.from({length:3},(_,index)=>`<span class="arrow-heart ${index<this.session.hearts?'is-full':'is-empty'}" aria-label="${index<this.session.hearts?'قلب متبقي':'قلب مستخدم'}"><svg viewBox="0 0 24 24"><path d="M12 21S2.5 15.4 2.5 8.8A4.8 4.8 0 0 1 12 7.3a4.8 4.8 0 0 1 9.5 1.5C21.5 15.4 12 21 12 21Z"/></svg></span>`).join('');
@@ -91,7 +94,7 @@ export class ArrowPuzzleGame {
         <div class="arrow-progress-copy"><span>الأسهم المتبقية</span><strong id="arrow-remaining">${remaining}</strong></div>
       </section>
       <section class="arrow-board-frame">
-        <svg id="arrow-board" class="arrow-board" viewBox="0 0 100 100" role="group" aria-label="لوحة الأسهم المتشابكة" preserveAspectRatio="xMidYMid meet">
+        <svg id="arrow-board" class="arrow-board" viewBox="${preservedViewBox}" role="group" aria-label="لوحة الأسهم المتشابكة" preserveAspectRatio="xMidYMid meet">
           <defs>
             <pattern id="arrow-grid" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".22" fill="#ffffff" opacity=".23"/></pattern>
             <radialGradient id="arrow-board-glow"><stop offset="0" stop-color="#414765" stop-opacity=".8"/><stop offset="1" stop-color="#161c36" stop-opacity="0"/></radialGradient>

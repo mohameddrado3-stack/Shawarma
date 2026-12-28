@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ArrowCameraControls } from '../../src/games/arrow-puzzle/camera-controls';
+import { ArrowCameraControls, normalizeArrowViewBox } from '../../src/games/arrow-puzzle/camera-controls';
 
 class FakeSvg extends EventTarget {
   style = { touchAction: '' };
@@ -70,5 +70,20 @@ describe('Arrow camera pointer lifecycle', () => {
     svg.dispatchEvent(pointerEvent('lostpointercapture', 4, 50, 50));
     expect(onTap).toHaveBeenCalledTimes(1);
     camera.destroy();
+  });
+});
+
+
+describe('Arrow camera viewBox persistence', () => {
+  it('preserves valid zoom and pan coordinates through a board re-render', () => {
+    expect(normalizeArrowViewBox('12.5 -4 64 64')).toBe('12.5 -4 64 64');
+    expect(normalizeArrowViewBox(' 12.5, -4, 64, 64 ')).toBe('12.5 -4 64 64');
+  });
+
+  it('falls back safely for malformed or unusable viewBoxes', () => {
+    expect(normalizeArrowViewBox(null)).toBe('0 0 100 100');
+    expect(normalizeArrowViewBox('not-a-viewbox')).toBe('0 0 100 100');
+    expect(normalizeArrowViewBox('0 0 0 100')).toBe('0 0 100 100');
+    expect(normalizeArrowViewBox('0 0 100 NaN')).toBe('0 0 100 100');
   });
 });

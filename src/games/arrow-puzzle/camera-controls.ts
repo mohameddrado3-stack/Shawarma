@@ -4,6 +4,15 @@ import type { ArrowEntity } from './types';
 interface ViewBox { x:number; y:number; width:number; height:number; }
 interface PointerPoint { x:number; y:number; startX:number; startY:number; arrowId:number|null; }
 
+export function normalizeArrowViewBox(value:string|null):string{
+  if(!value)return '0 0 100 100';
+  const parts=value.trim().split(/[\\s,]+/).map(Number);
+  if(parts.length!==4||parts.some(part=>!Number.isFinite(part))||parts[2]!<=0||parts[3]!<=0){
+    return '0 0 100 100';
+  }
+  return parts.join(' ');
+}
+
 export class ArrowCameraControls {
   private readonly pointers=new Map<number,PointerPoint>();
   private gesture:'idle'|'tap'|'pan'|'pinch'='idle';

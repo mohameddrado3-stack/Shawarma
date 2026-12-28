@@ -1,19 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { getSnowParticleCount } from '../../src/ui/home/winter-effects';
+import { homePage } from '../../src/ui/pages/home-page';
+import { splashPage } from '../../src/ui/pages/splash-page';
 
-describe('winter home snowfall budget', () => {
-  it('keeps the particle pool inside the mobile performance budget', () => {
-    expect(getSnowParticleCount(320)).toBe(32);
-    expect(getSnowParticleCount(430)).toBe(43);
-    expect(getSnowParticleCount(1000)).toBe(48);
+describe('clean white app identity', () => {
+  it('renders the four games without village, snow, or winter artwork', () => {
+    const markup = homePage();
+    expect(markup).toContain('modern-home');
+    expect((markup.match(/data-open-game=/g) ?? [])).toHaveLength(4);
+    expect(markup).not.toContain('winter-world');
+    expect(markup).not.toContain('data-winter-snow');
+    expect(markup).not.toContain('قرية');
+    expect(markup).not.toContain('مملكة جليدية');
   });
 
-  it('uses a safe minimum for very narrow viewports', () => {
-    expect(getSnowParticleCount(0)).toBe(18);
-  });
-
-  it('falls back safely for invalid viewport widths', () => {
-    expect(getSnowParticleCount(Number.NaN)).toBe(36);
-    expect(getSnowParticleCount(Number.POSITIVE_INFINITY)).toBe(36);
+  it('uses a short clean splash with no village or endless fake progress copy', () => {
+    const markup = splashPage();
+    expect(markup).toContain('clean-splash');
+    expect(markup).toContain('أربع ألعاب مختلفة');
+    expect(markup).not.toContain('winter-world');
+    expect(markup).not.toContain('قرية');
   });
 });

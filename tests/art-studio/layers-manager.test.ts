@@ -86,10 +86,8 @@ describe('Art Studio layers manager', () => {
   it('caps raw layer memory while keeping 12 layers at the default portrait size', () => {
     const large = new LayersManager(2048, 2048);
     large.addLayer();
-    large.addLayer();
-    large.addLayer();
-    expect(large.count).toBe(4);
-    expect(() => large.addLayer()).toThrow('الذاكرة');
+    expect(large.count).toBe(2);
+    expect(() => large.addLayer()).toThrow('حد الذاكرة الآمن');
 
     const portrait = new LayersManager(960, 1280);
     for (let index = 1; index < 12; index++) portrait.addLayer();

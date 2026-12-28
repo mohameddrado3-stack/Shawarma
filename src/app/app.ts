@@ -105,6 +105,30 @@ export class App {
     showToast('اضغطي رجوع مرة كمان للخروج.');
   }
 
+  private renderGameLoading(title: string, stage: number): string {
+    return `<div class="game-loading" id="game-loading" role="status" aria-live="polite">
+      <span class="game-loading-spinner" aria-hidden="true"></span>
+      <strong>بنجهز ${title}...</strong>
+      <small>بنفتح المرحلة ${stage}.</small>
+    </div>`;
+  }
+
+  private showGameLoadError(generation: number, message: string): void {
+    if (generation !== this.renderGeneration) return;
+    const loading = this.root.querySelector<HTMLElement>('#game-loading');
+    if (!loading) return;
+    loading.classList.add('has-error');
+    loading.replaceChildren();
+    const title = document.createElement('strong');
+    title.textContent = message;
+    const home = document.createElement('button');
+    home.type = 'button';
+    home.className = 'secondary-button';
+    home.textContent = 'الرجوع للرئيسية';
+    home.addEventListener('click', () => this.router.home(), { once: true });
+    loading.append(title, home);
+  }
+
   private render(route: AppRoute): void {
     const renderGeneration = ++this.renderGeneration;
     window.clearTimeout(this.welcomeTimer);
@@ -138,14 +162,14 @@ export class App {
       if (game) audio.playScene(game.id);
       if (game?.id === 'ball-sort' && route.stage !== undefined) {
         ballSortStage = route.stage;
-        page = () => '<main class="game-screen ball-sort-screen" id="ball-sort-root"></main>';
+        page = () => `<main class="game-screen ball-sort-screen" id="ball-sort-root">${this.renderGameLoading('لعبة الكرات', ballSortStage!)}</main>`;
       } else if (game?.id === 'memory-garden' && route.stage !== undefined) {
         memoryGardenStage = route.stage;
         memoryGardenMode = route.mode === 'timed' ? 'timed' : 'normal';
-        page = () => '<main class="game-screen memory-garden-screen" id="memory-garden-root"></main>';
+        page = () => `<main class="game-screen memory-garden-screen" id="memory-garden-root">${this.renderGameLoading('حديقة الذاكرة', memoryGardenStage!)}</main>`;
       } else if (game?.id === 'arrow-puzzle' && route.stage !== undefined) {
         arrowPuzzleStage = route.stage;
-        page = () => '<main class="game-screen arrow-puzzle-screen" id="arrow-puzzle-root"></main>';
+        page = () => `<main class="game-screen arrow-puzzle-screen" id="arrow-puzzle-root">${this.renderGameLoading('لعبة الأسهم', arrowPuzzleStage!)}</main>`;
       } else {
         page = game ? () => gamePage(game) : homePage;
       }
@@ -168,9 +192,7 @@ export class App {
           onNext: nextStage => this.router.navigate({ name: 'game', gameId: 'ball-sort', stage: nextStage })
         });
         this.ballSort.mount();
-      }).catch(() => {
-        if (renderGeneration === this.renderGeneration) showToast('مش قادرين نفتح لعبة الكرات دلوقتي.');
-      });
+      }).catch(() => this.showGameLoadError(renderGeneration, 'مش قادرين نفتح لعبة الكرات دلوقتي.'));
     }
     if (memoryGardenStage !== null) {
       const stage = memoryGardenStage;
@@ -183,9 +205,7 @@ export class App {
           onNext: (nextStage, nextMode) => this.router.navigate({ name: 'game', gameId: 'memory-garden', stage: nextStage, mode: nextMode })
         });
         this.memoryGarden.mount();
-      }).catch(() => {
-        if (renderGeneration === this.renderGeneration) showToast('مش قادرين نفتح حديقة الذاكرة دلوقتي.');
-      });
+      }).catch(() => this.showGameLoadError(renderGeneration, 'مش قادرين نفتح حديقة الذاكرة دلوقتي.'));
     }
     if (arrowPuzzleStage !== null) {
       const stage = arrowPuzzleStage;
@@ -197,9 +217,7 @@ export class App {
           onNext: nextStage => this.router.navigate({ name: 'game', gameId: 'arrow-puzzle', stage: nextStage })
         });
         this.arrowPuzzle.mount();
-      }).catch(() => {
-        if (renderGeneration === this.renderGeneration) showToast('مش قادرين نفتح لعبة الأسهم دلوقتي.');
-      });
+      }).catch(() => this.showGameLoadError(renderGeneration, 'مش قادرين نفتح لعبة الأسهم دلوقتي.'));
     }
     if (route.name === 'settings') this.bindSettings();
   }

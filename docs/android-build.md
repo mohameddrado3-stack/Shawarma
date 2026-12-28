@@ -4,7 +4,7 @@
 
 ## بناء محلي
 ```bash
-npm install
+npm ci
 npm run build
 npx cap add android
 npx cap sync android
@@ -25,7 +25,7 @@ Workflow: `.github/workflows/build-android.yml`
 
 ## حدود البناء
 - Workflow يبني Debug APK فقط، وليس Release موقّعًا.
-- لا يوجد `package-lock.json` حتى الآن؛ تثبيت الاعتماديات يستخدم `npm install`، ويجب تثبيت الإصدارات قبل اعتماد البناء المتكرر.
+- يستخدم البناء `package-lock.json` مع `npm ci` لتثبيت شجرة الاعتماديات نفسها في كل تشغيل.
 - لا تساوي نتيجة Gradle نجاح التثبيت أو التشغيل على جهاز فعلي.
 - لا ترفع ملفات build أو SDK أو مفاتيح توقيع أو أسرار إلى المستودع.
 

@@ -1,5 +1,5 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "شاورما — ليلة رأس السنة 2027",
   "short_name": "شاورما",
   "description": "عالم ألعاب أوفلاين بطابع شتوي لاستقبال سنة 2027",
@@ -13,7 +13,7 @@
   "dir": "rtl",
   "icons": [
     {
-      "src": "/assets/icons/app-icon.svg",
+      "src": "./assets/icons/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

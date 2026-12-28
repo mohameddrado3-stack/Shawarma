@@ -79,6 +79,17 @@ describe('Art Studio layers manager', () => {
     expect(() => manager.duplicateLayer()).toThrow('وصلنا للحد الأقصى للطبقات: 12');
   });
 
+  it('refuses merges that would change blend composition', () => {
+    const manager = new LayersManager(800, 600);
+    const lower = manager.activeLayer;
+    manager.addLayer('فوق');
+    expect(manager.mergeActiveDown()).toBe(true);
+    manager.addLayer('طبقة شفافة');
+    manager.setOpacity(lower.id, 0.5);
+    expect(manager.mergeActiveDown()).toBe(false);
+    expect(manager.count).toBe(2);
+  });
+
   it('supports blend modes and rejects unknown modes', () => {
     const manager = new LayersManager(800, 600);
     const id = manager.activeLayer.id;

@@ -38,7 +38,7 @@ main وdevelop لم يتم دمجهما أو تعديلهُما بواسطة ه�
 - آخر commit ويب ناجح: 3cfea070b15891117a331b26ee1b49be353c14fa.
 - 36 ملف اختبار، 170 اختبارًا ناجحًا.
 - TypeScript وVite production build: نجاح.
-- بناء Android Debug APK لنفس commit كان ما زال قيد التنفيذ عند آخر تحديث؛ لا تعتبر APK الخاص بهذا SHA جاهزًا قبل نجاح Gradle ورفع Artifact.
+- بناء Android Debug APK للـcommit 3cfea070: نجاح، وArtifact shawarma-debug-apk مرفوع على GitHub Actions. لم يُختبر التثبيت والتشغيل على جهاز Android فعلي.
 - لا يوجد اختبار تثبيت وتشغيل فعلي على جهاز Android حتى الآن.
 
 راجع docs/testing-checklist.md وdocs/android-build.md قبل اعتماد الإصدار.

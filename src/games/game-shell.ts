@@ -2,10 +2,15 @@ import type { GameInfo } from '../data/games';
 import { audio } from '../core/audio-manager';
 import { startArrowPuzzle } from './arrow-puzzle/arrow-puzzle';
 import { startArtStudio } from './art-studio/art-studio';
+import { startBallSort } from './ball-sort/ball-sort';
 
 export function renderGame(root: HTMLElement, game: GameInfo, goHome: () => void): void {
   if (game.id === 'art-studio') {
     startArtStudio(root, game, goHome);
+    return;
+  }
+  if (game.id === 'ball-sort') {
+    startBallSort(root, game, goHome);
     return;
   }
   if (game.id === 'arrow-puzzle') {

@@ -3,14 +3,16 @@ import { getMemoryGardenLevel } from '../../src/games/memory-garden/level-data';
 import { createMemorySession, normalizeMemorySession } from '../../src/games/memory-garden/session-store';
 
 describe('Memory Garden session validation', () => {
-  it('creates independent normal and timed tool inventories', () => {
+  it('gives both modes two hints and two quick peeks, with freeze only in timed mode', () => {
     const level = getMemoryGardenLevel(1);
     const normal = createMemorySession(level, 'normal');
     const timed = createMemorySession(level, 'timed');
-    expect(normal.hintsRemaining).toBe(0);
-    expect(normal.quickPeeksRemaining).toBe(0);
+    expect(normal.hintsRemaining).toBe(2);
+    expect(normal.quickPeeksRemaining).toBe(2);
     expect(normal.freezeTimeRemaining).toBe(0);
     expect(timed.hintsRemaining).toBe(2);
+    expect(timed.quickPeeksRemaining).toBe(2);
+    expect(timed.freezeTimeRemaining).toBe(2);
   });
 
   it('preserves safe progress and clamps tool counts', () => {
@@ -48,7 +50,7 @@ describe('Memory Garden session validation', () => {
     expect(normalizeMemorySession({ ...base, stage: 20 }, level, 'timed')).toEqual(base);
   });
 
-  it('does not enable timed tools in normal mode', () => {
+  it('keeps hint and quick-peek uses in normal mode while disabling time-only tools', () => {
     const level = getMemoryGardenLevel(1);
     const normal = normalizeMemorySession({
       ...createMemorySession(level, 'normal'),
@@ -58,10 +60,19 @@ describe('Memory Garden session validation', () => {
       freezeMs: 5000,
       timerStarted: true
     }, level, 'normal');
-    expect(normal.hintsRemaining).toBe(0);
-    expect(normal.quickPeeksRemaining).toBe(0);
+    expect(normal.hintsRemaining).toBe(2);
+    expect(normal.quickPeeksRemaining).toBe(2);
     expect(normal.freezeTimeRemaining).toBe(0);
     expect(normal.freezeMs).toBe(0);
     expect(normal.timerStarted).toBe(false);
+  });
+
+  it('restores an expired timed challenge as failed and stops its timer', () => {
+    const level = getMemoryGardenLevel(1);
+    const saved = { ...createMemorySession(level, 'timed'), timerStarted: true, elapsedMs: 200_000 };
+    const restored = normalizeMemorySession(saved, level, 'timed');
+    expect(restored.failed).toBe(true);
+    expect(restored.timerStarted).toBe(false);
+    expect(restored.complete).toBe(false);
   });
 });

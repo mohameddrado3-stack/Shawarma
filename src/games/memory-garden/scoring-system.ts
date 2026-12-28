@@ -25,6 +25,11 @@ export function getMemoryStarThresholds(pairCount: number): MemoryStarThresholds
   };
 }
 
+export function getMemoryTimedLimitMs(pairCount: number): number {
+  const limits = getMemoryStarThresholds(pairCount);
+  return limits.timedTwoStarMs + 30_000;
+}
+
 export function calculateMemoryStars(
   mode: MemoryMode,
   pairCount: number,

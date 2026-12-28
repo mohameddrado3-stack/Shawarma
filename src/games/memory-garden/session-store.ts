@@ -1,5 +1,6 @@
 import { storage } from '../../core/storage';
 import { MEMORY_TOOL_USES } from './level-data';
+import { getMemoryTimedLimitMs } from './scoring-system';
 import type { MemoryGardenLevel, MemoryMode, MemorySession } from './types';
 
 const SESSION_PREFIX = 'memory-garden:session:';
@@ -14,11 +15,12 @@ export function createMemorySession(level: MemoryGardenLevel, mode: MemoryMode):
     attempts: 0,
     elapsedMs: 0,
     timerStarted: false,
-    hintsRemaining: mode === 'timed' ? MEMORY_TOOL_USES : 0,
-    quickPeeksRemaining: mode === 'timed' ? MEMORY_TOOL_USES : 0,
+    hintsRemaining: MEMORY_TOOL_USES,
+    quickPeeksRemaining: MEMORY_TOOL_USES,
     freezeTimeRemaining: mode === 'timed' ? MEMORY_TOOL_USES : 0,
     freezeMs: 0,
-    complete: false
+    complete: false,
+    failed: false
   };
 }
 
@@ -55,6 +57,11 @@ export function normalizeMemorySession(
     ? Math.max(0, Math.min(saved.elapsedMs, 7 * 24 * 60 * 60 * 1000))
     : 0;
 
+  const complete = matchedPairIds.length === level.pairCount;
+  const failed = !complete && mode === 'timed' && (
+    Boolean(saved.failed) || elapsedMs >= getMemoryTimedLimitMs(level.pairCount)
+  );
+
   return {
     schemaVersion: 1,
     stage: level.id,
@@ -63,12 +70,13 @@ export function normalizeMemorySession(
     revealedCardIds,
     attempts: boundedInteger(saved.attempts, 0, 1_000_000),
     elapsedMs,
-    timerStarted: mode === 'timed' && Boolean(saved.timerStarted),
-    hintsRemaining: mode === 'timed' ? Math.min(MEMORY_TOOL_USES, boundedInteger(saved.hintsRemaining, MEMORY_TOOL_USES, MEMORY_TOOL_USES)) : 0,
-    quickPeeksRemaining: mode === 'timed' ? Math.min(MEMORY_TOOL_USES, boundedInteger(saved.quickPeeksRemaining, MEMORY_TOOL_USES, MEMORY_TOOL_USES)) : 0,
+    timerStarted: mode === 'timed' && !failed && !complete && Boolean(saved.timerStarted),
+    hintsRemaining: Math.min(MEMORY_TOOL_USES, boundedInteger(saved.hintsRemaining, MEMORY_TOOL_USES, MEMORY_TOOL_USES)),
+    quickPeeksRemaining: Math.min(MEMORY_TOOL_USES, boundedInteger(saved.quickPeeksRemaining, MEMORY_TOOL_USES, MEMORY_TOOL_USES)),
     freezeTimeRemaining: mode === 'timed' ? Math.min(MEMORY_TOOL_USES, boundedInteger(saved.freezeTimeRemaining, MEMORY_TOOL_USES, MEMORY_TOOL_USES)) : 0,
     freezeMs: mode === 'timed' ? Math.min(10_000, boundedInteger(saved.freezeMs, 0, 10_000)) : 0,
-    complete: matchedPairIds.length === level.pairCount
+    complete,
+    failed
   };
 }
 

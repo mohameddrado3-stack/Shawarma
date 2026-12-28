@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateMemoryStars, getMemoryStarThresholds } from '../../src/games/memory-garden/scoring-system';
+import { calculateMemoryStars, getMemoryStarThresholds, getMemoryTimedLimitMs } from '../../src/games/memory-garden/scoring-system';
 
 describe('Memory Garden scoring', () => {
   it('uses attempt thresholds in normal mode', () => {
@@ -14,6 +14,14 @@ describe('Memory Garden scoring', () => {
     expect(calculateMemoryStars('timed', 12, 100, limits.timedThreeStarMs)).toBe(3);
     expect(calculateMemoryStars('timed', 12, 100, limits.timedThreeStarMs + 1)).toBe(2);
     expect(calculateMemoryStars('timed', 12, 100, limits.timedTwoStarMs + 1)).toBe(1);
+  });
+
+  it('sets a timed challenge deadline after the two-star threshold', () => {
+    for (const pairs of [4, 5, 8, 12]) {
+      const thresholds = getMemoryStarThresholds(pairs);
+      expect(getMemoryTimedLimitMs(pairs)).toBe(thresholds.timedTwoStarMs + 30_000);
+      expect(getMemoryTimedLimitMs(pairs)).toBeGreaterThan(thresholds.timedThreeStarMs);
+    }
   });
 
   it('rejects unsupported pair counts', () => {

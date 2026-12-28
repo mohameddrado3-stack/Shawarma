@@ -34,6 +34,7 @@ export interface MemorySession {
   freezeTimeRemaining: number;
   freezeMs: number;
   complete: boolean;
+  failed: boolean;
 }
 
 export interface MemoryBestRecord {

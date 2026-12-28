@@ -3,8 +3,9 @@ import { progress } from '../../core/progress-manager';
 import { getMemoryGardenLevel } from './level-data';
 import { MatchingEngine } from './matching-engine';
 import { memoryCardArt } from './card-art';
-import { calculateMemoryStars } from './scoring-system';
+import { calculateMemoryStars, getMemoryTimedLimitMs } from './scoring-system';
 import {
+  createMemorySession,
   loadMemorySession,
   saveMemorySession
 } from './session-store';
@@ -77,7 +78,7 @@ export class MemoryGardenGame {
 
   mount(): void {
     this.render();
-    if (this.mode === 'timed' && this.session.timerStarted && !this.session.complete) this.startClock();
+    if (this.mode === 'timed' && this.session.timerStarted && !this.session.complete && !this.session.failed) this.startClock();
   }
 
   pause(): void {
@@ -94,7 +95,7 @@ export class MemoryGardenGame {
   resume(): void {
     if (!this.paused || this.disposed) return;
     this.paused = false;
-    if (this.mode === 'timed' && this.session.timerStarted && !this.session.complete) this.startClock();
+    if (this.mode === 'timed' && this.session.timerStarted && !this.session.complete && !this.session.failed) this.startClock();
     this.render();
   }
 
@@ -116,10 +117,10 @@ export class MemoryGardenGame {
     const snapshot = this.engine.snapshot();
     const revealed = new Set(snapshot.revealedIds);
     const matched = new Set(snapshot.matchedPairIds);
-    const tools = this.mode === 'timed' ? this.renderTools() : '';
+    const tools = this.renderTools();
     const modeLabel = this.mode === 'timed' ? 'تحدي الوقت' : 'من غير وقت';
     const timerLabel = this.mode === 'timed'
-      ? `<div class="memory-stat memory-time"><span>الوقت</span><strong id="memory-timer">${this.formatTime(this.session.elapsedMs)}</strong></div>`
+      ? `<div class="memory-stat memory-time"><span>الوقت المتبقي</span><strong id="memory-timer">${this.formatTime(Math.max(0, getMemoryTimedLimitMs(this.level.pairCount) - this.session.elapsedMs))}</strong></div>`
       : '';
 
     this.root.innerHTML = `
@@ -149,7 +150,7 @@ export class MemoryGardenGame {
               const isPreview = this.previewCardIds.has(card.id);
               const visible = isMatched || isRevealed || isPreview;
               const label = isMatched ? 'زوج مكتمل' : visible ? 'بطاقة مكشوفة' : 'بطاقة مخفية';
-              return `<button type="button" class="memory-card ${visible ? 'is-visible' : ''} ${isMatched ? 'is-matched' : ''} ${isPreview && !isMatched ? 'is-preview' : ''}" data-memory-card="${card.id}" aria-label="${label} رقم ${card.id + 1}" aria-pressed="${visible}" ${isMatched || this.isInputLocked() || this.session.complete ? 'disabled' : ''}>
+              return `<button type="button" class="memory-card ${visible ? 'is-visible' : ''} ${isMatched ? 'is-matched' : ''} ${isPreview && !isMatched ? 'is-preview' : ''}" data-memory-card="${card.id}" aria-label="${label} رقم ${card.id + 1}" aria-pressed="${visible}" ${isMatched || this.isInputLocked() || this.session.complete || this.session.failed ? 'disabled' : ''}>
                 <span class="memory-card-inner">
                   <span class="memory-card-back" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 16 57 39 80 46 57 53 50 76 43 53 20 46 43 39Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="46" r="5" fill="currentColor"/></svg></span>
                   <span class="memory-card-front">${memoryCardArt(card.symbol)}</span>
@@ -159,27 +160,41 @@ export class MemoryGardenGame {
           </div>
         </section>
 
-        <p class="memory-feedback" id="memory-feedback">${this.session.complete ? 'المرحلة دي متكملة بالفعل.' : this.mode === 'timed' && !this.session.timerStarted ? 'الوقت هيبدأ مع أول بطاقة تفتحيها.' : 'اقلبي بطاقتين وحاولي تفتكري أماكن الأزواج.'}</p>
+        <p class="memory-feedback" id="memory-feedback">${this.session.failed ? 'الوقت خلص. تقدري تعيدي التحدي من الأول.' : this.session.complete ? 'المرحلة دي متكملة بالفعل.' : this.mode === 'timed' && !this.session.timerStarted ? 'الوقت هيبدأ مع أول بطاقة تفتحيها.' : 'اقلبي بطاقتين وحاولي تفتكري أماكن الأزواج.'}</p>
         ${tools}
-        ${this.session.complete ? this.renderCompleteOverlay(snapshot.attempts) : ''}
+        ${this.session.failed ? this.renderFailureOverlay() : this.session.complete ? this.renderCompleteOverlay(snapshot.attempts) : ''}
       </main>`;
 
     this.bindEvents();
   }
 
   private renderTools(): string {
-    const locked = this.isInputLocked() || this.session.complete;
-    return `<section class="memory-tools" aria-label="أدوات اللعبة">
+    const locked = this.isInputLocked() || this.session.complete || this.session.failed;
+    const freezeTool = this.mode === 'timed' ? `<button class="memory-tool" data-memory-freeze ${this.session.freezeTimeRemaining <= 0 || locked ? 'disabled' : ''}>
+        ${FREEZE_ICON}<span>تجميد الوقت</span><b>${this.session.freezeTimeRemaining}</b>
+      </button>` : '';
+    return `<section class="memory-tools ${this.mode === 'timed' ? '' : 'memory-tools-normal'}" aria-label="أدوات اللعبة">
       <button class="memory-tool" data-memory-hint ${this.session.hintsRemaining <= 0 || locked ? 'disabled' : ''}>
         ${HINT_ICON}<span>تلميح</span><b>${this.session.hintsRemaining}</b>
       </button>
       <button class="memory-tool" data-memory-peek ${this.session.quickPeeksRemaining <= 0 || locked ? 'disabled' : ''}>
         ${PEEK_ICON}<span>كشف سريع</span><b>${this.session.quickPeeksRemaining}</b>
       </button>
-      <button class="memory-tool" data-memory-freeze ${this.session.freezeTimeRemaining <= 0 || locked ? 'disabled' : ''}>
-        ${FREEZE_ICON}<span>تجميد الوقت</span><b>${this.session.freezeTimeRemaining}</b>
-      </button>
+      ${freezeTool}
     </section>`;
+  }
+
+  private renderFailureOverlay(): string {
+    return `<div class="memory-fail-overlay" role="dialog" aria-modal="true" aria-label="انتهاء الوقت">
+      <section class="memory-fail-card">
+        <span class="memory-fail-emblem" aria-hidden="true">${HINT_ICON}</span>
+        <p class="eyebrow">انتهى التحدي</p>
+        <h2>الوقت خلص!</h2>
+        <p>المرحلة دي محتاجة محاولة جديدة. كل الأزواج اللي اتجمعت هتبدأ من الأول.</p>
+        <button type="button" class="primary-button" data-memory-retry>إعادة المحاولة</button>
+        <button type="button" class="secondary-button" data-memory-home-win>الرئيسية</button>
+      </section>
+    </div>`;
   }
 
   private renderCompleteOverlay(attempts: number): string {
@@ -212,6 +227,7 @@ export class MemoryGardenGame {
       audio.play('tap');
       this.actions.onStages(this.mode);
     });
+    this.root.querySelector('[data-memory-retry]')?.addEventListener('click', () => this.retryStage());
     this.root.querySelector('[data-memory-next]')?.addEventListener('click', () => {
       audio.play('open');
       this.actions.onNext(this.level.id + 1, this.mode);
@@ -232,7 +248,7 @@ export class MemoryGardenGame {
   }
 
   private tapCard(cardId: number): void {
-    if (this.isInputLocked() || this.session.complete) return;
+    if (this.isInputLocked() || this.session.complete || this.session.failed) return;
     const result = this.engine.tap(cardId);
     if (result.kind === 'ignored') return;
     if (this.mode === 'timed' && !this.session.timerStarted) {
@@ -263,7 +279,7 @@ export class MemoryGardenGame {
   }
 
   private useHint(): void {
-    if (this.mode !== 'timed' || this.session.hintsRemaining <= 0 || this.isInputLocked() || this.session.complete) return;
+    if (this.session.hintsRemaining <= 0 || this.isInputLocked() || this.session.complete || this.session.failed) return;
     const snapshot = this.engine.snapshot();
     const alreadyOpen = snapshot.revealedIds[0];
     const availablePair = this.level.cards.find(card =>
@@ -280,7 +296,7 @@ export class MemoryGardenGame {
   }
 
   private useQuickPeek(): void {
-    if (this.mode !== 'timed' || this.session.quickPeeksRemaining <= 0 || this.isInputLocked() || this.session.complete) return;
+    if (this.session.quickPeeksRemaining <= 0 || this.isInputLocked() || this.session.complete || this.session.failed) return;
     const snapshot = this.engine.snapshot();
     const matched = new Set(snapshot.matchedPairIds);
     const available = this.level.cards.filter(card => !matched.has(card.pairId)).map(card => card.id);
@@ -292,7 +308,7 @@ export class MemoryGardenGame {
   }
 
   private useFreeze(): void {
-    if (this.mode !== 'timed' || this.session.freezeTimeRemaining <= 0 || this.session.complete || this.isInputLocked()) return;
+    if (this.mode !== 'timed' || this.session.freezeTimeRemaining <= 0 || this.session.complete || this.session.failed || this.isInputLocked()) return;
     this.session.freezeTimeRemaining--;
     this.session.freezeMs = Math.min(10_000, this.session.freezeMs + FREEZE_DURATION);
     audio.play('save');
@@ -323,8 +339,9 @@ export class MemoryGardenGame {
   }
 
   private finishStage(): void {
-    if (this.session.complete) return;
+    if (this.session.complete || this.session.failed) return;
     this.tickClock();
+    if (this.session.failed) return;
     this.session.complete = true;
     this.session.revealedCardIds = [];
     const snapshot = this.engine.snapshot();
@@ -345,14 +362,14 @@ export class MemoryGardenGame {
   }
 
   private startClock(): void {
-    if (this.mode !== 'timed' || !this.session.timerStarted || this.session.complete || this.paused || this.disposed || this.clockTimer !== null) return;
+    if (this.mode !== 'timed' || !this.session.timerStarted || this.session.complete || this.session.failed || this.paused || this.disposed || this.clockTimer !== null) return;
     this.lastTickAt = Date.now();
     this.lastPersistAt = this.lastTickAt;
     this.clockTimer = window.setInterval(() => this.tickClock(), 250);
   }
 
   private tickClock(): void {
-    if (this.clockTimer === null || this.paused || !this.session.timerStarted || this.session.complete) return;
+    if (this.clockTimer === null || this.paused || !this.session.timerStarted || this.session.complete || this.session.failed) return;
     const now = Date.now();
     const delta = Math.max(0, now - this.lastTickAt);
     this.lastTickAt = now;
@@ -364,12 +381,43 @@ export class MemoryGardenGame {
       this.session.elapsedMs += delta;
     }
 
+    const timeLimit = getMemoryTimedLimitMs(this.level.pairCount);
+    if (this.session.elapsedMs >= timeLimit) {
+      this.session.elapsedMs = timeLimit;
+      this.expireStage();
+      return;
+    }
     const timer = this.root.querySelector<HTMLElement>('#memory-timer');
-    if (timer) timer.textContent = this.formatTime(this.session.elapsedMs);
+    if (timer) timer.textContent = this.formatTime(timeLimit - this.session.elapsedMs);
     if (now - this.lastPersistAt >= 1000) {
       this.lastPersistAt = now;
       this.persist();
     }
+  }
+
+  private expireStage(): void {
+    if (this.session.complete || this.session.failed) return;
+    this.session.failed = true;
+    this.stopClock();
+    this.clearMismatchTimer();
+    this.clearPreview();
+    if (this.engine.snapshot().phase === 'resolving') this.engine.resolveMismatch();
+    this.feedback('الوقت خلص. أعيدي التحدي وجربي تكملي قبل ما العداد يخلص.');
+    this.persist();
+    this.render();
+  }
+
+  private retryStage(): void {
+    if (!this.session.failed) return;
+    this.stopClock();
+    this.clearMismatchTimer();
+    this.clearPreview();
+    this.engine.restore({ revealedIds: [], matchedPairIds: [], attempts: 0 });
+    this.session = createMemorySession(this.level, this.mode);
+    this.isNewBest = false;
+    audio.play('open');
+    this.persist();
+    this.render();
   }
 
   private stopClock(): void {

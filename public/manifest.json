@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "شاورما — ليلة رأس السنة 2027",
+  "name": "شاورما — عالم ألعابك",
   "short_name": "شاورما",
-  "description": "عالم ألعاب أوفلاين بطابع شتوي لاستقبال سنة 2027",
+  "description": "أربع ألعاب مختلفة في عالم واحد، مع حفظ محلي.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#08182d",
-  "theme_color": "#08182d",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
@@ -16,7 +16,7 @@
       "src": "./assets/icons/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

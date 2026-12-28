@@ -1,4 +1,4 @@
-import { createBrushStyle } from './brush-tools';
+import { createBrushStyle, getPressureWidth, smoothStrokePoint } from './brush-tools';
 import { hexToRgba, sampleCanvasColor } from './color-picker';
 import { LayersManager } from './layers-manager';
 import { clampPixelRect, getPixelRectFromPoints, trimLayerHistories, type LayerHistory, type PixelRect, type PixelSnapshot } from './history';
@@ -67,9 +67,12 @@ export class DrawingEngine {
 
   appendStroke(point: ArtPoint): void {
     if (!this.stroke) return;
-    const next = this.clampPoint(point);
+    const raw = this.clampPoint(point);
     const previous = this.stroke.points[this.stroke.points.length - 1];
-    if (previous && Math.hypot(next.x - previous.x, next.y - previous.y) < 0.8) return;
+    const next = previous
+      ? this.clampPoint(smoothStrokePoint(previous, raw, this.stroke.settings.stabilization ?? 0))
+      : raw;
+    if (previous && Math.hypot(next.x - previous.x, next.y - previous.y) < 0.35) return;
     this.stroke.points.push(next);
     this.schedulePreview('stroke');
   }
@@ -318,10 +321,29 @@ export class DrawingEngine {
     context.shadowColor = settings.tool === 'soft-brush' ? style.color : 'transparent';
     context.shadowBlur = style.shadowBlur;
 
+    const hasPressure = points.some(point => point.pressure !== undefined);
     if (points.length === 1) {
+      const width = hasPressure ? getPressureWidth(style.width, points[0]!.pressure ?? 0.5) : style.width;
       context.beginPath();
-      context.arc(points[0]!.x, points[0]!.y, style.width / 2, 0, Math.PI * 2);
+      context.arc(points[0]!.x, points[0]!.y, width / 2, 0, Math.PI * 2);
       context.fill();
+      context.restore();
+      return;
+    }
+
+    if (hasPressure) {
+      // Pressure-aware segments are individually stroked with round caps so
+      // stylus pressure changes the line weight without breaking continuity.
+      for (let index = 1; index < points.length; index++) {
+        const previous = points[index - 1]!;
+        const current = points[index]!;
+        const pressure = ((previous.pressure ?? 0.5) + (current.pressure ?? 0.5)) / 2;
+        context.lineWidth = getPressureWidth(style.width, pressure);
+        context.beginPath();
+        context.moveTo(previous.x, previous.y);
+        context.lineTo(current.x, current.y);
+        context.stroke();
+      }
       context.restore();
       return;
     }
@@ -499,9 +521,13 @@ export class DrawingEngine {
   }
 
   private clampPoint(point: ArtPoint): ArtPoint {
-    return {
-      x: Math.min(this.layers.width, Math.max(0, point.x)),
-      y: Math.min(this.layers.height, Math.max(0, point.y))
+    const result: ArtPoint = {
+      x: Math.min(this.layers.width - 1, Math.max(0, point.x)),
+      y: Math.min(this.layers.height - 1, Math.max(0, point.y))
     };
+    if (point.pressure !== undefined && Number.isFinite(point.pressure)) {
+      result.pressure = Math.min(1, Math.max(0, point.pressure));
+    }
+    return result;
   }
 }

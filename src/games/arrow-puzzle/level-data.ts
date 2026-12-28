@@ -21,22 +21,22 @@ const LEVEL_BLUEPRINTS: ArrowBlueprint[][] = [
     { direction: 'down', points: [{x:91,y:25},{x:87,y:40},{x:95,y:58},{x:91,y:80}] },
     { direction: 'up', points: [{x:19,y:91},{x:15,y:80},{x:22,y:73},{x:19,y:65}] }
   ],
-  // Family 2: a five-arrow wave corridor, with a clear right-to-left release order.
+  // Family 2: a five-arrow curved chain that crosses three exit lanes.
   [
-    { direction: 'right', points: [{x:3,y:50},{x:6,y:47},{x:9,y:53},{x:12,y:50}] },
-    { direction: 'right', points: [{x:21,y:50},{x:24,y:47},{x:27,y:53},{x:30,y:50}] },
-    { direction: 'right', points: [{x:39,y:50},{x:42,y:47},{x:45,y:53},{x:48,y:50}] },
-    { direction: 'right', points: [{x:57,y:50},{x:60,y:47},{x:63,y:53},{x:66,y:50}] },
-    { direction: 'right', points: [{x:75,y:50},{x:78,y:47},{x:81,y:53},{x:84,y:50}] }
+    { direction: 'right', points: [{x:10,y:30},{x:16,y:26},{x:23,y:34},{x:30,y:30}] },
+    { direction: 'up', points: [{x:50,y:46},{x:54,y:39},{x:46,y:32},{x:50,y:25}] },
+    { direction: 'left', points: [{x:72,y:10},{x:64,y:13},{x:57,y:7},{x:50,y:10}] },
+    { direction: 'down', points: [{x:30,y:8},{x:33,y:14},{x:27,y:20},{x:30,y:25}] },
+    { direction: 'right', points: [{x:8,y:50},{x:19,y:54},{x:30,y:46},{x:40,y:50}] }
   ],
-  // Family 3: six denser arrows with a shared curved horizontal exit lane.
+  // Family 3: a six-arrow zigzag dependency with four direction changes.
   [
-    { direction: 'right', points: [{x:2,y:48},{x:5,y:45},{x:7,y:51},{x:10,y:48}] },
-    { direction: 'right', points: [{x:18,y:48},{x:21,y:45},{x:23,y:51},{x:26,y:48}] },
-    { direction: 'right', points: [{x:34,y:48},{x:37,y:45},{x:39,y:51},{x:42,y:48}] },
-    { direction: 'right', points: [{x:50,y:48},{x:53,y:45},{x:55,y:51},{x:58,y:48}] },
-    { direction: 'right', points: [{x:66,y:48},{x:69,y:45},{x:71,y:51},{x:74,y:48}] },
-    { direction: 'right', points: [{x:82,y:48},{x:85,y:45},{x:87,y:51},{x:90,y:48}] }
+    { direction: 'down', points: [{x:25,y:10},{x:22,y:17},{x:28,y:24},{x:25,y:30}] },
+    { direction: 'left', points: [{x:50,y:50},{x:42,y:47},{x:34,y:53},{x:25,y:50}] },
+    { direction: 'up', points: [{x:10,y:65},{x:13,y:56},{x:7,y:43},{x:10,y:25}] },
+    { direction: 'right', points: [{x:5,y:5},{x:15,y:8},{x:25,y:2},{x:35,y:5}] },
+    { direction: 'down', points: [{x:50,y:5},{x:53,y:15},{x:47,y:27},{x:50,y:40}] },
+    { direction: 'left', points: [{x:80,y:70},{x:70,y:67},{x:60,y:73},{x:50,y:70}] }
   ],
   // Family 4: two independent lanes with opposite release directions.
   [

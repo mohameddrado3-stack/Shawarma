@@ -1,6 +1,7 @@
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { games } from '../data/games';
+import { GAME_STAGE_LIMITS } from '../data/game-limits';
 import { audio } from '../core/audio-manager';
 import { progress } from '../core/progress-manager';
 import { lifecycle } from './lifecycle';
@@ -291,7 +292,7 @@ export class App {
     this.root.querySelectorAll<HTMLButtonElement>('[data-play-memory-stage]').forEach(button => {
       button.addEventListener('click', () => {
         const stage = Number(button.dataset.playMemoryStage);
-        if (!Number.isSafeInteger(stage) || stage < 1) return;
+        if (!Number.isSafeInteger(stage) || stage < 1 || stage > GAME_STAGE_LIMITS['memory-garden']) return;
         const mode = button.dataset.memoryMode === 'timed' ? 'timed' : 'normal';
         audio.play('open');
         this.router.navigate({ name: 'game', gameId: 'memory-garden', stage, mode });

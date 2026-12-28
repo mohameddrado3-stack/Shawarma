@@ -1,5 +1,5 @@
 import { arrowHeadPoints, arrowShapesOverlap, sampleArrowPath } from '../geometry';
-import { getAvailableArrowIds } from '../collision-engine';
+import { getArrowBlockers, getAvailableArrowIds } from '../collision-engine';
 import { solveArrowPuzzle } from '../solver';
 import type { ArrowDirection, ArrowEntity, ArrowPuzzleLevel } from '../types';
 
@@ -299,7 +299,12 @@ export function validateArrowPuzzleLevel(level: ArrowPuzzleLevel): string[] {
   if (initiallyAvailable.length < 2 || initiallyAvailable.length >= level.arrows.length) {
     errors.push('المرحلة لازم تبدأ باختيارين آمنين على الأقل، مع وجود أسهم محجوبة فعلًا.');
   }
-  if (!solveArrowPuzzle(level)) errors.push('المرحلة مفيش لها تسلسل خروج كامل.');
+  if (!solveArrowPuzzle(level)) {
+    const blockers = level.arrows
+      .map(arrow => `${arrow.id}:[${getArrowBlockers(level, arrow.id, []).join(',')}]`)
+      .join(' ');
+    errors.push(`المرحلة مفيش لها تسلسل خروج كامل. الاختيارات الأولية: [${initiallyAvailable.join(',')}]. الحواجز: ${blockers}`);
+  }
   return errors;
 }
 

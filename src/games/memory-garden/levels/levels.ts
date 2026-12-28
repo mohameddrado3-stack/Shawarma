@@ -1,4 +1,5 @@
 import type { MemoryCard, MemoryGardenLevel } from '../types';
+import { GAME_STAGE_LIMITS } from '../../../data/game-limits';
 
 export const MEMORY_SYMBOLS = [
   'flower', 'butterfly', 'moon', 'bird', 'star', 'mushroom',
@@ -8,6 +9,7 @@ export const MEMORY_SYMBOLS = [
 export const MEMORY_TOOL_USES = 2;
 export const MEMORY_STAGE_RAMP_END = 18;
 export const MEMORY_AUDIT_STAGE_COUNT = 100;
+export const MEMORY_MAX_STAGE = GAME_STAGE_LIMITS['memory-garden'];
 
 function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
@@ -30,7 +32,7 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 }
 
 export function getMemoryPairCount(stage: number): number {
-  if (!Number.isSafeInteger(stage) || stage < 1) {
+  if (!Number.isSafeInteger(stage) || stage < 1 || stage > MEMORY_MAX_STAGE) {
     throw new RangeError('رقم المرحلة لازم يكون عدد صحيح موجب.');
   }
   return Math.min(12, 4 + Math.floor((stage - 1) / 2));
@@ -97,7 +99,7 @@ export function validateMemoryGardenLevel(level: MemoryGardenLevel): string[] {
 }
 
 export function validateMemoryGardenStages(stageCount = MEMORY_AUDIT_STAGE_COUNT): string[] {
-  if (!Number.isSafeInteger(stageCount) || stageCount < 1 || stageCount > 10_000) {
+  if (!Number.isSafeInteger(stageCount) || stageCount < 1 || stageCount > MEMORY_MAX_STAGE) {
     throw new RangeError('عدد مراحل المراجعة خارج الحدود.');
   }
   const errors: string[] = [];

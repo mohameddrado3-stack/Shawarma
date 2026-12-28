@@ -51,9 +51,10 @@ npm run build
 
 ## آخر حالة تحقق مؤكدة — 28 ديسمبر 2026
 
-- فرع التطوير: `develop`، commit `6898bbd6ff3631e2a56e34e3a3e0bb8a0740a8b6`.
-- Web/Test #214: **106 اختبارات ناجحة عبر 25 ملف اختبار**، مع نجاح TypeScript وVite build.
-- Android #35: نجح في بناء Debug APK ورفع `shawarma-debug-apk` بحجم **7,365,579 بايت**.
+- آخر commit على `develop`: `866f02db404c218c0f3b28063a39b6ddac4497e7`.
+- Web/Test #218: **116 اختبارًا ناجحًا عبر 27 ملف اختبار**، مع نجاح TypeScript وVite build.
+- Android #38: نجح بناء Debug APK على commit التطبيق `3b50581f791af76e9ad1ff61a9c952c53e8a938b` ورفع `shawarma-debug-apk` بحجم **7,365,613 بايت**.
+- بدأت معالجة المرحلة A: حدود التقدم، والتحقق من جلسات Ball Sort وArrow Puzzle، واستعادة إيماءات الأسهم بعد إلغاء اللمس المتعدد.
 - تمت مراجعة بيانات 100 مرحلة Ball Sort، و100 ترتيب مولّد Memory Garden، و20 لوحة Arrow Puzzle، و20 تحدي Art Studio واختبارها آليًا.
 
 نجاح CI يؤكد التجميع والاختبارات الآلية، لكنه لا يثبت تشغيل التطبيق على هاتف فعلي أو قبول الأداء واللمس والصوت عليه.

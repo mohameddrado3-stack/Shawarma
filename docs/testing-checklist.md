@@ -1,7 +1,7 @@
 # قائمة فحص القبول — شاورما
 
-## فحوصات آلية مؤكدة على commit b7fcc4b9
-- [x] Web/Test #210 نجح.
+## فحوصات آلية مؤكدة على commit 6898bbd
+- [x] Web/Test #213 نجح.
 - [x] 106 اختبار ناجح عبر 25 ملف اختبار.
 - [x] TypeScript check وVite production build.
 - [x] 20 تحدي Art Studio: البيانات والتعليمات والأدوات والألوان.
@@ -9,14 +9,14 @@
 - [x] Memory Garden: بيانات المراحل وتدرج الأزواج والترتيبات الحتمية.
 - [x] Arrow Puzzle: 20 مرحلة وSolver وتصادم وعدم تداخل.
 - [x] استعادة SafeStorage والنسخة الاحتياطية.
-- [x] Android #31 نجح في بناء Debug APK ورفع Artifact (7,365,796 bytes).
+- [x] Android #35 نجح في بناء Debug APK ورفع Artifact (7,365,579 bytes).
 
-## تنظيم مجلدات المستويات — فحص جديد مطلوب
+## تنظيم مجلدات المستويات — اجتاز CI
 - [x] Art Studio: `src/games/art-studio/levels/challenges.ts`.
 - [x] Ball Sort: `src/games/ball-sort/levels/levels.json`.
 - [x] Memory Garden: `src/games/memory-garden/levels/levels.ts` مع ملف توافق.
 - [x] Arrow Puzzle: `src/games/arrow-puzzle/levels/levels.ts` مع ملف توافق.
-- [ ] نجاح Web/Test وAndroid على commit توحيد مجلدات Memory/Arrow.
+- [x] نجاح Web/Test وAndroid على commit موحّد المستويات وتحديث الاختبارات.
 
 ## Art Studio — اختبار جهاز مطلوب
 - [ ] التحديات العشرون تظهر بالترتيب وحالات متاح/مقفول/مكتمل.
@@ -60,3 +60,17 @@
 - [ ] فصل الإنترنت واستخدام الألعاب الأربع دون اتصال.
 - [ ] قياس الأداء والذاكرة وسلاسة الانتقالات على Android فعلي.
 - [ ] إعداد Release signing آمن وبناء Release APK/AAB.
+
+## نتائج تدقيق المصدر — إصلاحات لم تُنفذ بعد
+- [ ] التحقق من ألوان الكرات وسجل Undo لكل جلسة Ball Sort محفوظة.
+- [ ] وضع حدود قصوى لتقدم كل لعبة والتحقق من المرحلة قبل تسجيلها.
+- [ ] التحقق من تسلسل الأسهم المحذوفة قبل استعادة جلسة Arrow Puzzle.
+- [ ] إصلاح pointercancel في إيماءات Arrow Puzzle متعددة اللمس.
+- [ ] الحفاظ على موضع الكاميرا بعد تحديث واجهة Arrow Puzzle.
+- [ ] جعل تاريخ Art Studio lossless وتقليل ضغط الذاكرة وعمليات Fill.
+- [ ] تحديث DOM موضعيًا لحركة كرة Ball Sort وقلب بطاقة Memory Garden.
+- [ ] تحويل تلميح Ball Sort الثقيل إلى بحث لا يحجب واجهة المستخدم.
+- [ ] اختبار عودة الصوت والتطبيق من الخلفية وربط زر Android Back.
+- [ ] اختبار واجهة الاستخدام والأداء فعليًا على Android قبل الإصدار.
+
+راجع `docs/full-audit-and-development-plan.md` لترتيب التنفيذ وبوابات القبول.

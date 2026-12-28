@@ -27,11 +27,10 @@ Workflow `.github/workflows/build-android.yml`:
 
 ## آخر تحقق
 
-- Android run #28 نجح على commit `4e35c096c152a99fb70bd8ec34c6efcf0565bb16`.
-- ملف APK الداخلي حجمه 7,856,066 بايت.
-- فُحصت أيقونات Launcher بمقاسات 48، 72، 96، 144، و192 بكسل.
-- فُحصت صور Splash portrait بدقة 1080×1920 وlandscape بدقة 1920×1080 داخل الحزمة.
-- Web/Test #207 نجح على نفس commit مع 103 اختبارًا ونجاح TypeScript وVite build.
+- Android run #35 نجح على commit `6898bbd6ff3631e2a56e34e3a3e0bb8a0740a8b6`.
+- Artifact `shawarma-debug-apk` حجمه 7,365,579 بايت.
+- Web/Test #213 نجح على نفس commit مع 106 اختبارات عبر 25 ملفًا ونجاح TypeScript وVite build.
+- نجاح البناء لا يثبت التثبيت والتشغيل أو الأداء على جهاز Android فعلي.
 
 ## حدود التحقق
 

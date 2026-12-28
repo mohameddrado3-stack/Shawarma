@@ -142,10 +142,39 @@ jobs:
           done < <(find "$RES" -type f -name 'splash.png' -print0)
 
           cp "$TMP_PORTRAIT" "$RES/drawable/splash.png"
+
+          PORTRAIT_TARGET="$(find "$RES" -type f -path '*/drawable-port-*/*' -name 'splash.png' -print -quit)"
+          LANDSCAPE_TARGET="$(find "$RES" -type f -path '*/drawable-land-*/*' -name 'splash.png' -print -quit)"
+          if [[ -z "$PORTRAIT_TARGET" ]]; then
+            mkdir -p "$RES/drawable-port-xxhdpi"
+            PORTRAIT_TARGET="$RES/drawable-port-xxhdpi/splash.png"
+          fi
+          if [[ -z "$LANDSCAPE_TARGET" ]]; then
+            mkdir -p "$RES/drawable-land-xxhdpi"
+            LANDSCAPE_TARGET="$RES/drawable-land-xxhdpi/splash.png"
+          fi
+          cp "$TMP_PORTRAIT" "$PORTRAIT_TARGET"
+          cp "$TMP_LANDSCAPE" "$LANDSCAPE_TARGET"
+
+          python3 - "$TMP_PORTRAIT" "$TMP_LANDSCAPE" <<'PY'
+          import struct
+          import sys
+
+          expected = [(1080, 1920), (1920, 1080)]
+          for filename, dimensions in zip(sys.argv[1:], expected):
+              with open(filename, "rb") as image:
+                  header = image.read(24)
+              if header[:8] != b"\x89PNG\r\n\x1a\n":
+                  raise SystemExit(f"Invalid PNG output: {filename}")
+              actual = struct.unpack(">II", header[16:24])
+              if actual != dimensions:
+                  raise SystemExit(f"Wrong image dimensions for {filename}: {actual}, expected {dimensions}")
+          PY
+
           test -s "$RES/mipmap-xxxhdpi/ic_launcher.png"
           test -s "$RES/drawable/splash.png"
-          test -s "$RES/drawable-port-xxhdpi-v4/splash.png"
-          test -s "$RES/drawable-land-xxhdpi-v4/splash.png"
+          test -s "$PORTRAIT_TARGET"
+          test -s "$LANDSCAPE_TARGET"
           echo "Applied Shawarma launcher icon, adaptive icon, portrait splash, and landscape splash."
 
       - name: Set up Java 21 for Gradle

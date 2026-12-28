@@ -29,14 +29,14 @@ const LEVEL_BLUEPRINTS: ArrowBlueprint[][] = [
     { direction: 'right', points: [{x:57,y:50},{x:60,y:53},{x:63,y:47},{x:66,y:50}] },
     { direction: 'right', points: [{x:75,y:50},{x:78,y:47},{x:81,y:53},{x:84,y:50}] }
   ],
-  // Family 3: a six-arrow zigzag dependency with four direction changes.
+  // Family 3: six denser arrows with a shared curved horizontal exit lane.
   [
-    { direction: 'down', points: [{x:25,y:10},{x:22,y:17},{x:28,y:24},{x:25,y:30}] },
-    { direction: 'left', points: [{x:50,y:50},{x:42,y:47},{x:34,y:53},{x:25,y:50}] },
-    { direction: 'up', points: [{x:10,y:65},{x:13,y:56},{x:7,y:43},{x:10,y:25}] },
-    { direction: 'right', points: [{x:5,y:5},{x:15,y:8},{x:25,y:2},{x:35,y:5}] },
-    { direction: 'down', points: [{x:50,y:5},{x:53,y:15},{x:47,y:27},{x:50,y:40}] },
-    { direction: 'left', points: [{x:80,y:70},{x:70,y:67},{x:60,y:73},{x:50,y:70}] }
+    { direction: 'right', points: [{x:2,y:48},{x:5,y:45},{x:7,y:51},{x:10,y:48}] },
+    { direction: 'right', points: [{x:18,y:48},{x:21,y:45},{x:23,y:51},{x:26,y:48}] },
+    { direction: 'right', points: [{x:34,y:48},{x:37,y:45},{x:39,y:51},{x:42,y:48}] },
+    { direction: 'right', points: [{x:50,y:48},{x:53,y:45},{x:55,y:51},{x:58,y:48}] },
+    { direction: 'right', points: [{x:66,y:48},{x:69,y:45},{x:71,y:51},{x:74,y:48}] },
+    { direction: 'right', points: [{x:82,y:48},{x:85,y:45},{x:87,y:51},{x:90,y:48}] }
   ],
   // Family 4: two independent lanes with opposite release directions.
   [

@@ -4,6 +4,13 @@ import type { MemoryMode } from '../../games/memory-garden/types';
 
 export const STAGE_PAGE_SIZE = 100;
 const MEMORY_GARDEN_STAGE_LIMIT = 10_000;
+export const MEMORY_GARDEN_BASE_STAGE_COUNT = 30;
+const MEMORY_WORLD_NAMES = ['مرج الصباح', 'درب الفراشات', 'غابة القمر', 'بحيرة الندى', 'البيت الزجاجي'] as const;
+
+export function getMemoryGardenStageCount(unlockedStage: number): number {
+  const unlocked = Number.isSafeInteger(unlockedStage) ? Math.max(1, unlockedStage) : 1;
+  return Math.min(MEMORY_GARDEN_STAGE_LIMIT, Math.max(MEMORY_GARDEN_BASE_STAGE_COUNT, unlocked));
+}
 
 export interface StagePageBounds {
   page: number;
@@ -25,7 +32,7 @@ export function getStagePageBounds(totalStages: number, requestedPage: number): 
 
 function getGameStageCount(game: GameInfo, unlockedStage: number): number {
   if (game.id === 'memory-garden') {
-    return Math.min(MEMORY_GARDEN_STAGE_LIMIT, Math.max(18, unlockedStage));
+    return getMemoryGardenStageCount(unlockedStage);
   }
   return game.plannedStages ?? 0;
 }
@@ -41,13 +48,16 @@ export function stagesPage(game: GameInfo, mode: MemoryMode = 'normal', requeste
         const unlocked = n <= state.unlockedStage;
         const stars = state.bestStars[String(n)] ?? 0;
         const classes = `stage-tile ${complete ? 'is-complete' : ''} ${unlocked ? 'is-open' : 'is-locked'}`;
+        const memoryWorldHeader = game.id === 'memory-garden' && [1, 7, 13, 19, 25].includes(n)
+          ? `<div class="memory-stage-world-divider" data-memory-world-divider><span>العالم ${Math.floor((n - 1) / 6) + 1}</span><strong>${MEMORY_WORLD_NAMES[Math.floor((n - 1) / 6)] ?? 'عالم جديد'}</strong></div>`
+          : '';
         if (game.id === 'ball-sort') {
           return `<button type="button" class="${classes}" data-play-stage="${n}" ${unlocked ? '' : 'disabled'} aria-label="${unlocked ? 'ابدئي' : 'مقفولة'} مرحلة ${n}">
             <span class="stage-number">${n}</span><span class="stage-stars">${complete ? '✓' : unlocked ? 'ابدئي' : 'مقفولة'}</span>
           </button>`;
         }
         if (game.id === 'memory-garden') {
-          return `<button type="button" class="${classes}" data-play-memory-stage="${n}" data-memory-mode="${mode}" ${unlocked ? '' : 'disabled'} aria-label="${unlocked ? 'ابدئي' : 'مقفولة'} مرحلة ${n}">
+          return `${memoryWorldHeader}<button type="button" class="${classes}" data-play-memory-stage="${n}" data-memory-mode="${mode}" ${unlocked ? '' : 'disabled'} aria-label="${unlocked ? 'ابدئي' : 'مقفولة'} مرحلة ${n}">
             <span class="stage-number">${n}</span><span class="stage-stars">${complete ? '★'.repeat(stars) + '☆'.repeat(3-stars) : unlocked ? 'ابدئي' : 'مقفولة'}</span>
           </button>`;
         }
@@ -62,9 +72,9 @@ export function stagesPage(game: GameInfo, mode: MemoryMode = 'normal', requeste
       }).join('')
     : '<div class="stage-note">عدد تحديات الرسم وطريقة تقييمها هيتحددوا قبل تنفيذ وضع التحديات.</div>';
 
-  const totalLabel = game.id === 'memory-garden' ? '18+ مرحلة' : game.plannedStages ? game.plannedStages + ' مرحلة' : 'تحديات';
+  const totalLabel = game.id === 'memory-garden' ? '30 مرحلة + تحديات' : game.plannedStages ? game.plannedStages + ' مرحلة' : 'تحديات';
   const note = game.id === 'memory-garden'
-    ? 'أول 18 مرحلة بتزوّد عدد الأزواج تدريجيًا لحد 24 بطاقة. بعد كده بتكمّلي بمستويات جديدة وترتيبات مختلفة.'
+    ? 'خمس عوالم، كل عالم فيه 6 مراحل. عدد البطاقات بيزيد تدريجيًا لحد 24، وبعدها تكمّلي بتحديات إضافية.'
     : game.id === 'art-studio'
       ? 'عدد تحديات الرسم وطريقة تقييمها لسه محتاجين يتحددوا قبل التنفيذ.'
       : game.id === 'ball-sort'

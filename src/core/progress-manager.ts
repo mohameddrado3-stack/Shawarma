@@ -23,7 +23,7 @@ const MAX_GAME_STAGES: Record<GameId, number> = {
 const BASE_STAGE_TARGETS: Partial<Record<GameId, number>> = {
   'art-studio': 20,
   'ball-sort': 100,
-  'memory-garden': 18,
+  'memory-garden': 30,
   'arrow-puzzle': 20
 };
 const BASE_STAGE_TARGET_COUNT = Object.values(BASE_STAGE_TARGETS).reduce((sum, count) => sum + (count ?? 0), 0);

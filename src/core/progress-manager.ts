@@ -12,6 +12,14 @@ export interface ProgressState {
   games: Record<GameId, GameProgress>;
 }
 const GAME_IDS: GameId[] = ['art-studio', 'ball-sort', 'memory-garden', 'arrow-puzzle'];
+const MAX_GAME_STAGES: Record<GameId, number> = {
+  'art-studio': 20,
+  'ball-sort': 100,
+  // Memory Garden creates deterministic bonus levels after its first 18 stages.
+  // Keep a generous upper bound so damaged local records cannot request unsafe integers.
+  'memory-garden': 10_000,
+  'arrow-puzzle': 20
+};
 const BASE_STAGE_TARGETS: Partial<Record<GameId, number>> = {
   'art-studio': 20,
   'ball-sort': 100,
@@ -25,6 +33,13 @@ const freshState = (): ProgressState => ({
   games: Object.fromEntries(GAME_IDS.map(id => [id, freshGameProgress()])) as Record<GameId, GameProgress>
 });
 
+function getNextContiguousStage(completedStages: readonly number[], maximum: number): number {
+  const completed = new Set(completedStages);
+  let next = 1;
+  while (next <= maximum && completed.has(next)) next++;
+  return Math.min(maximum + 1, next);
+}
+
 function normalizeProgress(value: unknown): ProgressState {
   const fallback = freshState();
   if (!value || typeof value !== 'object' || Array.isArray(value)) return fallback;
@@ -33,21 +48,25 @@ function normalizeProgress(value: unknown): ProgressState {
 
   for (const id of GAME_IDS) {
     const game = candidate.games[id] as Partial<GameProgress> | undefined;
-    if (!game || !Number.isInteger(game.unlockedStage) || !Array.isArray(game.completedStages)) {
+    if (!game || !Array.isArray(game.completedStages)) {
       fallback.games[id] = freshGameProgress();
       continue;
     }
 
+    const maximum = MAX_GAME_STAGES[id];
     const completedStages = [...new Set(
-      game.completedStages.filter((n): n is number => Number.isInteger(n) && n > 0)
+      game.completedStages.filter((n): n is number =>
+        Number.isSafeInteger(n) && n > 0 && n <= maximum
+      )
     )].sort((a, b) => a - b);
     const bestStars: Record<string, number> = {};
     if (game.bestStars && typeof game.bestStars === 'object' && !Array.isArray(game.bestStars)) {
       for (const [stage, stars] of Object.entries(game.bestStars)) {
         const stageNumber = Number(stage);
         if (
-          Number.isInteger(stageNumber) &&
+          Number.isSafeInteger(stageNumber) &&
           stageNumber > 0 &&
+          stageNumber <= maximum &&
           completedStages.includes(stageNumber) &&
           Number.isInteger(stars) &&
           typeof stars === 'number' &&
@@ -61,7 +80,9 @@ function normalizeProgress(value: unknown): ProgressState {
 
     fallback.games[id] = {
       visited: Boolean(game.visited) || completedStages.length > 0,
-      unlockedStage: Math.max(1, Math.trunc(game.unlockedStage as number)),
+      // The contiguous completion record is authoritative; never trust a saved unlock
+      // pointer that skips unfinished levels or points beyond the actual game content.
+      unlockedStage: getNextContiguousStage(completedStages, maximum),
       completedStages,
       bestStars
     };
@@ -113,12 +134,18 @@ export class ProgressManager {
   }
 
   completeStage(id: GameId, stage: number, stars?: number): void {
-    if (!Number.isInteger(stage) || stage < 1) return;
     const game = this.state.games[id];
+    if (
+      !Number.isSafeInteger(stage) ||
+      stage < 1 ||
+      stage > MAX_GAME_STAGES[id] ||
+      stage > game.unlockedStage
+    ) return;
+
     game.visited = true;
     if (!game.completedStages.includes(stage)) game.completedStages.push(stage);
     game.completedStages.sort((a, b) => a - b);
-    game.unlockedStage = Math.max(game.unlockedStage, stage + 1);
+    game.unlockedStage = getNextContiguousStage(game.completedStages, MAX_GAME_STAGES[id]);
     if (stars !== undefined && Number.isFinite(stars)) {
       const key = String(stage);
       const award = Math.min(3, Math.max(1, Math.trunc(stars)));

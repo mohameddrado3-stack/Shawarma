@@ -6,8 +6,9 @@ import { findHintMove } from './hint-system';
 import { getBallSortLevel } from './level-generator';
 import { validateBallMove } from './move-validator';
 import { UndoSystem } from './undo-system';
-import { applyBallMove, cloneTubeState, countBallsByColor, isCompleteTube, isSolved } from './tube-system';
-import type { BallSortLevel, BallSortMove, BallSortSession, TubeState } from './types';
+import { applyBallMove, cloneTubeState, isCompleteTube, isSolved } from './tube-system';
+import type { BallSortLevel, BallSortSession } from './types';
+import { normalizeBallSortSession } from './session-store';
 
 export interface BallSortActions {
   onHome: () => void;
@@ -15,65 +16,6 @@ export interface BallSortActions {
 }
 
 const SESSION_PREFIX = 'ball-sort:session:';
-const START_HINTS = 2;
-const START_UNDOS = 2;
-const START_EXTRA_TUBES = 1;
-
-function emptySession(level: BallSortLevel): BallSortSession {
-  return {
-    levelId: level.id,
-    tubes: cloneTubeState(level.tubes),
-    movesCount: 0,
-    hintsRemaining: START_HINTS,
-    undosRemaining: START_UNDOS,
-    extraTubeRemaining: START_EXTRA_TUBES,
-    history: [],
-    complete: false
-  };
-}
-
-function isTubeState(value: unknown): value is TubeState {
-  return Array.isArray(value) && value.length >= 1 && value.length <= 11 &&
-    value.every(tube => Array.isArray(tube) && tube.length <= 4 &&
-      tube.every(ball => Number.isInteger(ball) && ball >= 0 && ball <= 7));
-}
-
-function normalizeSession(value: unknown, level: BallSortLevel): BallSortSession {
-  const fresh = emptySession(level);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return fresh;
-  const saved = value as Partial<BallSortSession>;
-  if (saved.complete) return fresh;
-
-  if (
-    saved.levelId !== level.id ||
-    !isTubeState(saved.tubes) ||
-    saved.tubes.length < level.tubes.length ||
-    saved.tubes.length > level.tubes.length + 1 ||
-    !Number.isInteger(saved.movesCount) ||
-    !Number.isInteger(saved.hintsRemaining) ||
-    !Number.isInteger(saved.undosRemaining) ||
-    !Number.isInteger(saved.extraTubeRemaining)
-  ) return fresh;
-
-  const counts = countBallsByColor(saved.tubes, level.colors);
-  const expected = countBallsByColor(level.tubes, level.colors);
-  if (!counts.every((count, index) => count === expected[index])) return fresh;
-
-  return {
-    levelId: level.id,
-    tubes: cloneTubeState(saved.tubes),
-    movesCount: Math.max(0, saved.movesCount ?? 0),
-    hintsRemaining: Math.min(START_HINTS, Math.max(0, saved.hintsRemaining ?? START_HINTS)),
-    undosRemaining: Math.min(START_UNDOS, Math.max(0, saved.undosRemaining ?? START_UNDOS)),
-    extraTubeRemaining: Math.min(START_EXTRA_TUBES, Math.max(0, saved.extraTubeRemaining ?? START_EXTRA_TUBES)),
-    history: Array.isArray(saved.history)
-      ? saved.history.filter(item => item && isTubeState(item.tubes) && Number.isInteger(item.movesCount))
-        .map(item => ({ tubes: cloneTubeState(item.tubes), movesCount: Math.max(0, item.movesCount) }))
-        .slice(-80)
-      : [],
-    complete: Boolean(saved.complete)
-  };
-}
 
 export class BallSortGame {
   private readonly level: BallSortLevel;
@@ -91,7 +33,7 @@ export class BallSortGame {
     const level = getBallSortLevel(stage);
     if (!level) throw new Error('المرحلة دي مش موجودة');
     this.level = level;
-    this.session = normalizeSession(storage.get<unknown>(this.sessionKey(), null), level);
+    this.session = normalizeBallSortSession(storage.get<unknown>(this.sessionKey(), null), level);
     this.undoStack.restore(this.session.history);
     if (!this.session.complete && isSolved(this.session.tubes, this.level.colors, this.level.capacity)) {
       this.session.complete = true;

@@ -112,9 +112,34 @@ export class ArrowCameraControls {
   };
 
   private readonly onPointerCancel=(event:PointerEvent):void=>{
+    if(!this.pointers.has(event.pointerId))return;
     this.pointers.delete(event.pointerId);
     this.suppressTap=true;
-    if(this.pointers.size===0){this.gesture='idle';this.primaryId=null;}
+
+    if(this.pointers.size===0){
+      this.gesture='idle';
+      this.primaryId=null;
+      this.startDistance=0;
+      return;
+    }
+
+    const remaining=[...this.pointers.entries()];
+    this.primaryId=remaining[0]![0];
+    this.startBox=this.readViewBox();
+
+    if(remaining.length===1){
+      const pointer=remaining[0]![1];
+      pointer.startX=pointer.x;
+      pointer.startY=pointer.y;
+      this.gesture='pan';
+      this.startDistance=0;
+      return;
+    }
+
+    const pair=remaining.slice(0,2).map(([,pointer])=>pointer);
+    this.gesture='pinch';
+    this.startDistance=this.distance(pair[0]!,pair[1]!);
+    this.startMidpoint=this.midpoint(pair[0]!,pair[1]!);
   };
 
   private updatePinch():void{

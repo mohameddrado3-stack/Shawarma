@@ -107,7 +107,7 @@ export function startArtStudio(root: HTMLElement, _game: GameInfo, home: () => v
   function paintStroke(stroke: DrawingStroke): void {
     if (!stroke.points.length) return;
     ctx!.save();
-    ctx!.globalCompositeOperation = stroke.tool === 'eraser' ? 'destination-out' : 'source-over';
+    ctx!.globalCompositeOperation = 'source-over';
     ctx!.globalAlpha = stroke.tool === 'marker' ? 0.38 : 1;
     ctx!.strokeStyle = stroke.color;
     ctx!.lineWidth = stroke.size * (stroke.tool === 'marker' ? 2.4 : stroke.tool === 'eraser' ? 3 : 1);
@@ -197,7 +197,7 @@ export function startArtStudio(root: HTMLElement, _game: GameInfo, home: () => v
   function startDraw(event: PointerEvent): void {
     if (event.button !== 0 || pointer !== null) return;
     pointer = event.pointerId; canvas.setPointerCapture(pointer);
-    active = { tool, color, size, points: [pointFrom(event)] }; redraw();
+    active = { tool, color: tool === 'eraser' ? paper : color, size, points: [pointFrom(event)] }; redraw();
   }
   function moveDraw(event: PointerEvent): void {
     if (pointer !== event.pointerId || !active) return;

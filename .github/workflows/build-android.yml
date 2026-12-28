@@ -47,7 +47,7 @@ jobs:
           node-version: '24'
 
       - name: Install JavaScript dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Type-check and build web assets
         run: npm run build

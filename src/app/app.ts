@@ -295,12 +295,10 @@ export class App {
         const game = games.find(item => item.id === gameId);
         if (!game || !Number.isSafeInteger(page) || page < 0) return;
         const mode = button.dataset.stageMode === 'timed' ? 'timed' : 'normal';
-        this.router.replace({
-          name: 'stages',
-          gameId: game.id,
-          mode: game.id === 'memory-garden' ? mode : undefined,
-          page
-        });
+        const nextRoute: AppRoute = game.id === 'memory-garden'
+          ? { name: 'stages', gameId: game.id, mode, page }
+          : { name: 'stages', gameId: game.id, page };
+        this.router.replace(nextRoute);
       });
     });
 

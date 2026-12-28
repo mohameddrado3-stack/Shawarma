@@ -50,3 +50,10 @@
 @media(max-height:740px){.arrow-board-frame{width:min(100%,58svh,500px)}.arrow-instructions{margin:6px 4px}.arrow-tool{min-height:58px}}
 @media(max-width:360px){.arrow-board-frame{padding:7px;border-radius:20px}.arrow-tools{gap:6px}.arrow-tool{min-height:59px}}
 @media(prefers-reduced-motion:reduce){.arrow-piece{transition:none;animation:none!important}}
+
+/* The exiting arrow gets a short directional flow highlight, without moving other pieces. */
+.arrow-piece.is-exiting{filter:drop-shadow(0 0 4px #fff0be) drop-shadow(0 0 11px #f5c77fbb);pointer-events:none}
+.arrow-piece.is-exiting .arrow-visible-path{stroke-dasharray:8 3;animation:arrow-exit-flow .18s linear infinite}
+.arrow-piece.is-exiting .arrow-visible-head{filter:drop-shadow(0 0 4px #fff0be)}
+@keyframes arrow-exit-flow{to{stroke-dashoffset:-11}}
+@media(prefers-reduced-motion:reduce){.arrow-piece.is-exiting .arrow-visible-path{animation:none;stroke-dasharray:none}}

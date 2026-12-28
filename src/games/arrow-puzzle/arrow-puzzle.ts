@@ -3,7 +3,7 @@ import { progress } from '../../core/progress-manager';
 import { getArrowPuzzleLevel } from './level-data';
 import { ArrowEngine } from './arrow-engine';
 import { chooseArrowHint } from './hint-system';
-import { getArrowMovement } from './movement-system';
+import { easeArrowExitProgress, getArrowMovement } from './movement-system';
 import { renderArrowHintGuide, renderArrowSvg } from './path-renderer';
 import { loadArrowSession, saveArrowSession, createArrowSession } from './session-store';
 import { resetArrowBoard, undoLastArrow } from './undo-system';
@@ -206,12 +206,18 @@ export class ArrowPuzzleGame {
     const element=this.root.querySelector<SVGGElement>(`.arrow-piece[data-arrow-id="${arrowId}"]`);
     if(!movement||!element)return;
     this.isAnimating=true;this.activeExitId=arrowId;
+    element.classList.add('is-exiting');
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      this.completeActiveExit();
+      return;
+    }
     const start=performance.now();
     const tick=(now:number):void=>{
       if(this.disposed||this.activeExitId!==arrowId)return;
       const amount=Math.min(1,(now-start)/ARROW_MOVE_ANIMATION_MS);
-      const eased=1-Math.pow(1-amount,3);
+      const eased=easeArrowExitProgress(amount);
       element.setAttribute('transform',`translate(${movement.x*eased} ${movement.y*eased})`);
+      element.style.opacity=String(1-0.28*eased);
       if(amount<1)this.animationFrame=window.requestAnimationFrame(tick);
       else this.completeActiveExit();
     };

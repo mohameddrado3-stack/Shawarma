@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1120" role="img" aria-labelledby="title desc">
+<title id="title">قرية شاورما والمملكة الجليدية</title><desc id="desc">قرية خشبية مضيئة أمام قصر جليدي وجبال وغابات صنوبر تحت الشفق القطبي.</desc>
+<defs>
+<linearGradient id="ice" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#e2f7ff"/><stop offset=".5" stop-color="#9bcfe8"/><stop offset="1" stop-color="#497f9d"/></linearGradient>
+<linearGradient id="mountain" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#456a84"/><stop offset="1" stop-color="#16344e"/></linearGradient>
+<linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#effaff"/><stop offset="1" stop-color="#a9cddd"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8a6b54"/><stop offset="1" stop-color="#3e4050"/></linearGradient>
+<radialGradient id="window"><stop stop-color="#ffe8af"/><stop offset="1" stop-color="#e9a95c"/></radialGradient>
+<radialGradient id="aurora"><stop stop-color="#6bd6d3" stop-opacity=".3"/><stop offset="1" stop-color="#6bd6d3" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="450" cy="250" rx="550" ry="280" fill="url(#aurora)"/>
+<path d="M-80 285C115 70 325 120 484 260S790 405 1000 180" fill="none" stroke="#72d9d6" stroke-opacity=".2" stroke-width="48"/>
+<g fill="#e8f7ff"><circle cx="94" cy="142" r="3"/><circle cx="198" cy="84" r="2"/><circle cx="330" cy="190" r="2.4"/><circle cx="476" cy="93" r="2"/><circle cx="730" cy="145" r="3"/><circle cx="830" cy="260" r="2"/><circle cx="580" cy="270" r="1.8"/><circle cx="142" cy="330" r="2.2"/></g>
+<!-- Ice palace behind the ridge -->
+<g fill="url(#ice)" stroke="#d9f4ff" stroke-opacity=".58" stroke-width="5" stroke-linejoin="round">
+<path d="M566 690V470l40-43 36 43v-96l34-57 37 57v96l39-47 42 47v220Z" opacity=".83"/>
+<path d="M610 690V405l31-56 32 56v285Z"/><path d="M695 690V337l35-58 38 58v353Z"/><path d="M776 690V430l31-46 34 46v260Z" opacity=".86"/>
+<path d="M590 477l16-50 17 50M665 406l34-72 31 72M748 406l28-54 31 54" fill="#f0fbff"/>
+<path d="M610 690V540h35v150m65 0V472h40v218m55 0V548h30v142" fill="#5e97b4" opacity=".48" stroke="none"/>
+<path d="M690 690V580q0-34 21-34t22 34v110" fill="#244d6b" opacity=".76" stroke="none"/>
+</g>
+<path d="M0 710 125 525l90 117 110-205 132 223 94-126 126 176 115-198 108 178v310H0Z" fill="#c5e7f7" opacity=".84"/>
+<path d="M0 715 125 525l90 117 110-205 132 223 94-126 126 176 115-198 108 178" fill="none" stroke="#e9f8ff" stroke-width="10" opacity=".5"/>
+<path d="M0 765 182 637l116 93 129-111 128 115 123-102 122 113 100-57v432H0Z" fill="url(#mountain)"/>
+<!-- Warm village cabins -->
+<g transform="translate(108 682)">
+<path d="M0 92V26l87-62 91 62v66Z" fill="url(#wood)" stroke="#b7d4df" stroke-width="4"/>
+<path d="m-13 30 100-78 103 78-12 13L87-28 0 43Z" fill="#29455a" stroke="#dbeef6" stroke-width="6" stroke-linejoin="round"/>
+<path d="M67 92V48q0-18 20-18t20 18v44" fill="#283949" stroke="#d6e8ef" stroke-width="4"/>
+<rect x="20" y="48" width="26" height="25" rx="4" fill="url(#window)"/><rect x="129" y="48" width="25" height="25" rx="4" fill="url(#window)"/>
+<path d="M31 48v25m-11-13h26M141 48v25m-12-13h25" stroke="#6b584a" stroke-width="3"/>
+<path d="M-10 34 87-39l105 73" fill="none" stroke="#f2fbff" stroke-width="10" stroke-linecap="round"/>
+</g>
+<g transform="translate(660 750) scale(.82)">
+<path d="M0 92V26l87-62 91 62v66Z" fill="url(#wood)" stroke="#b7d4df" stroke-width="4"/>
+<path d="m-13 30 100-78 103 78-12 13L87-28 0 43Z" fill="#29455a" stroke="#dbeef6" stroke-width="6" stroke-linejoin="round"/>
+<path d="M67 92V48q0-18 20-18t20 18v44" fill="#283949" stroke="#d6e8ef" stroke-width="4"/>
+<rect x="20" y="48" width="26" height="25" rx="4" fill="url(#window)"/><rect x="129" y="48" width="25" height="25" rx="4" fill="url(#window)"/>
+<path d="M-10 34 87-39l105 73" fill="none" stroke="#f2fbff" stroke-width="10" stroke-linecap="round"/>
+</g>
+<!-- Pine trees -->
+<g stroke="#d9eff7" stroke-width="5" stroke-linejoin="round">
+<g transform="translate(40 660)"><path d="M42 0 0 78h25L-2 128h90L61 78h24Z" fill="#17465a"/><path d="M42 0 24 37h36ZM18 82h48" fill="none" stroke="#f0fbff" stroke-width="7" stroke-linecap="round"/><path d="M42 128v31" stroke="#725c4b" stroke-width="12"/></g>
+<g transform="translate(290 710) scale(.78)"><path d="M42 0 0 78h25L-2 128h90L61 78h24Z" fill="#16465a"/><path d="M42 0 24 37h36ZM18 82h48" fill="none" stroke="#effaff" stroke-width="7" stroke-linecap="round"/><path d="M42 128v31" stroke="#725c4b" stroke-width="12"/></g>
+<g transform="translate(790 670) scale(.92)"><path d="M42 0 0 78h25L-2 128h90L61 78h24Z" fill="#17465a"/><path d="M42 0 24 37h36ZM18 82h48" fill="none" stroke="#effaff" stroke-width="7" stroke-linecap="round"/><path d="M42 128v31" stroke="#725c4b" stroke-width="12"/></g>
+</g>
+<path d="M0 855c145-35 230 25 358-4s245-39 348 2 131 6 194-7v274H0Z" fill="url(#snow)"/>
+<path d="M0 855c145-35 230 25 358-4s245-39 348 2 131 6 194-7" fill="none" stroke="#f4fcff" stroke-width="12" opacity=".8"/>
+<g fill="#fff" opacity=".8"><circle cx="250" cy="902" r="3"/><circle cx="470" cy="940" r="2.5"/><circle cx="580" cy="885" r="2"/><circle cx="750" cy="965" r="3"/><circle cx="120" cy="1000" r="2.3"/></g>
+</svg>

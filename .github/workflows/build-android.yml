@@ -104,22 +104,22 @@ jobs:
               android:height="108dp"
               android:viewportWidth="512"
               android:viewportHeight="512">
-              <path
-                  android:fillColor="#F5C77F"
-                  android:pathData="M238,129 C297.65,129 346,177.35 346,237 C346,296.65 297.65,345 238,345 C178.35,345 130,296.65 130,237 C130,177.35 178.35,129 238,129 Z" />
-              <path
-                  android:fillColor="#11152C"
-                  android:pathData="M282,99 C335.02,99 378,141.98 378,195 C378,248.02 335.02,291 282,291 C228.98,291 186,248.02 186,195 C186,141.98 228.98,99 282,99 Z" />
-              <path
-                  android:fillColor="#FFF0C9"
-                  android:pathData="M354,112 L367,146 L402,159 L367,172 L354,207 L341,172 L306,159 L341,146 Z" />
+              <path android:fillColor="#00000000" android:strokeColor="#EAF8FF"
+                  android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round"
+                  android:pathData="M256,116 L256,396 M135,186 L377,326 M135,326 L377,186" />
+              <path android:fillColor="#00000000" android:strokeColor="#EAF8FF"
+                  android:strokeWidth="18" android:strokeLineCap="round" android:strokeLineJoin="round"
+                  android:pathData="M256,116 L229,143 M256,116 L283,143 M256,396 L229,369 M256,396 L283,369 M135,186 L173,190 M135,186 L143,224 M377,326 L339,322 M377,326 L369,288 M135,326 L173,322 M135,326 L143,288 M377,186 L339,190 M377,186 L369,224" />
+              <path android:fillColor="#173B55" android:strokeColor="#F5FBFF"
+                  android:strokeWidth="12"
+                  android:pathData="M256,224 C273.67,224 288,238.33 288,256 C288,273.67 273.67,288 256,288 C238.33,288 224,273.67 224,256 C224,238.33 238.33,224 256,224 Z" />
           </vector>
           XML
 
           cat > "$RES/values/launcher-colors.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="launcher_background">#11152C</color>
+              <color name="launcher_background">#08182D</color>
           </resources>
           XML
 

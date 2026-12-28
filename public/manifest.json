@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "شاورما — The Midnight Star",
+  "name": "شاورما — ليلة رأس السنة 2027",
   "short_name": "شاورما",
-  "description": "عالم ألعاب أوفلاين بطابع ليلي ساحر",
+  "description": "عالم ألعاب أوفلاين بطابع شتوي لاستقبال سنة 2027",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#11152c",
-  "theme_color": "#11152c",
+  "background_color": "#08182d",
+  "theme_color": "#08182d",
   "lang": "ar",
   "dir": "rtl",
   "icons": [

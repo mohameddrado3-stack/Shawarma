@@ -7,6 +7,7 @@ import { lifecycle } from './lifecycle';
 import { Router, type AppRoute } from './router';
 import { ScreenManager } from '../core/screen-manager';
 import { homePage } from '../ui/pages/home-page';
+import { WinterHomeEffects } from '../ui/home/winter-effects';
 import { splashPage } from '../ui/pages/splash-page';
 import { gamePage } from '../ui/pages/game-page';
 import { stagesPage } from '../ui/pages/stages-page';
@@ -29,6 +30,7 @@ export class App {
   private lastHomeBackAt = 0;
   private renderGeneration = 0;
   private artStudioLoading = false;
+  private winterEffects: WinterHomeEffects | null = null;
 
   constructor(private readonly root: HTMLElement) {
     this.screens = new ScreenManager(root);
@@ -40,6 +42,7 @@ export class App {
     lifecycle.subscribe(event => {
       if (event === 'pause') {
         audio.pause();
+        this.winterEffects?.pause();
         void this.artStudio?.flushAutosave().catch(() => undefined);
         this.ballSort?.pause();
         this.memoryGarden?.pause();
@@ -47,6 +50,7 @@ export class App {
       }
       if (event === 'resume') {
         audio.resume();
+        this.winterEffects?.resume();
         this.memoryGarden?.resume();
         this.arrowPuzzle?.resume();
       }
@@ -133,6 +137,8 @@ export class App {
   private render(route: AppRoute): void {
     const renderGeneration = ++this.renderGeneration;
     window.clearTimeout(this.welcomeTimer);
+    this.winterEffects?.destroy();
+    this.winterEffects = null;
     if (this.artStudio) {
       this.artStudio.destroy();
       this.artStudio = null;
@@ -184,6 +190,9 @@ export class App {
 
     this.screens.render(page);
     this.bindNavigation();
+    if (route.name === 'home') {
+      this.winterEffects = new WinterHomeEffects(this.root).start();
+    }
     if (ballSortStage !== null) {
       const stage = ballSortStage;
       void import('../games/ball-sort/ball-sort').then(({ BallSortGame: Game }) => {

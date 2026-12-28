@@ -118,16 +118,16 @@ export class BallSortGame {
         </section>
 
         <section class="ball-sort-tools">
-          <button type="button" class="ball-tool-button" data-ball-hint ${this.session.hintsRemaining <= 0 || this.session.complete || this.isAnimating || this.isHinting ? 'disabled' : ''}>
+          <button type="button" class="ball-tool-button" data-ball-hint ${this.paused || this.disposed || this.session.hintsRemaining <= 0 || this.session.complete || this.isAnimating || this.isHinting ? 'disabled' : ''}>
             <span class="ball-tool-icon">✦</span><span>تلميح</span><b>${this.session.hintsRemaining}</b>
           </button>
-          <button type="button" class="ball-tool-button" data-ball-undo ${this.session.undosRemaining <= 0 || !this.undoStack.length || this.session.complete || this.isAnimating ? 'disabled' : ''}>
+          <button type="button" class="ball-tool-button" data-ball-undo ${this.paused || this.disposed || this.session.undosRemaining <= 0 || !this.undoStack.length || this.session.complete || this.isAnimating ? 'disabled' : ''}>
             <span class="ball-tool-icon">↶</span><span>تراجع</span><b>${this.session.undosRemaining}</b>
           </button>
-          <button type="button" class="ball-tool-button" data-ball-extra ${this.session.extraTubeRemaining <= 0 || this.session.complete || this.isAnimating ? 'disabled' : ''}>
+          <button type="button" class="ball-tool-button" data-ball-extra ${this.paused || this.disposed || this.session.extraTubeRemaining <= 0 || this.session.complete || this.isAnimating ? 'disabled' : ''}>
             <span class="ball-tool-icon">＋</span><span>أنبوبة</span><b>${this.session.extraTubeRemaining}</b>
           </button>
-          <button type="button" class="ball-tool-button ball-restart" data-ball-restart ${this.session.complete || this.isAnimating ? 'disabled' : ''}>
+          <button type="button" class="ball-tool-button ball-restart" data-ball-restart ${this.paused || this.disposed || this.session.complete || this.isAnimating ? 'disabled' : ''}>
             <span class="ball-tool-icon">⟳</span><span>إعادة</span><b>مجاني</b>
           </button>
         </section>
@@ -150,7 +150,7 @@ export class BallSortGame {
         this.arrivalTarget.position === position
     )).join('');
     const colorName = tube.length ? `لون ${tube[tube.length - 1]! + 1}` : 'فاضية';
-    return `<button type="button" class="ball-tube ${selected ? 'is-selected' : ''} ${complete ? 'is-complete' : ''} ${tube.length ? '' : 'is-empty'}" data-tube-index="${index}" aria-label="أنبوبة ${index + 1}، ${colorName}" ${this.isAnimating ? 'disabled' : ''}>
+    return `<button type="button" class="ball-tube ${selected ? 'is-selected' : ''} ${complete ? 'is-complete' : ''} ${tube.length ? '' : 'is-empty'}" data-tube-index="${index}" aria-label="أنبوبة ${index + 1}، ${colorName}" ${this.paused || this.disposed || this.isAnimating ? 'disabled' : ''}>
       <span class="tube-neck"></span>
       <span class="tube-glass"><span class="tube-balls">${balls}</span><i class="tube-shine"></i></span>
       <span class="tube-base"></span>
@@ -196,7 +196,7 @@ export class BallSortGame {
   }
 
   private selectTube(index: number): void {
-    if (this.isAnimating || this.session.complete || !Number.isInteger(index) || index < 0 || index >= this.session.tubes.length) return;
+    if (this.paused || this.disposed || this.isAnimating || this.session.complete || !Number.isInteger(index) || index < 0 || index >= this.session.tubes.length) return;
     if (this.selectedTube === null) {
       if (!this.session.tubes[index]!.length) {
         this.feedback('اختاري أنبوبة فيها كرة الأول.');
@@ -222,7 +222,7 @@ export class BallSortGame {
   }
 
   private move(from: number, to: number): boolean {
-    if (this.isAnimating || this.session.complete || this.disposed) return false;
+    if (this.paused || this.isAnimating || this.session.complete || this.disposed) return false;
     const validation = validateBallMove(this.session.tubes, from, to, this.level.capacity);
     if (!validation.valid) {
       const messages: Record<typeof validation.reason, string> = {
@@ -300,7 +300,7 @@ export class BallSortGame {
     const button = this.root.querySelector<HTMLButtonElement>('[data-ball-hint]');
     if (button) {
       button.disabled = this.session.hintsRemaining <= 0 ||
-        this.session.complete || this.isAnimating || this.isHinting;
+        this.paused || this.disposed || this.session.complete || this.isAnimating || this.isHinting;
     }
   }
 

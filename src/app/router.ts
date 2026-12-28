@@ -46,6 +46,11 @@ export class Router {
     return () => this.listeners.delete(listener);
   }
 
+  /** Notify subscribers of the initial route after the app shell is mounted. */
+  initialize(): void {
+    this.notify();
+  }
+
   home(): void {
     this.history.length = 0;
     const route: AppRoute = { name: 'home' };

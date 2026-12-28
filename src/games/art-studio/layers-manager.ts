@@ -58,7 +58,7 @@ export class LayersManager {
       if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id) ||
         typeof item.name !== 'string' || !item.name.trim() || item.name.length > 32 ||
         typeof item.visible !== 'boolean' || !Number.isFinite(item.opacity) || item.opacity < 0 || item.opacity > 1 ||
-        !BLEND_MODES.includes(item.blendMode) || !(item.bitmap instanceof Blob) || item.bitmap.size <= 0 || item.bitmap.size > 32 * 1024 * 1024) {
+        (item.blendMode !== undefined && !BLEND_MODES.includes(item.blendMode)) || !(item.bitmap instanceof Blob) || item.bitmap.size <= 0 || item.bitmap.size > 32 * 1024 * 1024) {
         throw new Error('بيانات إحدى طبقات الرسمة المحفوظة غير صالحة.');
       }
       ids.add(item.id);
@@ -117,7 +117,7 @@ export class LayersManager {
   }
 
   addLayer(name?: string): CanvasLayer {
-    if (this.layers.length >= MAX_LAYERS) throw new Error('وصلنا للحد الأقصى للطبقات: ${MAX_LAYERS}');
+    if (this.layers.length >= MAX_LAYERS) throw new Error(`وصلنا للحد الأقصى للطبقات: ${MAX_LAYERS}`);
     const layer = this.createLayerRecord(name?.trim() || `الطبقة ${this.layers.length + 1}`);
     const activeIndex = this.layers.findIndex(item => item.id === this.activeId);
     this.layers.splice(activeIndex + 1, 0, layer);

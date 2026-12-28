@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALL_SORT_LEVELS } from '../../src/games/ball-sort/level-generator';
-import { findStoredSolutionMove, findHintMove } from '../../src/games/ball-sort/hint-system';
+import { findStoredSolutionMove, findHintMove, findHintMoveAsync } from '../../src/games/ball-sort/hint-system';
 import { findSolutionMove } from '../../src/games/ball-sort/solver';
 import { UndoSystem } from '../../src/games/ball-sort/undo-system';
 import { applyBallMove, cloneTubeState, isSolved } from '../../src/games/ball-sort/tube-system';
@@ -13,6 +13,18 @@ describe('Ball Sort helper systems', () => {
     const afterFirst = applyBallMove(level.tubes, first!.from, first!.to, level.capacity);
     expect(afterFirst).not.toBeNull();
     expect(findStoredSolutionMove(afterFirst!.state, level)).toEqual(level.solution[1]);
+  });
+
+  it('returns a stored solution hint through the async API without starting a worker', async () => {
+    const level = BALL_SORT_LEVELS[0]!;
+    await expect(findHintMoveAsync(level.tubes, level)).resolves.toEqual(level.solution[0]);
+  });
+
+  it('does not spend a hint when the signal is already aborted', async () => {
+    const level = BALL_SORT_LEVELS[0]!;
+    const controller = new AbortController();
+    controller.abort();
+    await expect(findHintMoveAsync(level.tubes, level, controller.signal)).resolves.toBeNull();
   });
 
   it('finds a valid first move with the dynamic solver', () => {

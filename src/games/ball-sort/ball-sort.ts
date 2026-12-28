@@ -3,7 +3,7 @@ import { audio } from '../../core/audio-manager';
 import { progress } from '../../core/progress-manager';
 import { storage } from '../../core/storage';
 import { ballMarkup, getBallArrivalTranslation } from './ball-system';
-import { findHintMove } from './hint-system';
+import { findHintMoveAsync } from './hint-system';
 import { getBallSortLevel } from './level-generator';
 import { validateBallMove } from './move-validator';
 import { UndoSystem } from './undo-system';
@@ -29,6 +29,8 @@ export class BallSortGame {
   private activeBallAnimation: Animation | null = null;
   private flightBall: HTMLElement | null = null;
   private arrivalTarget: { tubeIndex: number; position: number } | null = null;
+  private isHinting = false;
+  private hintController: AbortController | null = null;
   private feedbackMessage = 'اختاري أنبوبة فيها كرة، وبعدها اختاري المكان اللي هتنقلي له الكرة.';
 
   constructor(
@@ -58,6 +60,7 @@ export class BallSortGame {
   }
 
   destroy(): void {
+    this.cancelHintSearch();
     this.clearMoveAnimation();
     this.persist();
     this.disposed = true;
@@ -99,7 +102,7 @@ export class BallSortGame {
         </section>
 
         <section class="ball-sort-tools">
-          <button type="button" class="ball-tool-button" data-ball-hint ${this.session.hintsRemaining <= 0 || this.session.complete || this.isAnimating ? 'disabled' : ''}>
+          <button type="button" class="ball-tool-button" data-ball-hint ${this.session.hintsRemaining <= 0 || this.session.complete || this.isAnimating || this.isHinting ? 'disabled' : ''}>
             <span class="ball-tool-icon">✦</span><span>تلميح</span><b>${this.session.hintsRemaining}</b>
           </button>
           <button type="button" class="ball-tool-button" data-ball-undo ${this.session.undosRemaining <= 0 || !this.undoStack.length || this.session.complete || this.isAnimating ? 'disabled' : ''}>
@@ -237,21 +240,50 @@ export class BallSortGame {
     return true;
   }
 
-  private useHint(): void {
-    if (this.isAnimating || this.session.complete || this.session.hintsRemaining <= 0) return;
-    const move = findHintMove(this.session.tubes, this.level);
-    if (!move) {
-      this.feedback('مش لاقيين نقلة مضمونة من الوضع الحالي. جرّبي التراجع.');
-      return;
+  private async useHint(): Promise<void> {
+    if (this.isAnimating || this.isHinting || this.session.complete || this.session.hintsRemaining <= 0) return;
+    const controller = new AbortController();
+    this.hintController = controller;
+    this.isHinting = true;
+    const button = this.root.querySelector<HTMLButtonElement>('[data-ball-hint]');
+    if (button) button.disabled = true;
+    this.feedback('بندور على نقلة مناسبة...');
+    try {
+      const move = await findHintMoveAsync(this.session.tubes, this.level, controller.signal);
+      if (this.disposed || controller.signal.aborted) return;
+      if (!move) {
+        this.feedback('مش لاقيين نقلة مضمونة دلوقتي. جرّبي التراجع أو إعادة المرحلة.');
+        return;
+      }
+      this.session.hintsRemaining--;
+      if (this.move(move.from, move.to)) {
+        audio.play('open');
+        this.feedback('نفذنا نقلة صحيحة بالتلميح.');
+        this.persist();
+      } else {
+        this.session.hintsRemaining++;
+      }
+    } catch {
+      if (!this.disposed) this.feedback('حصلت مشكلة وإحنا بندور على النقلة. جرّبي تاني.');
+    } finally {
+      if (this.hintController === controller) {
+        this.hintController = null;
+        this.isHinting = false;
+        if (!this.disposed) {
+          const hintButton = this.root.querySelector<HTMLButtonElement>('[data-ball-hint]');
+          if (hintButton) {
+            hintButton.disabled = this.session.hintsRemaining <= 0 ||
+              this.session.complete || this.isAnimating;
+          }
+        }
+      }
     }
-    this.session.hintsRemaining--;
-    if (this.move(move.from, move.to)) {
-      audio.play('open');
-      this.feedback('نفذنا نقلة صحيحة بالتلميح.');
-      this.persist();
-    } else {
-      this.session.hintsRemaining++;
-    }
+  }
+
+  private cancelHintSearch(): void {
+    this.hintController?.abort();
+    this.hintController = null;
+    this.isHinting = false;
   }
 
   private useUndo(): void {

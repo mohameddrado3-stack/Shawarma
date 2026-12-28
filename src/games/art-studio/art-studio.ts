@@ -3,7 +3,7 @@ import { audio } from '../../core/audio-manager';
 import { storage } from '../../core/storage';
 import { progress } from '../../core/progress-manager';
 import { showToast } from '../../ui/notifications/toast';
-import { BRUSH_PRESETS, defaultBrushSettings, restoreBrushSettings } from './brush-tools';
+import { defaultBrushSettings, restoreBrushSettings } from './brush-tools';
 import { CanvasControls } from './canvas-controls';
 import { ART_PALETTE, pointToColorWheel } from './color-picker';
 import { ArtChallenges, hasCompleteChallengeChecklist, type ArtChallenge } from './challenges';
@@ -61,6 +61,7 @@ export class ArtStudio {
   private brushSettingsTimer = 0;
   private savePromise: Promise<void> | null = null;
   private destroyed = false;
+  private viewVersion = 0;
   private readonly challenges = new ArtChallenges();
   private activeChallenge: ArtChallenge | null = null;
   private drawingRevision = 0;
@@ -90,6 +91,7 @@ export class ArtStudio {
 
   destroy(): void {
     this.destroyed = true;
+    this.viewVersion += 1;
     window.clearTimeout(this.saveTimer);
     window.clearTimeout(this.brushSettingsTimer);
     this.persistBrushSettings();
@@ -178,8 +180,14 @@ export class ArtStudio {
 
   private renderEditor(): void {
     if (this.destroyed) return;
+    this.viewVersion += 1;
     this.controls?.detach();
     this.controls = null;
+    this.engine?.destroy();
+    this.engine = null;
+    this.activePointerId = null;
+    this.activeGesture = null;
+    this.suppressDrawing = false;
     this.root.innerHTML = this.editorMarkup();
     this.mountCanvas();
     this.bindControls();
@@ -813,6 +821,7 @@ export class ArtStudio {
   }
 
   private async resizeCanvas(width: number, height: number): Promise<void> {
+    const viewVersion = ++this.viewVersion;
     if (!Number.isInteger(width) || !Number.isInteger(height) ||
       width < MIN_CANVAS_DIMENSION || height < MIN_CANVAS_DIMENSION ||
       width > MAX_CANVAS_DIMENSION || height > MAX_CANVAS_DIMENSION) {
@@ -827,6 +836,7 @@ export class ArtStudio {
         return;
       }
     }
+    if (this.destroyed || viewVersion !== this.viewVersion) return;
     this.layers = new LayersManager(width, height);
     this.projectId = undefined;
     this.createdAt = Date.now();
@@ -945,23 +955,30 @@ export class ArtStudio {
   }
 
   private async openGallery(): Promise<void> {
+    const viewVersion = ++this.viewVersion;
     try {
       if (this.dirty) await this.saveProject(false);
     } catch {
       return;
     }
+    if (this.destroyed || viewVersion !== this.viewVersion) return;
     this.controls?.detach();
     this.controls = null;
+    this.engine?.destroy();
+    this.engine = null;
     await renderGallery(this.root, {
       onOpen: id => void this.openProject(id),
       onBack: () => this.renderEditor(),
-      onNew: () => this.startNewProject()
+      onNew: () => void this.startNewProject(),
+      isCurrent: () => !this.destroyed && viewVersion === this.viewVersion
     });
   }
 
   private async openProject(id: string): Promise<void> {
+    const viewVersion = ++this.viewVersion;
     try {
       const record = await projects.loadProject(id);
+      if (this.destroyed || viewVersion !== this.viewVersion) return;
       if (!record) {
         showToast('مش لاقيين الرسمة دي في المعرض.');
         await this.openGallery();
@@ -971,7 +988,9 @@ export class ArtStudio {
       this.projectId = record.id;
       this.createdAt = record.createdAt;
       this.dirty = false;
-      this.layers = await LayersManager.restore(record.width, record.height, record.layers, record.activeLayerId);
+      const restoredLayers = await LayersManager.restore(record.width, record.height, record.layers, record.activeLayerId);
+      if (this.destroyed || viewVersion !== this.viewVersion) return;
+      this.layers = restoredLayers;
       this.renderEditor();
       showToast('فتحنا الرسمة. كمّلي من آخر مكان وقفتي عنده.');
     } catch (error) {
@@ -980,12 +999,14 @@ export class ArtStudio {
   }
 
   private async startNewProject(): Promise<void> {
+    const viewVersion = ++this.viewVersion;
     if (this.dirty) {
       const save = window.confirm('تحفظي الرسمة الحالية قبل ما تبدأي واحدة جديدة؟');
       if (save) {
         try { await this.saveProject(true); } catch { return; }
       }
     }
+    if (this.destroyed || viewVersion !== this.viewVersion) return;
     this.projectId = undefined;
     this.projectName = 'رسمة جديدة';
     this.createdAt = Date.now();
@@ -998,11 +1019,13 @@ export class ArtStudio {
   }
 
   private async leaveStudio(): Promise<void> {
+    const viewVersion = ++this.viewVersion;
     try {
       if (this.dirty) await this.saveProject(false);
     } catch {
       return;
     }
+    if (this.destroyed || viewVersion !== this.viewVersion) return;
     window.clearTimeout(this.saveTimer);
     this.destroy();
     this.onHome();

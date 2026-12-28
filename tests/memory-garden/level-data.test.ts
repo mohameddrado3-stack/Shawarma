@@ -54,6 +54,10 @@ describe('Memory Garden stage data', () => {
     expect(() => getMemoryPairCount(MEMORY_MAX_STAGE + 1)).toThrow();
   });
 
+  it('validates all 10,000 supported bonus stages without duplicate layouts', () => {
+    expect(validateMemoryGardenStages(MEMORY_MAX_STAGE)).toEqual([]);
+  }, 15_000);
+
   it('rejects invalid stage numbers', () => {
     expect(() => getMemoryGardenLevel(0)).toThrow();
     expect(() => getMemoryGardenLevel(1.5)).toThrow();

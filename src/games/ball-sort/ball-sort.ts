@@ -169,9 +169,9 @@ export function startBallSort(root: HTMLElement, _game: GameInfo, home: () => vo
   };
 
   function say(message: string, tone: 'normal' | 'alert' | 'success' = 'normal'): void {
-    feedback.textContent = message;
-    feedback.classList.toggle('is-alert', tone === 'alert');
-    feedback.classList.toggle('is-success', tone === 'success');
+    feedback!.textContent = message;
+    feedback!.classList.toggle('is-alert', tone === 'alert');
+    feedback!.classList.toggle('is-success', tone === 'success');
   }
 
   function updateProgress(): void {
@@ -192,8 +192,8 @@ export function startBallSort(root: HTMLElement, _game: GameInfo, home: () => vo
 
   function renderBoard(): void {
     const colors = new Map(level.colors.map((color) => [color.id, color]));
-    board.style.setProperty('--tube-count', String(tubes.length));
-    board.innerHTML = tubes.map((tube, index) => {
+    board!.style.setProperty('--tube-count', String(tubes.length));
+    board!.innerHTML = tubes.map((tube, index) => {
       const slots = Array.from({ length: CAPACITY }, (_, slotIndex) => {
         const colorId = tube[slotIndex];
         if (!colorId) return '<span class="bs-empty-slot" aria-hidden="true"></span>';
@@ -213,7 +213,7 @@ export function startBallSort(root: HTMLElement, _game: GameInfo, home: () => vo
   }
 
   function renderLevelGrid(): void {
-    levelGrid.innerHTML = ballSortLevels.map((item, index) => {
+    levelGrid!.innerHTML = ballSortLevels.map((item, index) => {
       const unlocked = item.order <= progress.unlockedLevel;
       const isDone = progress.completed.includes(item.id);
       const state = isDone ? 'اتخلصت' : unlocked ? 'متاحة' : 'مقفولة';
@@ -240,8 +240,8 @@ export function startBallSort(root: HTMLElement, _game: GameInfo, home: () => vo
     hintsRemaining = 3;
     hintedMove = null;
     completed = false;
-    for (const theme of THEMES) main.classList.remove(theme);
-    main.classList.add(level.theme);
+    for (const theme of THEMES) main!.classList.remove(theme);
+    main!.classList.add(level.theme);
     get('bs-chapter').textContent = level.chapter;
     get('bs-title').textContent = level.title;
     get('bs-subtitle').textContent = level.subtitle;
@@ -249,7 +249,7 @@ export function startBallSort(root: HTMLElement, _game: GameInfo, home: () => vo
     updateStats();
     renderLevelGrid();
     say('ابدئي باختيار أنبوبة فيها كرات.');
-    if (levelDialog.open) levelDialog.close();
+    if (levelDialog!.open) levelDialog!.close();
     audio.play('open');
   }
 
@@ -267,7 +267,7 @@ export function startBallSort(root: HTMLElement, _game: GameInfo, home: () => vo
     const nextExists = levelIndex < ballSortLevels.length - 1;
     get('bs-next').textContent = nextExists ? 'المرحلة اللي بعدها' : 'رجوع لعالم الألعاب';
     get('bs-win-copy').textContent = `رتبتي كرات المرحلة في ${moveCount} حركة. ${progress.bestMoves[level.id] === moveCount ? 'دي أحسن نتيجة ليكي لحد دلوقتي.' : 'تقدّم جديد اتسجل على جهازك.'}`;
-    winDialog.showModal();
+    winDialog!.showModal();
     say('المرحلة خلصت بنجاح!', 'success');
     audio.play('win');
   }
@@ -393,7 +393,7 @@ export function startBallSort(root: HTMLElement, _game: GameInfo, home: () => vo
     renderBoard();
     updateStats();
     say('رجعنا لنقطة البداية. جرّبي ترتيب مختلف.');
-    if (restartDialog.open) restartDialog.close();
+    if (restartDialog!.open) restartDialog!.close();
     audio.play('tap');
   }
 
@@ -406,31 +406,31 @@ export function startBallSort(root: HTMLElement, _game: GameInfo, home: () => vo
   get('bs-home').addEventListener('click', leaveGame);
   get('bs-open-levels').addEventListener('click', () => {
     renderLevelGrid();
-    levelDialog.showModal();
+    levelDialog!.showModal();
     audio.play('tap');
   });
   get('bs-hint').addEventListener('click', showHint);
   get('bs-undo').addEventListener('click', undoMove);
   get('bs-restart').addEventListener('click', () => {
-    if (!completed) restartDialog.showModal();
+    if (!completed) restartDialog!.showModal();
   });
   get('bs-confirm-restart').addEventListener('click', restartLevel);
   get('bs-replay').addEventListener('click', () => {
-    winDialog.close();
+    winDialog!.close();
     restartLevel();
   });
   get('bs-next').addEventListener('click', () => {
-    winDialog.close();
+    winDialog!.close();
     if (levelIndex < ballSortLevels.length - 1) loadLevel(levelIndex + 1);
     else leaveGame();
   });
-  board.addEventListener('click', (event) => {
+  board!.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-tube]');
     if (!button) return;
     const index = Number(button.dataset.tube);
     if (Number.isInteger(index)) handleTube(index);
   });
-  levelGrid.addEventListener('click', (event) => {
+  levelGrid!.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-level-index]');
     if (!button || button.disabled) return;
     const index = Number(button.dataset.levelIndex);

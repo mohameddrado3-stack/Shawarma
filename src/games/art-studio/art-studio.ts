@@ -84,7 +84,7 @@ export class ArtStudio {
     window.clearTimeout(this.saveTimer);
     this.controls?.detach();
     this.controls = null;
-    this.engine?.cancelGesture();
+    this.engine?.destroy();
     this.engine = null;
   }
 

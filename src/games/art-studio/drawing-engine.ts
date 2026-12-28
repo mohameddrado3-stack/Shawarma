@@ -1,5 +1,6 @@
 import { createBrushStyle, getPressureWidth, smoothStrokePoint } from './brush-tools';
 import { hexToRgba, sampleCanvasColor } from './color-picker';
+import { computeFloodFill, type FloodFillResult } from './flood-fill';
 import { LayersManager } from './layers-manager';
 import { clampPixelRect, getPixelRectFromPoints, trimLayerHistories, type LayerHistory, type PixelRect, type PixelSnapshot } from './history';
 import type { ArtPoint, ArtTool, BrushSettings, ShapeTool } from './types';
@@ -25,6 +26,9 @@ export class DrawingEngine {
   private previewFrame = 0;
   private readonly histories = new Map<string, LayerHistory>();
   private historySequence = 0;
+  private fillWorker: Worker | null = null;
+  private fillAbortController: AbortController | null = null;
+  private destroyed = false;
   private readonly compositeContext: CanvasRenderingContext2D;
   private readonly previewContext: CanvasRenderingContext2D;
 
@@ -162,22 +166,47 @@ export class DrawingEngine {
     this.clearPreview();
   }
 
+  destroy(): void {
+    this.destroyed = true;
+    this.fillAbortController?.abort();
+    this.fillAbortController = null;
+    this.fillWorker?.terminate();
+    this.fillWorker = null;
+    this.cancelGesture();
+  }
+
   async fill(point: ArtPoint, color: string, opacity = 1, tolerance = FILL_TOLERANCE): Promise<boolean> {
     if (this.toolInProgress) return false;
     const layer = this.layers.activeLayer;
     const context = layer.canvas.getContext('2d', { willReadFrequently: true });
     if (!context) return false;
     this.committing = true;
+    const controller = new AbortController();
+    this.fillAbortController = controller;
     try {
-      const result = this.floodFill(context, point, color, opacity, tolerance);
-      if (!result) return false;
+      const image = context.getImageData(0, 0, layer.canvas.width, layer.canvas.height);
+      const fill = hexToRgba(color, opacity);
+      const result = await this.computeFloodFill(
+        image.data,
+        layer.canvas.width,
+        layer.canvas.height,
+        Math.floor(point.x),
+        Math.floor(point.y),
+        [fill.r, fill.g, fill.b, Math.round(fill.a * 255)],
+        tolerance,
+        controller.signal
+      );
+      if (!result || controller.signal.aborted || this.destroyed) return false;
       const snapshot = this.captureRegion(layer.canvas, result.bounds);
       if (!snapshot) return false;
       this.pushUndo(layer.id, snapshot);
-      context.putImageData(result.image, 0, 0);
+      const updated = context.createImageData(layer.canvas.width, layer.canvas.height);
+      updated.data.set(result.data);
+      context.putImageData(updated, 0, 0);
       this.render();
       return true;
     } finally {
+      if (this.fillAbortController === controller) this.fillAbortController = null;
       this.committing = false;
     }
   }
@@ -395,92 +424,89 @@ export class DrawingEngine {
     context.restore();
   }
 
-  private floodFill(
-    context: CanvasRenderingContext2D,
-    point: ArtPoint,
-    hexColor: string,
-    opacity: number,
-    tolerance: number
-  ): { image: ImageData; bounds: PixelRect } | null {
-    const width = context.canvas.width;
-    const height = context.canvas.height;
-    const x = Math.floor(point.x);
-    const y = Math.floor(point.y);
-    if (x < 0 || y < 0 || x >= width || y >= height) return null;
+  private async computeFloodFill(
+    data: Uint8ClampedArray,
+    width: number,
+    height: number,
+    x: number,
+    y: number,
+    replacement: readonly [number, number, number, number],
+    tolerance: number,
+    signal: AbortSignal
+  ): Promise<FloodFillResult | null> {
+    if (signal.aborted || this.destroyed) return null;
 
-    const image = context.getImageData(0, 0, width, height);
-    const data = image.data;
-    const start = (y * width + x) * 4;
-    const target = [data[start]!, data[start + 1]!, data[start + 2]!, data[start + 3]!];
-    const fill = hexToRgba(hexColor, opacity);
-    const replacement = [fill.r, fill.g, fill.b, Math.round(fill.a * 255)];
-    if (target.every((channel, index) => Math.abs(channel - replacement[index]!) <= 1)) return null;
-
-    const pixelCount = width * height;
-    // One bit per pixel replaces a full byte-per-pixel visited array. The work
-    // queue grows with the connected region instead of allocating for the whole canvas.
-    const queued = new Uint8Array(Math.ceil(pixelCount / 8));
-    let queue = new Int32Array(Math.min(pixelCount, 4096));
-    let readIndex = 0;
-    let writeIndex = 0;
-
-    const matches = (pixelIndex: number): boolean => {
-      const offset = pixelIndex * 4;
-      return (
-        Math.abs(data[offset]! - target[0]!) <= tolerance &&
-        Math.abs(data[offset + 1]! - target[1]!) <= tolerance &&
-        Math.abs(data[offset + 2]! - target[2]!) <= tolerance &&
-        Math.abs(data[offset + 3]! - target[3]!) <= tolerance
-      );
-    };
-
-    const enqueue = (pixelIndex: number): void => {
-      const byteIndex = pixelIndex >> 3;
-      const bit = 1 << (pixelIndex & 7);
-      if ((queued[byteIndex]! & bit) !== 0 || !matches(pixelIndex)) return;
-      queued[byteIndex] = queued[byteIndex]! | bit;
-
-      if (writeIndex >= queue.length && queue.length < pixelCount) {
-        const capacity = Math.min(pixelCount, Math.max(64, queue.length * 2));
-        const expanded = new Int32Array(capacity);
-        expanded.set(queue);
-        queue = expanded;
-      }
-      queue[writeIndex++] = pixelIndex;
-    };
-
-    enqueue(y * width + x);
-    let changed = 0;
-    let minX = width;
-    let minY = height;
-    let maxX = -1;
-    let maxY = -1;
-    while (readIndex < writeIndex) {
-      const pixelIndex = queue[readIndex++]!;
-      const offset = pixelIndex * 4;
-      data[offset] = replacement[0]!;
-      data[offset + 1] = replacement[1]!;
-      data[offset + 2] = replacement[2]!;
-      data[offset + 3] = replacement[3]!;
-      changed++;
-
-      const px = pixelIndex % width;
-      const py = Math.floor(pixelIndex / width);
-      minX = Math.min(minX, px);
-      minY = Math.min(minY, py);
-      maxX = Math.max(maxX, px);
-      maxY = Math.max(maxY, py);
-      if (px > 0) enqueue(pixelIndex - 1);
-      if (px < width - 1) enqueue(pixelIndex + 1);
-      if (py > 0) enqueue(pixelIndex - width);
-      if (py < height - 1) enqueue(pixelIndex + width);
+    if (typeof Worker === 'undefined') {
+      return computeFloodFill(data, width, height, x, y, replacement, tolerance);
     }
 
-    if (changed === 0 || maxX < minX || maxY < minY) return null;
-    return {
-      image,
-      bounds: { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 }
-    };
+    let worker: Worker;
+    try {
+      worker = new Worker(new URL('./flood-fill.worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      return computeFloodFill(data, width, height, x, y, replacement, tolerance);
+    }
+    this.fillWorker = worker;
+
+    return new Promise(resolve => {
+      let settled = false;
+      const timeout = globalThis.setTimeout(() => finish(null), 15_000);
+      const onAbort = (): void => finish(null);
+
+      const finish = (result: FloodFillResult | null): void => {
+        if (settled) return;
+        settled = true;
+        globalThis.clearTimeout(timeout);
+        signal.removeEventListener('abort', onAbort);
+        worker.terminate();
+        if (this.fillWorker === worker) this.fillWorker = null;
+        resolve(result);
+      };
+
+      worker.onmessage = (event: MessageEvent<unknown>): void => {
+        const value = event.data;
+        if (!value || typeof value !== 'object') {
+          finish(null);
+          return;
+        }
+        const payload = value as { buffer?: unknown; bounds?: unknown };
+        if (!(payload.buffer instanceof ArrayBuffer) || !payload.bounds || typeof payload.bounds !== 'object') {
+          finish(null);
+          return;
+        }
+        const bounds = payload.bounds as PixelRect;
+        if (![bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isSafeInteger) ||
+            bounds.x < 0 || bounds.y < 0 || bounds.width <= 0 || bounds.height <= 0 ||
+            bounds.x + bounds.width > width || bounds.y + bounds.height > height) {
+          finish(null);
+          return;
+        }
+        if (payload.buffer.byteLength !== width * height * 4) {
+          finish(null);
+          return;
+        }
+        finish({ data: new Uint8ClampedArray(payload.buffer), bounds });
+      };
+      worker.onerror = () => finish(null);
+      signal.addEventListener('abort', onAbort, { once: true });
+      if (signal.aborted) {
+        finish(null);
+        return;
+      }
+      try {
+        worker.postMessage({
+          buffer: data.buffer,
+          width,
+          height,
+          x,
+          y,
+          replacement: [...replacement],
+          tolerance
+        }, [data.buffer]);
+      } catch {
+        finish(null);
+      }
+    });
   }
 
   private captureRegion(canvas: HTMLCanvasElement, rect: PixelRect): PixelSnapshot | null {

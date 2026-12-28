@@ -90,6 +90,8 @@ export class MemoryGardenGame {
     if (this.engine.snapshot().phase === 'resolving') this.engine.resolveMismatch();
     this.clearPreview();
     this.persist();
+    this.syncCardUi();
+    this.syncToolsUi();
   }
 
   resume(): void {
@@ -263,7 +265,8 @@ export class MemoryGardenGame {
         this.mismatchTimer = null;
         this.engine.resolveMismatch();
         this.persist();
-        this.render();
+        this.syncCardUi();
+        this.syncToolsUi();
       }, MISMATCH_DELAY);
     } else if (result.kind === 'match') {
       audio.play('open');
@@ -275,7 +278,12 @@ export class MemoryGardenGame {
     }
 
     this.persist();
-    this.render();
+    if (result.kind === 'complete') {
+      this.render();
+    } else {
+      this.syncCardUi();
+      this.syncToolsUi();
+    }
   }
 
   private useHint(): void {
@@ -292,7 +300,8 @@ export class MemoryGardenGame {
     this.showPreview(pairCards.map(card => card.id), HINT_PREVIEW_DELAY);
     audio.play('open');
     this.persist();
-    this.render();
+    this.syncCardUi();
+    this.syncToolsUi();
   }
 
   private useQuickPeek(): void {
@@ -304,7 +313,8 @@ export class MemoryGardenGame {
     this.showPreview(available, QUICK_PEEK_DELAY);
     audio.play('open');
     this.persist();
-    this.render();
+    this.syncCardUi();
+    this.syncToolsUi();
   }
 
   private useFreeze(): void {
@@ -314,7 +324,7 @@ export class MemoryGardenGame {
     audio.play('save');
     this.feedback('الوقت متجمّد، خدي وقتك في اللعب.');
     this.persist();
-    this.render();
+    this.syncToolsUi();
   }
 
   private showPreview(cardIds: number[], duration: number): void {
@@ -323,15 +333,66 @@ export class MemoryGardenGame {
     this.previewTimer = window.setTimeout(() => {
       this.previewTimer = null;
       this.previewCardIds.clear();
-      this.render();
+      this.syncCardUi();
+      this.syncToolsUi();
     }, duration);
-    this.render();
+    this.syncCardUi();
+    this.syncToolsUi();
   }
 
   private clearPreview(): void {
     if (this.previewTimer !== null) window.clearTimeout(this.previewTimer);
     this.previewTimer = null;
     this.previewCardIds.clear();
+  }
+
+  private syncCardUi(): void {
+    const snapshot = this.engine.snapshot();
+    const revealed = new Set(snapshot.revealedIds);
+    const matched = new Set(snapshot.matchedPairIds);
+    const cardsById = new Map(this.level.cards.map(card => [card.id, card]));
+    const locked = this.isInputLocked() || this.session.complete || this.session.failed;
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-memory-card]').forEach(button => {
+      const card = cardsById.get(Number(button.dataset.memoryCard));
+      if (!card) {
+        button.disabled = true;
+        return;
+      }
+      const isMatched = matched.has(card.pairId);
+      const isRevealed = revealed.has(card.id);
+      const isPreview = this.previewCardIds.has(card.id);
+      const visible = isMatched || isRevealed || isPreview;
+
+      button.classList.toggle('is-visible', visible);
+      button.classList.toggle('is-matched', isMatched);
+      button.classList.toggle('is-preview', isPreview && !isMatched);
+      button.setAttribute('aria-label', `${isMatched ? 'زوج مكتمل' : visible ? 'بطاقة مكشوفة' : 'بطاقة مخفية'} رقم ${card.id + 1}`);
+      button.setAttribute('aria-pressed', String(visible));
+      button.disabled = isMatched || locked;
+    });
+
+    const pairs = this.root.querySelector<HTMLElement>('#memory-pairs');
+    const attempts = this.root.querySelector<HTMLElement>('#memory-attempts');
+    if (pairs) pairs.textContent = String(snapshot.matchedPairIds.length);
+    if (attempts) attempts.textContent = String(snapshot.attempts);
+  }
+
+  private syncToolsUi(): void {
+    const locked = this.isInputLocked() || this.session.complete || this.session.failed;
+    const tools: Array<{ selector: string; remaining: number }> = [
+      { selector: '[data-memory-hint]', remaining: this.session.hintsRemaining },
+      { selector: '[data-memory-peek]', remaining: this.session.quickPeeksRemaining },
+      { selector: '[data-memory-freeze]', remaining: this.session.freezeTimeRemaining }
+    ];
+
+    for (const tool of tools) {
+      const button = this.root.querySelector<HTMLButtonElement>(tool.selector);
+      if (!button) continue;
+      button.disabled = tool.remaining <= 0 || locked;
+      const count = button.querySelector('b');
+      if (count) count.textContent = String(tool.remaining);
+    }
   }
 
   private isInputLocked(): boolean {

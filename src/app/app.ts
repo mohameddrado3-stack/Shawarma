@@ -8,7 +8,6 @@ import { lifecycle } from './lifecycle';
 import { Router, type AppRoute } from './router';
 import { ScreenManager } from '../core/screen-manager';
 import { homePage } from '../ui/pages/home-page';
-import { WinterHomeEffects } from '../ui/home/winter-effects';
 import { splashPage } from '../ui/pages/splash-page';
 import { gamePage } from '../ui/pages/game-page';
 import { stagesPage } from '../ui/pages/stages-page';
@@ -31,7 +30,6 @@ export class App {
   private lastHomeBackAt = 0;
   private renderGeneration = 0;
   private artStudioLoading = false;
-  private winterEffects: WinterHomeEffects | null = null;
 
   constructor(private readonly root: HTMLElement) {
     this.screens = new ScreenManager(root);
@@ -39,11 +37,17 @@ export class App {
 
   start(): void {
     this.screens.render(splashPage);
-    this.router.subscribe(route => this.render(route));
+    this.router.subscribe(route => {
+      try {
+        this.render(route);
+      } catch (error) {
+        console.error('Unable to render the requested screen.', error);
+        this.showStartupError();
+      }
+    });
     lifecycle.subscribe(event => {
       if (event === 'pause') {
         audio.pause();
-        this.winterEffects?.pause();
         void this.artStudio?.pause().catch(() => showToast('تعذر إكمال حفظ الرسم قبل التعليق.'));
         this.ballSort?.pause();
         this.memoryGarden?.pause();
@@ -51,7 +55,6 @@ export class App {
       }
       if (event === 'resume') {
         audio.resume();
-        this.winterEffects?.resume();
         this.artStudio?.resume();
         this.ballSort?.resume();
         this.memoryGarden?.resume();
@@ -70,9 +73,9 @@ export class App {
     }
 
     window.setTimeout(() => {
-      this.router.home();
+      this.router.initialize();
       this.showWelcome();
-    }, 1050);
+    }, 520);
   }
 
   private async handleAndroidBack(): Promise<void> {
@@ -145,8 +148,6 @@ export class App {
   private render(route: AppRoute): void {
     const renderGeneration = ++this.renderGeneration;
     window.clearTimeout(this.welcomeTimer);
-    this.winterEffects?.destroy();
-    this.winterEffects = null;
     if (this.artStudio) {
       this.artStudio.destroy();
       this.artStudio = null;
@@ -198,9 +199,6 @@ export class App {
 
     this.screens.render(page);
     this.bindNavigation();
-    if (route.name === 'home') {
-      this.winterEffects = new WinterHomeEffects(this.root).start();
-    }
     if (ballSortStage !== null) {
       const stage = ballSortStage;
       void import('../games/ball-sort/ball-sort').then(({ BallSortGame: Game }) => {
@@ -399,6 +397,21 @@ export class App {
       muteButton.classList.toggle('is-muted', muted);
       muteButton.setAttribute('aria-pressed', String(muted));
     });
+  }
+
+  private showStartupError(): void {
+    this.screens.render(() => `
+      <main class="splash-screen startup-error" role="alert">
+        <div class="splash-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><path d="M10 10h17v17H10zM37 10h17v17H37zM10 37h17v17H10zM37 37h17v17H37z"/></svg>
+        </div>
+        <p class="eyebrow">شاورما</p>
+        <h1>حصلت مشكلة في فتح الشاشة</h1>
+        <p class="splash-caption">اقفلي التطبيق وافتحيه تاني. لو المشكلة اتكررت، ابعتي لنا لقطة للشاشة.</p>
+        <button class="primary-button" id="startup-retry" type="button">إعادة المحاولة</button>
+      </main>`);
+    this.root.querySelector<HTMLButtonElement>('#startup-retry')
+      ?.addEventListener('click', () => window.location.reload(), { once: true });
   }
 
   private showWelcome(): void {

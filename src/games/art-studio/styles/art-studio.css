@@ -167,3 +167,5 @@
 
 .art-layer-heading-actions{display:flex;align-items:center;gap:6px}
 .art-duplicate-layer{width:31px;height:31px;border:1px solid #82d5cf55;border-radius:10px;background:#82d5cf12;color:var(--aqua);font-size:16px;display:grid;place-items:center}
+
+.art-icon-button[data-art-import]{color:var(--aqua);border-color:#82d5cf55}

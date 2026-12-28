@@ -3,6 +3,7 @@ import { hexToRgba, sampleCanvasColor } from './color-picker';
 import { computeFloodFill, type FloodFillResult } from './flood-fill';
 import { LayersManager } from './layers-manager';
 import { clampPixelRect, getPixelRectFromPoints, trimLayerHistories, type LayerHistory, type PixelRect, type PixelSnapshot } from './history';
+import { fitImageIntoCanvas } from './image-import';
 import type { ArtPoint, ArtTool, BrushSettings, ShapeTool } from './types';
 
 interface StrokeGesture {
@@ -210,6 +211,120 @@ export class DrawingEngine {
       return true;
     } finally {
       if (this.fillAbortController === controller) this.fillAbortController = null;
+      this.committing = false;
+    }
+  }
+
+  async importImage(
+    source: CanvasImageSource,
+    imageWidth: number,
+    imageHeight: number
+  ): Promise<boolean> {
+    if (this.toolInProgress) return false;
+    const layer = this.layers.activeLayer;
+    const context = layer.canvas.getContext('2d');
+    const placement = fitImageIntoCanvas(imageWidth, imageHeight, layer.canvas.width, layer.canvas.height);
+    if (!context || !placement) return false;
+    const bounds = clampPixelRect({
+      x: Math.floor(placement.x),
+      y: Math.floor(placement.y),
+      width: Math.ceil(placement.width),
+      height: Math.ceil(placement.height)
+    }, layer.canvas.width, layer.canvas.height);
+    if (!bounds) return false;
+
+    this.committing = true;
+    try {
+      const snapshot = this.captureRegion(layer.canvas, bounds);
+      if (!snapshot) return false;
+      context.save();
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
+      try {
+        context.drawImage(source, placement.x, placement.y, placement.width, placement.height);
+      } catch {
+        return false;
+      } finally {
+        context.restore();
+      }
+      this.pushUndo(layer.id, snapshot);
+      this.render();
+      return true;
+    } finally {
+      this.committing = false;
+    }
+  }
+
+  async addText(
+    point: ArtPoint,
+    text: string,
+    color: string,
+    opacity: number,
+    requestedSize: number
+  ): Promise<boolean> {
+    if (this.toolInProgress) return false;
+    const value = text.trim().slice(0, 400);
+    if (!value) return false;
+    const layer = this.layers.activeLayer;
+    const context = layer.canvas.getContext('2d');
+    if (!context) return false;
+
+    const x = Math.min(layer.canvas.width - 1, Math.max(0, point.x));
+    const y = Math.min(layer.canvas.height - 1, Math.max(0, point.y));
+    const fontSize = Math.min(256, Math.max(12, Number.isFinite(requestedSize) ? requestedSize : 20));
+    const lineHeight = fontSize * 1.3;
+    const maxWidth = Math.max(1, layer.canvas.width - x);
+    const normalizedOpacity = Math.min(1, Math.max(0, Number.isFinite(opacity) ? opacity : 1));
+
+    this.committing = true;
+    context.save();
+    try {
+      context.font = `600 ${fontSize}px Tahoma, sans-serif`;
+      const lines: string[] = [];
+      for (const paragraph of value.split(/\\r?\\n/)) {
+        const words = paragraph.split(/\\s+/).filter(Boolean);
+        if (words.length === 0) {
+          lines.push('');
+          continue;
+        }
+        let line = '';
+        for (const word of words) {
+          const candidate = line ? `${line} ${word}` : word;
+          if (line && context.measureText(candidate).width > maxWidth) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        }
+        if (line) lines.push(line);
+      }
+
+      const availableLines = Math.max(0, Math.floor((layer.canvas.height - y) / lineHeight));
+      const visibleLines = lines.slice(0, availableLines);
+      if (visibleLines.length === 0) return false;
+      const width = Math.min(maxWidth, Math.ceil(Math.max(...visibleLines.map(line =>
+        context.measureText(line).width
+      ))) + 4);
+      const height = Math.min(layer.canvas.height - y, Math.ceil(visibleLines.length * lineHeight) + 4);
+      const bounds = clampPixelRect({ x, y, width, height }, layer.canvas.width, layer.canvas.height);
+      if (!bounds) return false;
+      const snapshot = this.captureRegion(layer.canvas, bounds);
+      if (!snapshot) return false;
+
+      context.font = `600 ${fontSize}px Tahoma, sans-serif`;
+      context.textBaseline = 'top';
+      context.textAlign = 'left';
+      context.fillStyle = color;
+      context.globalAlpha = normalizedOpacity;
+      visibleLines.forEach((line, index) => {
+        context.fillText(line, x, y + index * lineHeight, maxWidth);
+      });
+      this.pushUndo(layer.id, snapshot);
+      this.render();
+      return true;
+    } finally {
+      context.restore();
       this.committing = false;
     }
   }

@@ -10,7 +10,8 @@ export type ArtTool =
   | 'line'
   | 'rectangle'
   | 'ellipse'
-  | 'gradient';
+  | 'gradient'
+  | 'text';
 
 export type BrushTool = Extract<ArtTool, 'pencil' | 'soft-brush' | 'thick-brush' | 'marker' | 'airbrush' | 'eraser'>;
 export type ShapeTool = Extract<ArtTool, 'line' | 'rectangle' | 'ellipse' | 'gradient'>;

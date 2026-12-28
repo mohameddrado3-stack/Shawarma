@@ -36,7 +36,8 @@ const TOOLS: ToolButton[] = [
   { id: 'line', label: 'خط', glyph: '╱', hint: 'خط مستقيم' },
   { id: 'rectangle', label: 'مربع', glyph: '□', hint: 'مستطيل' },
   { id: 'ellipse', label: 'دائرة', glyph: '○', hint: 'شكل بيضاوي' },
-  { id: 'gradient', label: 'تدرّج', glyph: '◢', hint: 'تدرّج لوني من اللون المحدد إلى الشفاف' }
+  { id: 'gradient', label: 'تدرّج', glyph: '◢', hint: 'تدرّج لوني من اللون المحدد إلى الشفاف' },
+  { id: 'text', label: 'نص', glyph: 'T', hint: 'كتابة نص على اللوحة' }
 ];
 const SHAPE_TOOLS: ShapeTool[] = ['line', 'rectangle', 'ellipse', 'gradient'];
 const BRUSH_TOOLS: BrushSettings['tool'][] = ['pencil', 'soft-brush', 'thick-brush', 'marker', 'airbrush', 'eraser'];
@@ -106,6 +107,8 @@ export class ArtStudio {
         <div class="art-project-heading"><span class="art-eyebrow">استوديو الرسم</span><input id="art-project-name" maxlength="48" value="${this.escapeHtml(this.projectName)}" aria-label="اسم الرسمة" /></div>
         <div class="art-header-actions">
           <button type="button" class="art-icon-button" data-art-new title="رسمة جديدة" aria-label="رسمة جديدة">＋</button>
+          <button type="button" class="art-icon-button" data-art-import title="استيراد صورة" aria-label="استيراد صورة">⇧</button>
+          <input type="file" id="art-image-file" accept="image/png,image/jpeg,image/webp" hidden />
           <button type="button" class="art-icon-button" data-art-gallery title="المعرض" aria-label="المعرض">▦</button>
           <button type="button" class="art-icon-button" data-art-save title="حفظ الرسمة" aria-label="حفظ الرسمة">⌑</button>
           <button type="button" class="art-icon-button" data-art-export title="تصدير PNG" aria-label="تصدير PNG">⇩</button>
@@ -350,6 +353,15 @@ export class ArtStudio {
   private bindControls(): void {
     this.root.querySelector('[data-art-home]')?.addEventListener('click', () => void this.leaveStudio());
     this.root.querySelector('[data-art-gallery]')?.addEventListener('click', () => void this.openGallery());
+    this.root.querySelector('[data-art-import]')?.addEventListener('click', () => {
+      this.root.querySelector<HTMLInputElement>('#art-image-file')?.click();
+    });
+    this.root.querySelector<HTMLInputElement>('#art-image-file')?.addEventListener('change', event => {
+      const input = event.currentTarget as HTMLInputElement;
+      const file = input.files?.[0];
+      if (file) void this.importImageFile(file);
+      input.value = '';
+    });
     this.root.querySelector('[data-art-new]')?.addEventListener('click', () => void this.startNewProject());
     this.root.querySelector('[data-art-save]')?.addEventListener('click', () => void this.saveProject(true));
     this.root.querySelector('[data-art-export]')?.addEventListener('click', () => void this.exportPng());
@@ -471,6 +483,26 @@ export class ArtStudio {
       if (color) this.setColor(color);
       this.selectedTool = this.brush.tool;
       this.updateToolButtons();
+      return;
+    }
+    if (this.selectedTool === 'text') {
+      this.activePointerId = null;
+      const value = window.prompt('اكتبي النص اللي عايزة تضيفيه');
+      if (!value?.trim()) return;
+      void this.engine.addText(
+        point,
+        value,
+        this.brush.color,
+        this.brush.opacity,
+        this.brush.size * 4
+      ).then(changed => {
+        if (!changed) return;
+        this.drawingRevision += 1;
+        this.updateChallengeChecklistUi();
+        this.markDirty();
+        this.updateHistoryButtons();
+        audio.play('open');
+      }).catch(() => showToast('مش قادرين نضيفوا النص على اللوحة.'));
       return;
     }
     if (SHAPE_TOOLS.includes(this.selectedTool as ShapeTool)) {
@@ -617,6 +649,47 @@ export class ArtStudio {
     const slider = this.root.querySelector<HTMLInputElement>('#art-layer-opacity');
     if (slider) slider.value = String(Math.round(active.opacity * 100));
     this.setOutput('#art-layer-opacity-output', `${Math.round(active.opacity * 100)}%`);
+  }
+
+  private async importImageFile(file: File): Promise<void> {
+    if (!this.engine || this.destroyed) return;
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      showToast('اختاري صورة PNG أو JPG أو WebP.');
+      return;
+    }
+    if (file.size <= 0 || file.size > 12 * 1024 * 1024) {
+      showToast('حجم الصورة لازم يكون أقل من 12 ميجابايت.');
+      return;
+    }
+
+    let bitmap: ImageBitmap | null = null;
+    try {
+      showToast('بنجهّز الصورة للاستيراد...');
+      bitmap = await createImageBitmap(file);
+      if (
+        bitmap.width <= 0 || bitmap.height <= 0 ||
+        bitmap.width * bitmap.height > 16_000_000
+      ) {
+        showToast('أبعاد الصورة كبيرة جدًا للاستيراد الآمن.');
+        return;
+      }
+      const changed = await this.engine.importImage(bitmap, bitmap.width, bitmap.height);
+      if (!changed) {
+        showToast('مقدرناش نضيف الصورة للطبقة الحالية.');
+        return;
+      }
+      this.drawingRevision += 1;
+      this.updateChallengeChecklistUi();
+      this.updateHistoryButtons();
+      this.markDirty();
+      showToast('اتضافت الصورة للطبقة الحالية. تقدري ترجعي عنها بزر التراجع.');
+      audio.play('open');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'حصلت مشكلة أثناء استيراد الصورة.');
+    } finally {
+      bitmap?.close();
+    }
   }
 
   private duplicateLayer(): void {

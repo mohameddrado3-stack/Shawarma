@@ -133,7 +133,7 @@ const AUTHORED_LEVELS: ArrowBlueprint[][] = [
     route('down', [[63, 58], [63, 97]]),
     route('down', [[50, 7], [50, 26]]),
     route('left', [[82, 38], [40, 38]]),
-    route('up', [[51, 95], [48, 87], [54, 79], [51, 71]])
+    route('left', [[95, 51], [89, 54], [82, 48], [75, 51]])
   ],
   // 13 — A low exit lane and a curved blocker near the center.
   [

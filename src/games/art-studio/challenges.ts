@@ -1,5 +1,5 @@
-import { ART_STUDIO_CHALLENGES, getArtStudioChallenge, validateArtStudioChallenges } from './levels/challenges';
-export { ART_STUDIO_CHALLENGES, getArtStudioChallenge, validateArtStudioChallenges };
+import { ART_STUDIO_CHALLENGES, getArtStudioChallenge, validateArtStudioChallenges, hasCompleteChallengeChecklist } from './levels/challenges';
+export { ART_STUDIO_CHALLENGES, getArtStudioChallenge, validateArtStudioChallenges, hasCompleteChallengeChecklist };
 export type { ArtChallenge, ArtChallengeDifficulty } from './levels/challenges';
 
 export class ArtChallenges {

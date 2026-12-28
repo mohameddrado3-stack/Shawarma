@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   ART_STUDIO_CHALLENGES,
   getArtStudioChallenge,
-  validateArtStudioChallenges
+  validateArtStudioChallenges,
+  hasCompleteChallengeChecklist
 } from '../../src/games/art-studio/levels/challenges';
 
 describe('Art Studio challenge levels', () => {
@@ -20,6 +21,15 @@ describe('Art Studio challenge levels', () => {
       expect(challenge.tools.length, `challenge ${challenge.id} tools`).toBeGreaterThan(0);
       expect(challenge.palette.length, `challenge ${challenge.id} palette`).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it('requires every checklist criterion to be explicitly confirmed', () => {
+    expect(hasCompleteChallengeChecklist(3, [])).toBe(false);
+    expect(hasCompleteChallengeChecklist(3, [0, 1])).toBe(false);
+    expect(hasCompleteChallengeChecklist(3, [0, 1, 2])).toBe(true);
+    expect(hasCompleteChallengeChecklist(3, [0, 1, 2, 99])).toBe(true);
+    expect(hasCompleteChallengeChecklist(3, [0, 0, 1, 1, 99])).toBe(false);
+    expect(hasCompleteChallengeChecklist(0, [])).toBe(false);
   });
 
   it('returns known challenges and rejects unknown ids', () => {

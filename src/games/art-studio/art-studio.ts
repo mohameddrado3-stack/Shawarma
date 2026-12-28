@@ -4,7 +4,7 @@ import { showToast } from '../../ui/notifications/toast';
 import { BRUSH_PRESETS, defaultBrushSettings } from './brush-tools';
 import { CanvasControls } from './canvas-controls';
 import { ART_PALETTE, pointToColorWheel } from './color-picker';
-import { ArtChallenges, type ArtChallenge } from './challenges';
+import { ArtChallenges, hasCompleteChallengeChecklist, type ArtChallenge } from './challenges';
 import { DrawingEngine } from './drawing-engine';
 import { renderGallery } from './gallery';
 import { canvasToBlob, LayersManager } from './layers-manager';
@@ -57,6 +57,7 @@ export class ArtStudio {
   private activeChallenge: ArtChallenge | null = null;
   private drawingRevision = 0;
   private challengeStartRevision = 0;
+  private challengeChecklistChecked = new Set<number>();
 
   constructor(
     private readonly root: HTMLElement,
@@ -178,13 +179,32 @@ export class ArtStudio {
       return;
     }
 
+    const checklist = this.activeChallenge.checklist.map((item, index) => `
+      <label class="art-challenge-check-item">
+        <input type="checkbox" data-art-check-item="${index}" ${this.challengeChecklistChecked.has(index) ? 'checked' : ''}>
+        <span>${this.escapeHtml(item)}</span>
+      </label>`).join('');
+    const ready = hasCompleteChallengeChecklist(this.activeChallenge.checklist.length, this.challengeChecklistChecked) &&
+      this.drawingRevision > this.challengeStartRevision;
     dock.innerHTML = `<div class="art-active-challenge">
       <div><small>التحدي الحالي · ${this.activeChallenge.id}/20</small><strong>${this.escapeHtml(this.activeChallenge.title)}</strong></div>
-      <button type="button" data-art-submit-challenge>تسليم</button>
+      <button type="button" data-art-submit-challenge ${ready ? '' : 'disabled'}>تسليم</button>
       <button type="button" data-art-cancel-challenge aria-label="إلغاء التحدي">×</button>
+    </div>
+    <div class="art-challenge-checklist">
+      <div class="art-challenge-check-heading"><strong>راجعي شغلك</strong><small data-art-check-progress>${this.challengeChecklistChecked.size}/${this.activeChallenge.checklist.length} معايير</small></div>
+      ${checklist}
     </div>`;
     dock.querySelector('[data-art-submit-challenge]')?.addEventListener('click', () => void this.completeActiveChallenge());
     dock.querySelector('[data-art-cancel-challenge]')?.addEventListener('click', () => this.cancelActiveChallenge());
+    dock.querySelectorAll<HTMLInputElement>('[data-art-check-item]').forEach(input => {
+      input.addEventListener('change', () => {
+        const index = Number(input.dataset.artCheckItem);
+        if (input.checked) this.challengeChecklistChecked.add(index);
+        else this.challengeChecklistChecked.delete(index);
+        this.updateChallengeChecklistUi();
+      });
+    });
   }
 
   private renderChallengeList(): void {
@@ -230,6 +250,7 @@ export class ArtStudio {
         const current = progress.getGame('art-studio');
         if (!challenge || id > current.unlockedStage) return;
         this.activeChallenge = challenge;
+        this.challengeChecklistChecked.clear();
         this.challengeStartRevision = this.drawingRevision;
         this.projectName = `تحدي ${challenge.id} - ${challenge.title}`;
         const nameInput = this.root.querySelector<HTMLInputElement>('#art-project-name');
@@ -241,9 +262,26 @@ export class ArtStudio {
     });
   }
 
+  private updateChallengeChecklistUi(): void {
+    const challenge = this.activeChallenge;
+    if (!challenge) return;
+    const dock = this.root.querySelector<HTMLElement>('#art-challenge-dock');
+    const counter = dock?.querySelector<HTMLElement>('[data-art-check-progress]');
+    const submit = dock?.querySelector<HTMLButtonElement>('[data-art-submit-challenge]');
+    if (counter) counter.textContent = `${this.challengeChecklistChecked.size}/${challenge.checklist.length} معايير`;
+    if (submit) {
+      submit.disabled = !hasCompleteChallengeChecklist(challenge.checklist.length, this.challengeChecklistChecked) ||
+        this.drawingRevision <= this.challengeStartRevision;
+    }
+  }
+
   private async completeActiveChallenge(): Promise<void> {
     const challenge = this.activeChallenge;
     if (!challenge) return;
+    if (!hasCompleteChallengeChecklist(challenge.checklist.length, this.challengeChecklistChecked)) {
+      showToast('راجعي كل معايير التحدي وعلّمي عليها قبل التسليم.');
+      return;
+    }
     if (this.drawingRevision <= this.challengeStartRevision) {
       showToast('اعملي تعديل أو رسمة على اللوحة الأول، وبعدها سلّمي التحدي.');
       return;
@@ -256,6 +294,7 @@ export class ArtStudio {
     }
     progress.completeStage('art-studio', challenge.id);
     this.activeChallenge = null;
+    this.challengeChecklistChecked.clear();
     this.renderChallengeDock();
     showToast(`برافو! خلصتي تحدي ${challenge.id} وفتحنا التحدي اللي بعده.`);
   }
@@ -263,6 +302,7 @@ export class ArtStudio {
   private cancelActiveChallenge(): void {
     if (!this.activeChallenge) return;
     this.activeChallenge = null;
+    this.challengeChecklistChecked.clear();
     this.renderChallengeDock();
     showToast('التحدي اتلغى، والرسمة فضلت زي ما هي.');
   }
@@ -398,7 +438,8 @@ export class ArtStudio {
     if (this.selectedTool === 'fill') {
       this.activePointerId = null;
       void this.engine.fill(point, this.brush.color, this.brush.opacity).then(changed => {
-        if (changed) { this.drawingRevision += 1; this.markDirty(); }
+        if (changed) { this.drawingRevision += 1;
+          this.updateChallengeChecklistUi(); this.markDirty(); }
       }).catch(() => showToast('مش قادرين نلوّن المساحة دي.'));
       return;
     }
@@ -444,6 +485,7 @@ export class ArtStudio {
     void finished.then(changed => {
       if (changed) {
         this.drawingRevision += 1;
+          this.updateChallengeChecklistUi();
         this.audioDrawFeedback();
         this.markDirty();
       }

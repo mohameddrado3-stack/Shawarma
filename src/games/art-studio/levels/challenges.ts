@@ -89,3 +89,16 @@ export function validateArtStudioChallenges(challenges: readonly ArtChallenge[] 
 export function getArtStudioChallenge(id: number): ArtChallenge | null {
   return ART_STUDIO_CHALLENGES.find(challenge => challenge.id === id) ?? null;
 }
+
+/** Returns true only when every checklist index is explicitly confirmed. */
+export function hasCompleteChallengeChecklist(
+  checklistLength: number,
+  checkedIndexes: Iterable<number>
+): boolean {
+  if (!Number.isSafeInteger(checklistLength) || checklistLength <= 0) return false;
+  const checked = new Set<number>();
+  for (const index of checkedIndexes) {
+    if (Number.isSafeInteger(index) && index >= 0 && index < checklistLength) checked.add(index);
+  }
+  return checked.size === checklistLength;
+}

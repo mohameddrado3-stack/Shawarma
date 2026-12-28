@@ -1001,6 +1001,7 @@ export class ArtStudio {
       this.renderEditor();
       showToast('فتحنا الرسمة. كمّلي من آخر مكان وقفتي عنده.');
     } catch (error) {
+      if (this.destroyed || viewVersion !== this.viewVersion) return;
       showToast(error instanceof Error ? error.message : 'تعذر فتح الرسمة.');
     }
   }

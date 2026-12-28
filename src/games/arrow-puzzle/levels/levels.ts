@@ -183,7 +183,7 @@ const AUTHORED_LEVELS: ArrowBlueprint[][] = [
     route('down', [[64, 57], [64, 96]]),
     route('down', [[50, 6], [50, 25]]),
     route('left', [[83, 37], [40, 37]]),
-    route('left', [[95, 20], [89, 23], [82, 17], [75, 20]])
+    route('left', [[95, 58], [89, 61], [82, 55], [76, 58]])
   ],
   // 18 — A split vertical route and a low left-hand escape.
   [

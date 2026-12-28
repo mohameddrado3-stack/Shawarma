@@ -61,6 +61,7 @@ export class ArtStudio {
   private brushSettingsTimer = 0;
   private savePromise: Promise<void> | null = null;
   private destroyed = false;
+  private paused = false;
   private viewVersion = 0;
   private readonly challenges = new ArtChallenges();
   private activeChallenge: ArtChallenge | null = null;
@@ -80,6 +81,48 @@ export class ArtStudio {
 
   openChallenges(): void {
     this.renderChallengeList();
+  }
+
+  async pause(): Promise<void> {
+    if (this.paused || this.destroyed) return;
+    this.paused = true;
+    this.suppressDrawing = true;
+    this.activePointerId = null;
+    const gesture = this.activeGesture;
+    this.activeGesture = null;
+
+    try {
+      if (gesture === 'stroke' && this.engine) {
+        const changed = await this.engine.finishStroke();
+        if (changed) {
+          this.drawingRevision += 1;
+          this.updateChallengeChecklistUi();
+          this.updateHistoryButtons();
+          this.markDirty();
+        }
+      } else if (gesture === 'shape' && this.engine) {
+        const changed = await this.engine.finishShape();
+        if (changed) {
+          this.drawingRevision += 1;
+          this.updateChallengeChecklistUi();
+          this.updateHistoryButtons();
+          this.markDirty();
+        }
+      } else {
+        this.engine?.cancelPendingWork();
+      }
+    } catch {
+      this.engine?.cancelPendingWork();
+    }
+
+    await this.flushAutosave();
+  }
+
+  resume(): void {
+    if (!this.paused || this.destroyed) return;
+    this.paused = false;
+    this.suppressDrawing = false;
+    this.updateHistoryButtons();
   }
 
   async flushAutosave(): Promise<void> {
@@ -489,6 +532,7 @@ export class ArtStudio {
   }
 
   private readonly onPointerDown = (event: PointerEvent): void => {
+    if (this.paused || this.destroyed) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (this.suppressDrawing || !this.controls || this.controls.pointerCount !== 1 || !this.engine) return;
     const point = this.canvasPoint(event);
@@ -541,7 +585,7 @@ export class ArtStudio {
   };
 
   private readonly onPointerMove = (event: PointerEvent): void => {
-    if (this.activePointerId !== event.pointerId || this.suppressDrawing || !this.engine || this.controls?.pointerCount !== 1) return;
+    if (this.paused || this.destroyed || this.activePointerId !== event.pointerId || this.suppressDrawing || !this.engine || this.controls?.pointerCount !== 1) return;
     const samples = event.getCoalescedEvents?.() ?? [];
     const events = samples.length ? samples : [event];
     if (this.activeGesture === 'shape') {
@@ -552,6 +596,11 @@ export class ArtStudio {
   };
 
   private readonly onPointerUp = (event: PointerEvent): void => {
+    if (this.paused || this.destroyed) {
+      this.activePointerId = null;
+      this.activeGesture = null;
+      return;
+    }
     if (this.suppressDrawing) {
       if (this.controls?.pointerCount === 0) this.suppressDrawing = false;
       this.activePointerId = null;
@@ -579,6 +628,11 @@ export class ArtStudio {
   };
 
   private readonly onPointerCancel = (event: PointerEvent): void => {
+    if (this.paused || this.destroyed) {
+      this.activePointerId = null;
+      this.activeGesture = null;
+      return;
+    }
     if (this.controls?.pointerCount === 0) this.suppressDrawing = false;
     if (this.activePointerId === event.pointerId) {
       this.activePointerId = null;

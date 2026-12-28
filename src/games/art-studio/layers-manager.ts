@@ -92,12 +92,12 @@ export class LayersManager {
       if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id) ||
         typeof item.name !== 'string' || !item.name.trim() || item.name.length > 32 ||
         typeof item.visible !== 'boolean' || !Number.isFinite(item.opacity) || item.opacity < 0 || item.opacity > 1 ||
-        (item.blendMode !== undefined && !BLEND_MODES.includes(item.blendMode)) || !(item.bitmap instanceof Blob) || item.bitmap.size <= 0 || item.bitmap.size > 32 * 1024 * 1024) {
+        (item.blendMode !== undefined && !BLEND_MODES.includes(item.blendMode)) || !(item.bitmap instanceof Blob) || item.bitmap.size <= 0 || item.bitmap.size > MAX_LAYER_IMAGE_BYTES) {
         throw new Error('بيانات إحدى طبقات الرسمة المحفوظة غير صالحة.');
       }
       ids.add(item.id);
       totalBytes += item.bitmap.size;
-      if (totalBytes > 96 * 1024 * 1024) throw new Error('حجم مشروع الرسم أكبر من الحد الآمن للتحميل.');
+      if (totalBytes > MAX_PROJECT_IMAGE_BYTES) throw new Error('حجم مشروع الرسم أكبر من الحد الآمن للتحميل.');
       await assertPngMatchesCanvas(item.bitmap, width, height);
     }
     const manager = new LayersManager(width, height);

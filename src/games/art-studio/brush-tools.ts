@@ -1,4 +1,4 @@
-import type { BrushSettings, BrushTool } from './types';
+import type { ArtPoint, BrushSettings, BrushTool } from './types';
 
 export interface BrushStyle {
   color: string;

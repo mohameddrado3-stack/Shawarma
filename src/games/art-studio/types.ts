@@ -22,7 +22,7 @@ export interface BrushSettings {
   color: string;
   size: number;
   opacity: number;
-  stabilization?: number;
+  stabilization?: number | undefined;
   tool: BrushTool;
 }
 

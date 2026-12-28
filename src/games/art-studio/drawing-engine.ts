@@ -15,7 +15,6 @@ interface ShapeGesture {
   end: ArtPoint;
   settings: BrushSettings;
   tool: ShapeTool;
-  snapshot: Promise<Blob>;
 }
 const FILL_TOLERANCE = 26;
 
@@ -407,7 +406,7 @@ export class DrawingEngine {
     const height = context.canvas.height;
     const x = Math.floor(point.x);
     const y = Math.floor(point.y);
-    if (x < 0 || y < 0 || x >= width || y >= height) return false;
+    if (x < 0 || y < 0 || x >= width || y >= height) return null;
 
     const image = context.getImageData(0, 0, width, height);
     const data = image.data;
@@ -415,7 +414,7 @@ export class DrawingEngine {
     const target = [data[start]!, data[start + 1]!, data[start + 2]!, data[start + 3]!];
     const fill = hexToRgba(hexColor, opacity);
     const replacement = [fill.r, fill.g, fill.b, Math.round(fill.a * 255)];
-    if (target.every((channel, index) => Math.abs(channel - replacement[index]!) <= 1)) return false;
+    if (target.every((channel, index) => Math.abs(channel - replacement[index]!) <= 1)) return null;
 
     const pixelCount = width * height;
     // One bit per pixel replaces a full byte-per-pixel visited array. The work

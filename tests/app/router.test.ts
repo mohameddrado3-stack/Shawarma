@@ -1,3 +1,4 @@
+import { AppLifecycle, type AppLifecycleEvent } from '../../src/app/lifecycle';
 import { describe, expect, it, vi } from 'vitest';
 import { Router } from '../../src/app/router';
 
@@ -92,5 +93,22 @@ describe('Router', () => {
     router.home();
 
     expect(router.getRoute()).toEqual({ name: 'home' });
+  });
+});
+
+
+describe('AppLifecycle native state bridge', () => {
+  it('dispatches pause and resume transitions once per native state change', () => {
+    const appLifecycle = new AppLifecycle();
+    const events: AppLifecycleEvent[] = [];
+    appLifecycle.subscribe(event => events.push(event));
+
+    appLifecycle.syncNativeState(false);
+    appLifecycle.syncNativeState(true);
+    appLifecycle.syncNativeState(true);
+    appLifecycle.syncNativeState(false);
+    appLifecycle.syncNativeState(false);
+
+    expect(events).toEqual(['active', 'resume', 'inactive', 'pause']);
   });
 });

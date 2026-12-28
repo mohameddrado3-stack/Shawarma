@@ -74,3 +74,5 @@ export const CANVAS_PRESETS: Record<Exclude<CanvasPreset, 'custom'>, { width: nu
 export const MAX_CANVAS_DIMENSION = 2048;
 export const MIN_CANVAS_DIMENSION = 256;
 export const MAX_LAYERS = 12;
+
+export const MAX_LAYER_PIXEL_BYTES = 64 * 1024 * 1024;

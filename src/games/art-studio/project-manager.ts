@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { MAX_CANVAS_DIMENSION, MAX_LAYER_PIXEL_BYTES, MAX_LAYERS, MIN_CANVAS_DIMENSION } from './types';
 import type { SavedArtProject } from './types';
 
 const DATABASE_NAME = 'shawarma-art-studio';
@@ -65,7 +66,7 @@ export class ProjectManager {
       createdAt: input.createdAt ?? now,
       updatedAt: now
     };
-    if (project.layers.length === 0 || project.layers.length > 12) {
+    if (project.layers.length === 0 || project.layers.length > MAX_LAYERS) {
       throw new Error('عدد طبقات المشروع غير صالح');
     }
     const layerIds = new Set<string>();
@@ -226,10 +227,11 @@ export class ProjectManager {
       record.schemaVersion !== 1 ||
       typeof record.id !== 'string' || !record.id.trim() ||
       typeof record.name !== 'string' || !record.name.trim() || record.name.length > 48 ||
-      !Number.isInteger(record.width) || record.width! < 256 || record.width! > 2048 ||
-      !Number.isInteger(record.height) || record.height! < 256 || record.height! > 2048 ||
+      !Number.isInteger(record.width) || record.width! < MIN_CANVAS_DIMENSION || record.width! > MAX_CANVAS_DIMENSION ||
+      !Number.isInteger(record.height) || record.height! < MIN_CANVAS_DIMENSION || record.height! > MAX_CANVAS_DIMENSION ||
       typeof record.activeLayerId !== 'string' ||
-      !Array.isArray(record.layers) || record.layers.length < 1 || record.layers.length > 12 ||
+      !Array.isArray(record.layers) || record.layers.length < 1 || record.layers.length > MAX_LAYERS ||
+      record.width! * record.height! * 4 * record.layers.length > MAX_LAYER_PIXEL_BYTES ||
       !(record.thumbnail instanceof Blob) || record.thumbnail.size <= 0 || record.thumbnail.size > 2 * 1024 * 1024 ||
       !Number.isFinite(record.createdAt) || !Number.isFinite(record.updatedAt)
     ) return false;
@@ -252,7 +254,7 @@ export class ProjectManager {
   }
 
   private validateDimension(value: number): number {
-    if (!Number.isInteger(value) || value < 256 || value > 2048) {
+    if (!Number.isInteger(value) || value < MIN_CANVAS_DIMENSION || value > MAX_CANVAS_DIMENSION) {
       throw new Error('مقاس لوحة الرسم لازم يكون من 256 لحد 2048 بكسل');
     }
     return value;

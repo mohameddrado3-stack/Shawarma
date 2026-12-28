@@ -736,8 +736,8 @@ export class ArtStudio {
       this.updateHistoryButtons();
       this.markDirty();
       audio.play('tap');
-    } catch {
-      showToast('وصلنا للحد الأقصى للطبقات.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'تعذر إضافة طبقة جديدة.');
     }
   }
 

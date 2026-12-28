@@ -59,6 +59,11 @@ export class App {
     });
     lifecycle.start();
     if (Capacitor.isNativePlatform()) {
+      void CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+        lifecycle.syncNativeState(isActive);
+      }).catch(error => {
+        console.warn('Unable to subscribe to native app state changes.', error);
+      });
       void CapacitorApp.addListener('backButton', () => { void this.handleAndroidBack(); })
         .catch(() => showToast('تعذر تفعيل زر الرجوع في الجهاز.'));
     }

@@ -2,16 +2,44 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LayersManager } from '../../src/games/art-studio/layers-manager';
 
 function installFakeCanvasDocument(): void {
+  const context = {
+    drawImage: vi.fn(),
+    clearRect: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn()
+  };
   vi.stubGlobal('document', {
     createElement: (tag: string) => {
       if (tag !== 'canvas') throw new Error(`Unexpected element: ${tag}`);
       return {
         width: 0,
         height: 0,
-        getContext: () => ({ drawImage: vi.fn() })
+        getContext: () => context
       };
     }
   });
+}
+
+function pngHeader(width: number, height: number): Blob {
+  const header = new Uint8Array(24);
+  header.set([137, 80, 78, 71, 13, 10, 26, 10], 0);
+  header.set([0, 0, 0, 13], 8);
+  header.set([73, 72, 68, 82], 12);
+  const view = new DataView(header.buffer);
+  view.setUint32(16, width, false);
+  view.setUint32(20, height, false);
+  return new Blob([header], { type: 'image/png' });
+}
+
+function savedLayer(bitmap: Blob) {
+  return {
+    id: 'layer-1',
+    name: 'طبقة اختبار',
+    visible: true,
+    opacity: 1,
+    blendMode: 'source-over' as const,
+    bitmap
+  };
 }
 
 describe('Art Studio layers manager', () => {
@@ -24,6 +52,44 @@ describe('Art Studio layers manager', () => {
       id: 'layer-1', name: '', visible: true, opacity: 1, bitmap: new Blob(['pixels'])
     }] as never;
     await expect(LayersManager.restore(800, 600, malformed)).rejects.toThrow('بيانات إحدى طبقات الرسمة المحفوظة غير صالحة');
+  });
+
+
+  it('checks PNG signature and dimensions before decoding saved layers', async () => {
+    const decoder = vi.fn();
+    vi.stubGlobal('createImageBitmap', decoder);
+
+    await expect(
+      LayersManager.restore(800, 600, [savedLayer(pngHeader(801, 600))])
+    ).rejects.toThrow('أبعاد صورة إحدى الطبقات');
+
+    expect(decoder).not.toHaveBeenCalled();
+  });
+
+  it('closes decoded ImageBitmap resources after a valid restore', async () => {
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({
+      width: 800,
+      height: 600,
+      close
+    }));
+
+    const manager = await LayersManager.restore(800, 600, [savedLayer(pngHeader(800, 600))]);
+    expect(manager.count).toBe(1);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it('caps raw layer memory while keeping 12 layers at the default portrait size', () => {
+    const large = new LayersManager(2048, 2048);
+    large.addLayer();
+    large.addLayer();
+    large.addLayer();
+    expect(large.count).toBe(4);
+    expect(() => large.addLayer()).toThrow('الذاكرة');
+
+    const portrait = new LayersManager(960, 1280);
+    for (let index = 1; index < 12; index++) portrait.addLayer();
+    expect(portrait.count).toBe(12);
   });
 
   it('starts with one active visible layer', () => {

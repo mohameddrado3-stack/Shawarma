@@ -30,6 +30,11 @@ export class AppLifecycle {
     return this.active;
   }
 
+  syncNativeState(isActive: boolean): void {
+    if (isActive) this.setActive();
+    else this.setInactive();
+  }
+
   private readonly onVisibilityChange = (): void => {
     if (document.hidden) this.setInactive();
     else this.setActive();

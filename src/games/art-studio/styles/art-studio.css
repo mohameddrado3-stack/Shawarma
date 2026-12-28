@@ -113,3 +113,37 @@
 .art-color-pickers input[type=color]{width:32px;height:32px}
 .art-color-wheel{position:relative;width:32px;height:32px;flex:none;padding:0;border:2px solid #ffffffb8;border-radius:50%;background:radial-gradient(circle,#fff 0%,transparent 73%),conic-gradient(#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000);touch-action:none;box-shadow:0 0 0 1px #0005}
 .art-color-wheel:after{content:"";position:absolute;width:10px;height:10px;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;background:var(--selected-color,#303044);box-shadow:0 1px 4px #0008}
+
+
+/* Guided Art Studio challenge levels */
+.art-challenge-dock{display:grid;gap:8px;margin-top:10px}
+.art-challenges-button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:0 12px;border:1px solid #ef9db855;border-radius:12px;background:linear-gradient(110deg,#ef9db815,#b9a3e815);color:#f3c8d7;font-size:11px;font-weight:700}
+.art-challenges-button span{padding:3px 8px;border-radius:20px;background:#ffffff10;color:#f5c77f;font-size:10px}
+.art-active-challenge{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:9px;border:1px solid #f5c77f55;border-radius:12px;background:#f5c77f0e}
+.art-active-challenge div{min-width:0;display:grid;gap:4px}
+.art-active-challenge small{font-size:8px;color:#f5c77f}
+.art-active-challenge strong{font-size:10px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.art-active-challenge button{min-height:31px;padding:0 9px;border:0;border-radius:9px;background:#f5c77f;color:#1b1a2e;font-size:9px;font-weight:800}
+.art-active-challenge button[data-art-cancel-challenge]{width:30px;padding:0;background:#ffffff10;color:#efb4c8;font-size:17px}
+.art-challenge-overlay{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));background:#090c1de8;backdrop-filter:blur(12px)}
+.art-challenge-dialog{width:min(100%,940px);max-height:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#242442,#12162d);box-shadow:0 24px 80px #0009}
+.art-challenge-dialog>header{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding:18px 18px 12px;border-bottom:1px solid #ffffff12}
+.art-challenge-dialog>header h2{margin:5px 0;color:#fff0dc;font-size:22px}
+.art-challenge-dialog>header p{margin:0;color:#aeb1c9;font-size:10px;line-height:1.7}
+.art-challenge-close{width:36px;height:36px;flex:none;border:1px solid #ffffff22;border-radius:11px;background:#ffffff0a;color:#efb4c8;font-size:23px}
+.art-challenge-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow:auto;padding:13px;overscroll-behavior:contain}
+.art-challenge-card{min-width:0;padding:13px;border:1px solid #ffffff17;border-radius:15px;background:#ffffff07}
+.art-challenge-card.is-complete{border-color:#82d5cf66;background:#82d5cf0b}
+.art-challenge-card.is-locked{opacity:.58}
+.art-challenge-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f5c77f;font-size:9px}
+.art-challenge-card-top b{padding:3px 8px;border-radius:20px;background:#ffffff0b;color:#82d5cf;font-size:8px}
+.art-challenge-card h3{margin:8px 0 4px;color:#fff;font-size:14px}
+.art-challenge-meta{color:#ef9db8;font-size:9px}
+.art-challenge-card p{margin:8px 0;color:#c5c5d5;font-size:10px;line-height:1.8}
+.art-challenge-card ul{margin:0;padding-inline-start:17px;color:#aeb2c8;font-size:9px;line-height:1.9}
+.art-challenge-tools{display:block;margin-top:8px;color:#f5c77f;font-size:8px;line-height:1.7}
+.art-challenge-swatches{display:flex;gap:5px;margin-top:8px}
+.art-challenge-swatches i{width:17px;height:17px;border-radius:50%;background:var(--challenge-color);border:1px solid #ffffff38}
+.art-challenge-card>button{width:100%;min-height:34px;margin-top:10px;border:0;border-radius:10px;background:linear-gradient(110deg,#f5c77f,#ef9db8);color:#211b2c;font-size:9px;font-weight:800}
+.art-challenge-card>button:disabled{background:#ffffff10;color:#888da8}
+@media(max-width:580px){.art-challenge-list{grid-template-columns:1fr}.art-challenge-dialog>header{padding:14px}.art-challenge-list{padding:10px}.art-challenge-card{padding:11px}}

@@ -222,6 +222,13 @@ export class App {
       });
     });
 
+    this.root.querySelectorAll<HTMLButtonElement>('[data-art-challenges-open]').forEach(button => {
+      button.addEventListener('click', () => {
+        audio.play('open');
+        this.openArtStudio(false, true);
+      });
+    });
+
     this.root.querySelectorAll<HTMLButtonElement>('[data-art-gallery]').forEach(button => {
       button.addEventListener('click', () => {
         audio.play('open');
@@ -230,11 +237,12 @@ export class App {
     });
   }
 
-  private openArtStudio(openGallery: boolean): void {
+  private openArtStudio(openGallery: boolean, openChallenges = false): void {
     audio.playScene('art-studio');
     this.artStudio?.destroy();
     this.artStudio = new ArtStudio(this.root, () => this.router.home());
     this.artStudio.mount(openGallery);
+    if (openChallenges) this.artStudio.openChallenges();
   }
 
   private bindSettings(): void {

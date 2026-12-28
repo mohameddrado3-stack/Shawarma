@@ -14,7 +14,7 @@ export const games: GameInfo[] = [
   {
     id: 'art-studio', order: 1, title: 'ارسمِي براحتك', subtitle: 'مساحتك وألوانك',
     description: 'استوديو رسم مستقل. ارسمي بحرية، احفظي شغلك، وارجعي كمّلي عليه وقت ما تحبي.',
-    theme: 'theme-rose', stageLabel: 'رسم حر + تحديات', plannedStages: null,
+    theme: 'theme-rose', stageLabel: 'رسم حر + 20 تحدي', plannedStages: 20,
     art: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 80C12 56 30 22 59 18c29-4 51 17 46 43-4 21-22 26-36 21-10-4-17 5-25 13-8 7-17-3-22-15Z" fill="#f8a8c2"/><path d="m39 82 44-44 9 9-44 44-13 4Z" fill="#fff0cf"/><path d="m83 38 8-8 9 9-8 8Z" fill="#d7a45e"/><circle cx="37" cy="38" r="8" fill="#ffd7a4"/></svg>'
   },
   {

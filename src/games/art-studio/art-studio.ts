@@ -1,9 +1,10 @@
 import { audio } from '../../core/audio-manager';
+import { progress } from '../../core/progress-manager';
 import { showToast } from '../../ui/notifications/toast';
 import { BRUSH_PRESETS, defaultBrushSettings } from './brush-tools';
 import { CanvasControls } from './canvas-controls';
 import { ART_PALETTE, pointToColorWheel } from './color-picker';
-import { ArtChallenges } from './challenges';
+import { ArtChallenges, type ArtChallenge } from './challenges';
 import { DrawingEngine } from './drawing-engine';
 import { renderGallery } from './gallery';
 import { canvasToBlob, LayersManager } from './layers-manager';
@@ -53,6 +54,9 @@ export class ArtStudio {
   private savePromise: Promise<void> | null = null;
   private destroyed = false;
   private readonly challenges = new ArtChallenges();
+  private activeChallenge: ArtChallenge | null = null;
+  private drawingRevision = 0;
+  private challengeStartRevision = 0;
 
   constructor(
     private readonly root: HTMLElement,
@@ -62,6 +66,10 @@ export class ArtStudio {
   mount(openGallery = false): void {
     this.renderEditor();
     if (openGallery) void this.openGallery();
+  }
+
+  openChallenges(): void {
+    this.renderChallengeList();
   }
 
   async flushAutosave(): Promise<void> {
@@ -139,7 +147,7 @@ export class ArtStudio {
           </div>
           <label class="art-layer-opacity"><span>شفافية الطبقة</span><output id="art-layer-opacity-output">100%</output><input type="range" id="art-layer-opacity" min="0" max="100" value="100" /></label>
           <div class="art-layer-note">الطبقات بتفضل منفصلة في الحفظ، وتقدري ترجعي تعدّلي كل واحدة.</div>
-          <button type="button" class="art-challenges-button" id="art-challenges">تحديات الرسم</button>
+          <div class="art-challenge-dock" id="art-challenge-dock"></div>
         </aside>
       </div>
     </main>`;
@@ -152,8 +160,111 @@ export class ArtStudio {
     this.root.innerHTML = this.editorMarkup();
     this.mountCanvas();
     this.bindControls();
+    this.renderChallengeDock();
     this.renderLayers();
     this.updateHistoryButtons();
+  }
+
+  private renderChallengeDock(): void {
+    const dock = this.root.querySelector<HTMLElement>('#art-challenge-dock');
+    if (!dock) return;
+
+    if (!this.activeChallenge) {
+      const completed = progress.getGame('art-studio').completedStages.length;
+      dock.innerHTML = `<button type="button" class="art-challenges-button" id="art-challenge-list-open">
+        تحديات الرسم <span>${completed}/20</span>
+      </button>`;
+      dock.querySelector('#art-challenge-list-open')?.addEventListener('click', () => this.renderChallengeList());
+      return;
+    }
+
+    dock.innerHTML = `<div class="art-active-challenge">
+      <div><small>التحدي الحالي · ${this.activeChallenge.id}/20</small><strong>${this.escapeHtml(this.activeChallenge.title)}</strong></div>
+      <button type="button" data-art-submit-challenge>تسليم</button>
+      <button type="button" data-art-cancel-challenge aria-label="إلغاء التحدي">×</button>
+    </div>`;
+    dock.querySelector('[data-art-submit-challenge]')?.addEventListener('click', () => void this.completeActiveChallenge());
+    dock.querySelector('[data-art-cancel-challenge]')?.addEventListener('click', () => this.cancelActiveChallenge());
+  }
+
+  private renderChallengeList(): void {
+    this.root.querySelector('[data-art-challenge-overlay]')?.remove();
+    const state = progress.getGame('art-studio');
+    const cards = this.challenges.availableChallenges.map(challenge => {
+      const completed = state.completedStages.includes(challenge.id);
+      const unlocked = challenge.id <= state.unlockedStage;
+      const status = completed ? 'مكتمل' : unlocked ? 'متاح' : 'مقفول';
+      const tools = challenge.tools.map(tool => this.escapeHtml(tool)).join(' · ');
+      const checklist = challenge.checklist.map(item => `<li>${this.escapeHtml(item)}</li>`).join('');
+      const swatches = challenge.palette.map(color => `<i style="--challenge-color:${color}"></i>`).join('');
+      return `<article class="art-challenge-card ${completed ? 'is-complete' : ''} ${unlocked ? '' : 'is-locked'}">
+        <div class="art-challenge-card-top"><span>تحدي ${challenge.id}</span><b>${status}</b></div>
+        <h3>${this.escapeHtml(challenge.title)}</h3>
+        <div class="art-challenge-meta">${this.escapeHtml(challenge.category)} · ${this.escapeHtml(challenge.difficulty)}</div>
+        <p>${this.escapeHtml(challenge.brief)}</p>
+        <ul>${checklist}</ul>
+        <small class="art-challenge-tools">الأدوات المقترحة: ${tools}</small>
+        <div class="art-challenge-swatches">${swatches}</div>
+        <button type="button" data-art-challenge-start="${challenge.id}" ${unlocked ? '' : 'disabled'}>${completed ? 'إعادة الرسم' : unlocked ? 'ابدئي التحدي' : 'افتحي التحديات السابقة الأول'}</button>
+      </article>`;
+    }).join('');
+
+    this.root.insertAdjacentHTML('beforeend', `<div class="art-challenge-overlay" data-art-challenge-overlay role="dialog" aria-modal="true" aria-label="تحديات الرسم">
+      <section class="art-challenge-dialog">
+        <header><div><span class="art-eyebrow">20 تحدي متدرج</span><h2>رحلة الرسم</h2><p>اختاري تحديًا، ارسمي على راحتك، وبعدها سلّميه علشان تفتحي اللي بعده.</p></div>
+          <button type="button" class="art-challenge-close" data-art-challenge-close aria-label="إغلاق">×</button>
+        </header>
+        <div class="art-challenge-list">${cards}</div>
+      </section>
+    </div>`);
+
+    const overlay = this.root.querySelector<HTMLElement>('[data-art-challenge-overlay]');
+    overlay?.querySelector('[data-art-challenge-close]')?.addEventListener('click', () => overlay.remove());
+    overlay?.addEventListener('click', event => {
+      if (event.target === overlay) overlay.remove();
+    });
+    overlay?.querySelectorAll<HTMLButtonElement>('[data-art-challenge-start]')?.forEach(button => {
+      button.addEventListener('click', () => {
+        const id = Number(button.dataset.artChallengeStart);
+        const challenge = this.challenges.getChallenge(id);
+        const current = progress.getGame('art-studio');
+        if (!challenge || id > current.unlockedStage) return;
+        this.activeChallenge = challenge;
+        this.challengeStartRevision = this.drawingRevision;
+        this.projectName = `تحدي ${challenge.id} - ${challenge.title}`;
+        const nameInput = this.root.querySelector<HTMLInputElement>('#art-project-name');
+        if (nameInput) nameInput.value = this.projectName;
+        overlay.remove();
+        this.renderChallengeDock();
+        showToast(`بدأنا تحدي ${challenge.id}: ${challenge.brief}`);
+      });
+    });
+  }
+
+  private async completeActiveChallenge(): Promise<void> {
+    const challenge = this.activeChallenge;
+    if (!challenge) return;
+    if (this.drawingRevision <= this.challengeStartRevision) {
+      showToast('اعملي تعديل أو رسمة على اللوحة الأول، وبعدها سلّمي التحدي.');
+      return;
+    }
+    try {
+      if (this.dirty) await this.saveProject(false);
+    } catch {
+      showToast('مش قادرين نحفظ الرسمة؛ التحدي لسه ما اتسجلش.');
+      return;
+    }
+    progress.completeStage('art-studio', challenge.id);
+    this.activeChallenge = null;
+    this.renderChallengeDock();
+    showToast(`برافو! خلصتي تحدي ${challenge.id} وفتحنا التحدي اللي بعده.`);
+  }
+
+  private cancelActiveChallenge(): void {
+    if (!this.activeChallenge) return;
+    this.activeChallenge = null;
+    this.renderChallengeDock();
+    showToast('التحدي اتلغى، والرسمة فضلت زي ما هي.');
   }
 
   private mountCanvas(): void {
@@ -268,7 +379,9 @@ export class ArtStudio {
       const height = Number(this.root.querySelector<HTMLInputElement>('#art-custom-height')?.value);
       void this.resizeCanvas(width, height);
     });
-    this.root.querySelector('#art-challenges')?.addEventListener('click', () => this.challenges.openChallengeList());
+    this.root.querySelector('#art-challenge-list-open')?.addEventListener('click', () => this.renderChallengeList());
+    this.root.querySelector('[data-art-submit-challenge]')?.addEventListener('click', () => void this.completeActiveChallenge());
+    this.root.querySelector('[data-art-cancel-challenge]')?.addEventListener('click', () => this.cancelActiveChallenge());
 
     this.root.querySelector<HTMLInputElement>('#art-project-name')?.addEventListener('change', event => {
       this.projectName = (event.currentTarget as HTMLInputElement).value.trim().slice(0, 48) || 'رسمة جديدة';
@@ -285,7 +398,7 @@ export class ArtStudio {
     if (this.selectedTool === 'fill') {
       this.activePointerId = null;
       void this.engine.fill(point, this.brush.color, this.brush.opacity).then(changed => {
-        if (changed) this.markDirty();
+        if (changed) { this.drawingRevision += 1; this.markDirty(); }
       }).catch(() => showToast('مش قادرين نلوّن المساحة دي.'));
       return;
     }
@@ -330,6 +443,7 @@ export class ArtStudio {
         : Promise.resolve(false);
     void finished.then(changed => {
       if (changed) {
+        this.drawingRevision += 1;
         this.audioDrawFeedback();
         this.markDirty();
       }

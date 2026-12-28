@@ -13,6 +13,7 @@ export interface ProgressState {
 }
 const GAME_IDS: GameId[] = ['art-studio', 'ball-sort', 'memory-garden', 'arrow-puzzle'];
 const BASE_STAGE_TARGETS: Partial<Record<GameId, number>> = {
+  'art-studio': 20,
   'ball-sort': 100,
   'memory-garden': 18,
   'arrow-puzzle': 20

@@ -9,7 +9,8 @@ export function gamePage(game: GameInfo): string {
     : Math.min(100, Math.max(1, state.unlockedStage));
   const quickPlayLabel = count > 0 ? `كمّلي من المرحلة ${resumableStage}` : `ابدئي من المرحلة ${resumableStage}`;
   const actions = game.id === 'art-studio'
-    ? `<button class="primary-button" data-art-open>ابدئي الرسم</button>
+    ? `<button class="primary-button" data-art-open>ابدئي الرسم الحر</button>
+       <button class="secondary-button" data-art-challenges-open>تحديات الرسم (20)</button>
        <button class="secondary-button" data-art-gallery>معرض رسوماتك</button>`
     : game.id === 'memory-garden'
       ? `<button class="primary-button" data-memory-mode-select="normal">ابدئي بهدوء</button>

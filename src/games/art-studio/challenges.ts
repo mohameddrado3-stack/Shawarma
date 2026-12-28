@@ -1,25 +1,17 @@
-import { showToast } from '../../ui/notifications/toast';
+import { ART_STUDIO_CHALLENGES, getArtStudioChallenge, validateArtStudioChallenges } from './levels/challenges';
+export { ART_STUDIO_CHALLENGES, getArtStudioChallenge, validateArtStudioChallenges };
+export type { ArtChallenge, ArtChallengeDifficulty } from './levels/challenges';
 
-export interface ArtChallenge {
-  id: string;
-  title: string;
-  instruction: string;
-}
-
-/**
- * The challenge count and completion scoring are deliberately not invented:
- * both remain open decisions in the approved project plan.
- */
 export class ArtChallenges {
-  get availableChallenges(): ArtChallenge[] {
-    return [];
+  get availableChallenges() {
+    return ART_STUDIO_CHALLENGES;
   }
 
-  openChallengeList(): void {
-    showToast('تحديات الرسم لسه بنحدد عددها وطريقة تقييمها.');
+  getChallenge(id: number) {
+    return getArtStudioChallenge(id);
   }
 
-  canUnlockNext(): boolean {
-    return false;
+  validate(): string[] {
+    return validateArtStudioChallenges(this.availableChallenges);
   }
 }

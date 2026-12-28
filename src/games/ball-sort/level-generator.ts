@@ -1,4 +1,4 @@
-import rawData from '../../data/levels/ball-sort/levels.json';
+import rawData from './levels/levels.json';
 import { applyBallMove, isSolved, cloneTubeState } from './tube-system';
 import type { BallSortLevel, TubeState } from './types';
 

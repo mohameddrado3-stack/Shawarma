@@ -333,8 +333,6 @@ export class App {
     this.artStudioLoading = true;
     const renderGeneration = this.renderGeneration;
     audio.playScene('art-studio');
-    this.artStudio?.destroy();
-    this.artStudio = null;
     try {
       const { ArtStudio: Studio } = await import('../games/art-studio/art-studio');
       if (renderGeneration !== this.renderGeneration) return;

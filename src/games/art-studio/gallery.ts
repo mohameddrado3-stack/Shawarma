@@ -19,7 +19,7 @@ export async function renderGallery(container: HTMLElement, actions: GalleryActi
     <main class="art-gallery-screen">
       <header class="art-gallery-header">
         <button class="art-icon-button" data-gallery-back aria-label="الرئيسية">⌂</button>
-        <div><span class="art-eyebrow">ART STUDIO</span><h1>معرض رسوماتك</h1></div>
+        <div><span class="art-eyebrow">استوديو الرسم</span><h1>معرض رسوماتك</h1></div>
         <button class="art-primary-small" data-gallery-new>رسمة جديدة</button>
       </header>
       <div class="art-gallery-content">

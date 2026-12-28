@@ -94,7 +94,7 @@ export class ArtStudio {
     return `<main class="art-studio-shell">
       <header class="art-studio-header">
         <button type="button" class="art-icon-button" data-art-home aria-label="الرئيسية" title="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></button>
-        <div class="art-project-heading"><span class="art-eyebrow">ART STUDIO</span><input id="art-project-name" maxlength="48" value="${this.escapeHtml(this.projectName)}" aria-label="اسم الرسمة" /></div>
+        <div class="art-project-heading"><span class="art-eyebrow">استوديو الرسم</span><input id="art-project-name" maxlength="48" value="${this.escapeHtml(this.projectName)}" aria-label="اسم الرسمة" /></div>
         <div class="art-header-actions">
           <button type="button" class="art-icon-button" data-art-new title="رسمة جديدة" aria-label="رسمة جديدة">＋</button>
           <button type="button" class="art-icon-button" data-art-gallery title="المعرض" aria-label="المعرض">▦</button>
@@ -140,7 +140,7 @@ export class ArtStudio {
         </section>
 
         <aside class="art-layers-panel">
-          <div class="art-panel-heading"><div><span class="art-eyebrow">LAYERS</span><h2>الطبقات</h2></div><button type="button" class="art-add-layer" id="art-add-layer" aria-label="طبقة جديدة">+</button></div>
+          <div class="art-panel-heading"><div><span class="art-eyebrow">طبقاتك</span><h2>الطبقات</h2></div><button type="button" class="art-add-layer" id="art-add-layer" aria-label="طبقة جديدة">+</button></div>
           <div class="art-layer-list" id="art-layer-list"></div>
           <div class="art-layer-actions">
             <button type="button" id="art-remove-layer">حذف الطبقة</button>

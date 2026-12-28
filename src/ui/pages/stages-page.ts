@@ -46,7 +46,7 @@ export function stagesPage(game: GameInfo, mode: MemoryMode = 'normal'): string 
           : 'المراحل هتكون متاحة بعد اكتمال تنفيذ اللعبة واختبارها.';
   return `<main class="subpage stages-page">
     <header class="subpage-header"><button class="icon-button home-button" data-go-home aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></button><span class="eyebrow">${game.title}</span><span class="stage-total">${totalLabel}</span></header>
-    <section class="stages-heading"><p class="eyebrow">YOUR PROGRESS</p><h1>المراحل</h1><p>${game.id === 'memory-garden' ? mode === 'timed' ? 'وضع تحدي الوقت.' : 'وضع اللعب الهادي من غير وقت.' : 'اللي اتفتح واللي لسه جاي، كله باين هنا.'}</p></section>
+    <section class="stages-heading"><p class="eyebrow">تقدّمك</p><h1>المراحل</h1><p>${game.id === 'memory-garden' ? mode === 'timed' ? 'وضع تحدي الوقت.' : 'وضع اللعب الهادي من غير وقت.' : 'اللي اتفتح واللي لسه جاي، كله باين هنا.'}</p></section>
     <section class="stage-grid">${tiles}</section>
     <p class="stage-footer">${note}</p>
   </main>`;

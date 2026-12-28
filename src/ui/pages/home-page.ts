@@ -40,6 +40,6 @@ export function homePage(): string {
       <div class="progress-caption"><span>${baseCompleted} من ${baseTarget} مرحلة أساسية</span><span>${bonusCompleted > 0 ? `+ ${bonusCompleted} مرحلة إضافية` : `${gamesTouched} من 4 ألعاب بدأتيها`}</span></div>
     </section>
     <footer class="home-footer"><span>عالمك الليلي</span><span class="footer-star">✦</span><span>يشتغل من غير إنترنت</span></footer>
-    <div class="welcome-toast" id="welcome" role="status" aria-live="polite">أهلاً بحضرتك يا مزّة ✨💗 نورتي شاورما!</div>
+    <div class="welcome-toast" id="welcome" role="status" aria-live="polite">أهلاً بحضرتك يا مزّة، نورتي شاورما!</div>
   </main>`;
 }

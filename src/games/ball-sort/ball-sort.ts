@@ -143,7 +143,7 @@ export class BallSortGame {
     return `<div class="ball-sort-win" role="dialog" aria-modal="true" aria-label="إكمال المرحلة">
       <div class="ball-win-card">
         <span class="ball-win-star">✦</span>
-        <p class="eyebrow">LEVEL COMPLETE</p>
+        <p class="eyebrow">اكتملت المرحلة</p>
         <h2>${isLast ? 'خلصتي كل المراحل!' : 'برافو عليكي!'}</h2>
         <p>${isLast ? 'كده خلصتي رحلة فرز الكرات كلها.' : 'كل لون رجع مكانه، وفتحنا المرحلة اللي بعدها.'}</p>
         <div class="ball-win-stats"><span>${this.session.movesCount} نقلة</span><span>${this.level.colors} ألوان</span></div>

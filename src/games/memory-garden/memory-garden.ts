@@ -208,7 +208,7 @@ export class MemoryGardenGame {
     return `<div class="memory-win-overlay" role="dialog" aria-modal="true" aria-label="إكمال المرحلة">
       <section class="memory-win-card">
         <span class="memory-win-flower" aria-hidden="true">${memoryCardArt('flower')}</span>
-        <p class="eyebrow">GARDEN BLOOMED</p>
+        <p class="eyebrow">الحديقة ازدهرت!</p>
         <h2>كل الأزواج اتجمعت!</h2>
         <div class="memory-win-stars" aria-label="${stars} نجوم">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
         <p>محاولاتك: ${attempts} ${timeText}</p>

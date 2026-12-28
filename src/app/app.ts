@@ -179,7 +179,7 @@ export class App {
     if (route.name === 'stages') {
       const game = games.find(item => item.id === route.gameId);
       if (game) audio.playScene(game.id);
-      page = game ? () => stagesPage(game, route.mode ?? 'normal') : homePage;
+      page = game ? () => stagesPage(game, route.mode ?? 'normal', route.page ?? 0) : homePage;
     }
 
     this.screens.render(page);
@@ -285,6 +285,22 @@ export class App {
         const mode = button.dataset.memoryMode === 'timed' ? 'timed' : 'normal';
         audio.play('open');
         this.router.navigate({ name: 'game', gameId: 'memory-garden', stage, mode });
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-stage-page]').forEach(button => {
+      button.addEventListener('click', () => {
+        const gameId = button.dataset.stageGame;
+        const page = Number(button.dataset.stagePage);
+        const game = games.find(item => item.id === gameId);
+        if (!game || !Number.isSafeInteger(page) || page < 0) return;
+        const mode = button.dataset.stageMode === 'timed' ? 'timed' : 'normal';
+        this.router.replace({
+          name: 'stages',
+          gameId: game.id,
+          mode: game.id === 'memory-garden' ? mode : undefined,
+          page
+        });
       });
     });
 

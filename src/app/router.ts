@@ -5,7 +5,7 @@ export type AppRoute =
   | { name: 'home' }
   | { name: 'settings' }
   | { name: 'game'; gameId: GameId; stage?: number; mode?: MemoryMode }
-  | { name: 'stages'; gameId: GameId; mode?: MemoryMode };
+  | { name: 'stages'; gameId: GameId; mode?: MemoryMode; page?: number };
 
 export class Router {
   private current: AppRoute = { name: 'home' };
@@ -19,6 +19,12 @@ export class Router {
   navigate(route: AppRoute): void {
     if (this.isSameRoute(this.current, route)) return;
     this.history.push(this.current);
+    this.current = route;
+    this.notify();
+  }
+
+  replace(route: AppRoute): void {
+    if (this.isSameRoute(this.current, route)) return;
     this.current = route;
     this.notify();
   }
@@ -53,7 +59,7 @@ export class Router {
       (first.name !== 'game' || second.name === 'game' &&
         first.gameId === second.gameId && first.stage === second.stage && first.mode === second.mode) &&
       (first.name !== 'stages' || second.name === 'stages' &&
-        first.gameId === second.gameId && first.mode === second.mode);
+        first.gameId === second.gameId && first.mode === second.mode && first.page === second.page);
   }
 
   private notify(): void {

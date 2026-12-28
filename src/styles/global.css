@@ -89,3 +89,9 @@
 .game-loading.has-error .secondary-button{min-width:170px;padding:0 16px}
 @keyframes game-loading-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.game-loading-spinner{animation:none;border-top-color:var(--gold);border-right-color:var(--aqua)}}
+
+.stage-pagination{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:16px 2px 4px;padding:10px;border:1px solid var(--line);border-radius:16px;background:#ffffff08}
+.stage-pagination button{min-width:70px;min-height:38px;padding:0 12px;border:1px solid #f5c77f45;border-radius:11px;background:#f5c77f12;color:var(--gold);font-size:10px}
+.stage-pagination button:disabled{opacity:.3}
+.stage-pagination>span{display:grid;gap:4px;text-align:center;color:#fff;font-size:11px;font-weight:700}
+.stage-pagination small{color:var(--muted);font-size:9px;font-weight:400}

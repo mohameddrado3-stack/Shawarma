@@ -71,6 +71,21 @@ describe('Router', () => {
     expect(router.back()).toBe(false);
   });
 
+  it('replaces a paginated stages route without growing the back stack', () => {
+    const router = new Router();
+    router.navigate({ name: 'stages', gameId: 'memory-garden', mode: 'normal', page: 0 });
+    router.replace({ name: 'stages', gameId: 'memory-garden', mode: 'normal', page: 1 });
+    expect(router.getRoute()).toEqual({
+      name: 'stages',
+      gameId: 'memory-garden',
+      mode: 'normal',
+      page: 1
+    });
+    expect(router.back()).toBe(true);
+    expect(router.getRoute()).toEqual({ name: 'home' });
+    expect(router.back()).toBe(false);
+  });
+
   it('resets all route parameters when returning home', () => {
     const router = new Router();
     router.navigate({ name: 'game', gameId: 'arrow-puzzle', stage: 20 });

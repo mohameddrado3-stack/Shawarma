@@ -116,22 +116,25 @@ jobs:
               android:height="108dp"
               android:viewportWidth="512"
               android:viewportHeight="512">
-              <path android:fillColor="#00000000" android:strokeColor="#EAF8FF"
-                  android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round"
-                  android:pathData="M256,116 L256,396 M135,186 L377,326 M135,326 L377,186" />
-              <path android:fillColor="#00000000" android:strokeColor="#EAF8FF"
-                  android:strokeWidth="18" android:strokeLineCap="round" android:strokeLineJoin="round"
-                  android:pathData="M256,116 L229,143 M256,116 L283,143 M256,396 L229,369 M256,396 L283,369 M135,186 L173,190 M135,186 L143,224 M377,326 L339,322 M377,326 L369,288 M135,326 L173,322 M135,326 L143,288 M377,186 L339,190 M377,186 L369,224" />
-              <path android:fillColor="#173B55" android:strokeColor="#F5FBFF"
-                  android:strokeWidth="12"
-                  android:pathData="M256,224 C273.67,224 288,238.33 288,256 C288,273.67 273.67,288 256,288 C238.33,288 224,273.67 224,256 C224,238.33 238.33,224 256,224 Z" />
+              <path android:fillColor="#35B8AD"
+              android:pathData="M142,104 H194 C215,104 232,121 232,142 V194 C232,215 215,232 194,232 H142 C121,232 104,215 104,194 V142 C104,121 121,104 142,104 Z" />
+          <path android:fillColor="#EE929B"
+              android:pathData="M318,104 H370 C391,104 408,121 408,142 V194 C408,215 391,232 370,232 H318 C297,232 280,215 280,194 V142 C280,121 297,104 318,104 Z" />
+          <path android:fillColor="#A78DE0"
+              android:pathData="M142,280 H194 C215,280 232,297 232,318 V370 C232,391 215,408 194,408 H142 C121,408 104,391 104,370 V318 C104,297 121,280 142,280 Z" />
+          <path android:fillColor="#F0C16E"
+              android:pathData="M318,280 H370 C391,280 408,297 408,318 V370 C408,391 391,408 370,408 H318 C297,408 280,391 280,370 V318 C280,297 297,280 318,280 Z" />
+          <path android:fillColor="#17283B"
+              android:pathData="M256,211 C280.85,211 301,231.15 301,256 C301,280.85 280.85,301 256,301 C231.15,301 211,280.85 211,256 C211,231.15 231.15,211 256,211 Z" />
+          <path android:fillColor="#FFFFFF"
+              android:pathData="M256,240 C264.84,240 272,247.16 272,256 C272,264.84 264.84,272 256,272 C247.16,272 240,264.84 240,256 C240,247.16 247.16,240 256,240 Z" />
           </vector>
           XML
 
           cat > "$RES/values/launcher-colors.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="launcher_background">#08182D</color>
+              <color name="launcher_background">#FFFFFF</color>
           </resources>
           XML
 

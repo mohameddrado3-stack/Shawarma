@@ -11,10 +11,10 @@ import { splashPage } from '../ui/pages/splash-page';
 import { gamePage } from '../ui/pages/game-page';
 import { stagesPage } from '../ui/pages/stages-page';
 import { settingsPage } from '../ui/pages/settings-page';
-import { ArtStudio } from '../games/art-studio/art-studio';
-import { BallSortGame } from '../games/ball-sort/ball-sort';
-import { MemoryGardenGame } from '../games/memory-garden/memory-garden';
-import { ArrowPuzzleGame } from '../games/arrow-puzzle/arrow-puzzle';
+import type { ArtStudio } from '../games/art-studio/art-studio';
+import type { BallSortGame } from '../games/ball-sort/ball-sort';
+import type { MemoryGardenGame } from '../games/memory-garden/memory-garden';
+import type { ArrowPuzzleGame } from '../games/arrow-puzzle/arrow-puzzle';
 import { showToast } from '../ui/notifications/toast';
 import type { MemoryMode } from '../games/memory-garden/types';
 
@@ -27,6 +27,7 @@ export class App {
   private memoryGarden: MemoryGardenGame | null = null;
   private arrowPuzzle: ArrowPuzzleGame | null = null;
   private lastHomeBackAt = 0;
+  private renderGeneration = 0;
 
   constructor(private readonly root: HTMLElement) {
     this.screens = new ScreenManager(root);
@@ -105,6 +106,7 @@ export class App {
   }
 
   private render(route: AppRoute): void {
+    const renderGeneration = ++this.renderGeneration;
     window.clearTimeout(this.welcomeTimer);
     if (this.artStudio) {
       this.artStudio.destroy();
@@ -158,27 +160,46 @@ export class App {
     this.screens.render(page);
     this.bindNavigation();
     if (ballSortStage !== null) {
-      this.ballSort = new BallSortGame(this.root, ballSortStage, {
-        onHome: () => this.router.home(),
-        onNext: stage => this.router.navigate({ name: 'game', gameId: 'ball-sort', stage })
+      const stage = ballSortStage;
+      void import('../games/ball-sort/ball-sort').then(({ BallSortGame: Game }) => {
+        if (renderGeneration !== this.renderGeneration) return;
+        this.ballSort = new Game(this.root, stage, {
+          onHome: () => this.router.home(),
+          onNext: nextStage => this.router.navigate({ name: 'game', gameId: 'ball-sort', stage: nextStage })
+        });
+        this.ballSort.mount();
+      }).catch(() => {
+        if (renderGeneration === this.renderGeneration) showToast('مش قادرين نفتح لعبة الكرات دلوقتي.');
       });
-      this.ballSort.mount();
     }
     if (memoryGardenStage !== null) {
-      this.memoryGarden = new MemoryGardenGame(this.root, memoryGardenStage, memoryGardenMode, {
-        onHome: () => this.router.home(),
-        onStages: mode => this.router.navigate({ name: 'stages', gameId: 'memory-garden', mode }),
-        onNext: (stage, mode) => this.router.navigate({ name: 'game', gameId: 'memory-garden', stage, mode })
+      const stage = memoryGardenStage;
+      const mode = memoryGardenMode;
+      void import('../games/memory-garden/memory-garden').then(({ MemoryGardenGame: Game }) => {
+        if (renderGeneration !== this.renderGeneration) return;
+        this.memoryGarden = new Game(this.root, stage, mode, {
+          onHome: () => this.router.home(),
+          onStages: selectedMode => this.router.navigate({ name: 'stages', gameId: 'memory-garden', mode: selectedMode }),
+          onNext: (nextStage, nextMode) => this.router.navigate({ name: 'game', gameId: 'memory-garden', stage: nextStage, mode: nextMode })
+        });
+        this.memoryGarden.mount();
+      }).catch(() => {
+        if (renderGeneration === this.renderGeneration) showToast('مش قادرين نفتح حديقة الذاكرة دلوقتي.');
       });
-      this.memoryGarden.mount();
     }
     if (arrowPuzzleStage !== null) {
-      this.arrowPuzzle = new ArrowPuzzleGame(this.root, arrowPuzzleStage, {
-        onHome: () => this.router.home(),
-        onStages: () => this.router.navigate({ name: 'stages', gameId: 'arrow-puzzle' }),
-        onNext: stage => this.router.navigate({ name: 'game', gameId: 'arrow-puzzle', stage })
+      const stage = arrowPuzzleStage;
+      void import('../games/arrow-puzzle/arrow-puzzle').then(({ ArrowPuzzleGame: Game }) => {
+        if (renderGeneration !== this.renderGeneration) return;
+        this.arrowPuzzle = new Game(this.root, stage, {
+          onHome: () => this.router.home(),
+          onStages: () => this.router.navigate({ name: 'stages', gameId: 'arrow-puzzle' }),
+          onNext: nextStage => this.router.navigate({ name: 'game', gameId: 'arrow-puzzle', stage: nextStage })
+        });
+        this.arrowPuzzle.mount();
+      }).catch(() => {
+        if (renderGeneration === this.renderGeneration) showToast('مش قادرين نفتح لعبة الأسهم دلوقتي.');
       });
-      this.arrowPuzzle.mount();
     }
     if (route.name === 'settings') this.bindSettings();
   }
@@ -288,12 +309,20 @@ export class App {
     });
   }
 
-  private openArtStudio(openGallery: boolean, openChallenges = false): void {
+  private async openArtStudio(openGallery: boolean, openChallenges = false): Promise<void> {
+    const renderGeneration = this.renderGeneration;
     audio.playScene('art-studio');
     this.artStudio?.destroy();
-    this.artStudio = new ArtStudio(this.root, () => this.router.home());
-    this.artStudio.mount(openGallery);
-    if (openChallenges) this.artStudio.openChallenges();
+    this.artStudio = null;
+    try {
+      const { ArtStudio: Studio } = await import('../games/art-studio/art-studio');
+      if (renderGeneration !== this.renderGeneration) return;
+      this.artStudio = new Studio(this.root, () => this.router.home());
+      this.artStudio.mount(openGallery);
+      if (openChallenges) this.artStudio.openChallenges();
+    } catch {
+      if (renderGeneration === this.renderGeneration) showToast('مش قادرين نفتح استوديو الرسم دلوقتي.');
+    }
   }
 
   private bindSettings(): void {

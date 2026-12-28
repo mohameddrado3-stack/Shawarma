@@ -1,3 +1,4 @@
+import './styles/art-studio.css';
 import { audio } from '../../core/audio-manager';
 import { progress } from '../../core/progress-manager';
 import { showToast } from '../../ui/notifications/toast';

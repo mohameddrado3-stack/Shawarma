@@ -1,3 +1,4 @@
+import './styles/memory-garden.css';
 import { audio } from '../../core/audio-manager';
 import { progress } from '../../core/progress-manager';
 import { getMemoryGardenLevel } from './level-data';

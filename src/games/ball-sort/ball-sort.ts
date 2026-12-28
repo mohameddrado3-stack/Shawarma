@@ -1,3 +1,4 @@
+import './styles/ball-sort.css';
 import { audio } from '../../core/audio-manager';
 import { progress } from '../../core/progress-manager';
 import { storage } from '../../core/storage';

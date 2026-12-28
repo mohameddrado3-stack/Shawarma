@@ -1,3 +1,4 @@
+import './styles/arrow-puzzle.css';
 import { audio } from '../../core/audio-manager';
 import { progress } from '../../core/progress-manager';
 import { getArrowPuzzleLevel } from './level-data';

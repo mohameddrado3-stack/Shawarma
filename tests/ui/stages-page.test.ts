@@ -25,6 +25,19 @@ describe('Stage list pagination', () => {
     expect(page).toContain('خمس عوالم');
   });
 
+  it('shows five world sections and all thirty base Memory Garden stages', () => {
+    const game = games.find(item => item.id === 'memory-garden');
+    expect(game).toBeDefined();
+    expect(getMemoryGardenStageCount(1)).toBe(30);
+    expect(getMemoryGardenStageCount(31)).toBe(31);
+    expect(getMemoryGardenStageCount(100_001)).toBe(10_000);
+    const page = stagesPage(game!, 'normal');
+    expect(page).toContain('30 مرحلة + تحديات');
+    expect(page.match(/data-play-memory-stage=/g)).toHaveLength(30);
+    expect(page.match(/data-memory-world-divider/g)).toHaveLength(5);
+    expect(page).toContain('خمس عوالم');
+  });
+
   it('clamps invalid page requests and handles empty or short games', () => {
     expect(getStagePageBounds(18, 99)).toEqual({
       page: 0, totalPages: 1, startStage: 1, endStage: 18

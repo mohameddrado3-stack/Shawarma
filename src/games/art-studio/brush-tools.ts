@@ -59,6 +59,11 @@ export function getPressureWidth(baseWidth: number, pressure: number): number {
   return safeWidth * (0.25 + safePressure * 1.25);
 }
 
+export function restoreBrushSettings(value: unknown): BrushSettings {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return defaultBrushSettings();
+  return normalizeBrushSettings(value as Partial<BrushSettings>);
+}
+
 export function normalizeBrushSettings(settings: Partial<BrushSettings>): BrushSettings {
   const fallback = defaultBrushSettings();
   const validTools: BrushTool[] = ['pencil', 'soft-brush', 'thick-brush', 'eraser'];

@@ -1,8 +1,9 @@
 import './styles/art-studio.css';
 import { audio } from '../../core/audio-manager';
+import { storage } from '../../core/storage';
 import { progress } from '../../core/progress-manager';
 import { showToast } from '../../ui/notifications/toast';
-import { BRUSH_PRESETS, defaultBrushSettings } from './brush-tools';
+import { BRUSH_PRESETS, defaultBrushSettings, restoreBrushSettings } from './brush-tools';
 import { CanvasControls } from './canvas-controls';
 import { ART_PALETTE, pointToColorWheel } from './color-picker';
 import { ArtChallenges, hasCompleteChallengeChecklist, type ArtChallenge } from './challenges';
@@ -41,8 +42,8 @@ export class ArtStudio {
   private layers = new LayersManager(960, 1280);
   private engine: DrawingEngine | null = null;
   private controls: CanvasControls | null = null;
-  private brush = defaultBrushSettings();
-  private selectedTool: ArtTool = 'pencil';
+  private brush = restoreBrushSettings(storage.get<unknown>('art-studio:brush-settings', null));
+  private selectedTool: ArtTool = this.brush.tool;
   private activePointerId: number | null = null;
   private activeGesture: 'stroke' | 'shape' | null = null;
   private suppressDrawing = false;
@@ -52,6 +53,7 @@ export class ArtStudio {
   private dirty = false;
   private editVersion = 0;
   private saveTimer = 0;
+  private brushSettingsTimer = 0;
   private savePromise: Promise<void> | null = null;
   private destroyed = false;
   private readonly challenges = new ArtChallenges();
@@ -76,12 +78,16 @@ export class ArtStudio {
 
   async flushAutosave(): Promise<void> {
     window.clearTimeout(this.saveTimer);
+    if (this.savePromise) await this.savePromise;
     if (this.dirty) await this.saveProject(false);
+    this.persistBrushSettings();
   }
 
   destroy(): void {
     this.destroyed = true;
     window.clearTimeout(this.saveTimer);
+    window.clearTimeout(this.brushSettingsTimer);
+    this.persistBrushSettings();
     this.controls?.detach();
     this.controls = null;
     this.engine?.destroy();
@@ -351,6 +357,7 @@ export class ArtStudio {
         this.selectedTool = tool;
         if (BRUSH_TOOLS.includes(tool as BrushSettings['tool'])) {
           this.brush.tool = tool as BrushSettings['tool'];
+          this.scheduleBrushSettingsSave();
         }
         this.updateToolButtons();
       });
@@ -383,14 +390,17 @@ export class ArtStudio {
     this.root.querySelector<HTMLInputElement>('#art-size')?.addEventListener('input', event => {
       this.brush.size = Number((event.currentTarget as HTMLInputElement).value);
       this.setOutput('#art-size-output', String(this.brush.size));
+      this.scheduleBrushSettingsSave();
     });
     this.root.querySelector<HTMLInputElement>('#art-opacity')?.addEventListener('input', event => {
       this.brush.opacity = Number((event.currentTarget as HTMLInputElement).value) / 100;
       this.setOutput('#art-opacity-output', `${Math.round(this.brush.opacity * 100)}%`);
+      this.scheduleBrushSettingsSave();
     });
     this.root.querySelector<HTMLInputElement>('#art-stabilization')?.addEventListener('input', event => {
       this.brush.stabilization = Number((event.currentTarget as HTMLInputElement).value) / 100;
       this.setOutput('#art-stabilization-output', `${Math.round(this.brush.stabilization * 100)}%`);
+      this.scheduleBrushSettingsSave();
     });
 
     this.root.querySelector('#art-undo')?.addEventListener('click', () => void this.runHistory('undo'));
@@ -529,6 +539,7 @@ export class ArtStudio {
 
   private setColor(color: string): void {
     this.brush.color = color;
+    this.scheduleBrushSettingsSave();
     const input = this.root.querySelector<HTMLInputElement>('#art-color');
     if (input) input.value = color;
     this.root.querySelector<HTMLButtonElement>('#art-color-wheel')?.style.setProperty('--selected-color', color);
@@ -791,6 +802,17 @@ export class ArtStudio {
     }
   }
 
+  private scheduleBrushSettingsSave(): void {
+    window.clearTimeout(this.brushSettingsTimer);
+    this.brushSettingsTimer = window.setTimeout(() => this.persistBrushSettings(), 250);
+  }
+
+  private persistBrushSettings(): void {
+    window.clearTimeout(this.brushSettingsTimer);
+    this.brushSettingsTimer = 0;
+    storage.set('art-studio:brush-settings', this.brush);
+  }
+
   private markDirty(): void {
     this.dirty = true;
     this.editVersion += 1;
@@ -855,6 +877,7 @@ export class ArtStudio {
     this.layers = new LayersManager(960, 1280);
     this.brush = defaultBrushSettings();
     this.selectedTool = 'pencil';
+    this.scheduleBrushSettingsSave();
     this.renderEditor();
   }
 

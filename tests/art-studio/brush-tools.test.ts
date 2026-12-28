@@ -4,6 +4,7 @@ import {
   defaultBrushSettings,
   getPressureWidth,
   normalizeBrushSettings,
+  restoreBrushSettings,
   smoothStrokePoint
 } from '../../src/games/art-studio/brush-tools';
 
@@ -16,6 +17,25 @@ describe('Art Studio brush tools', () => {
       opacity: 1,
       stabilization: 0.25
     });
+  });
+
+  it('restores saved brush settings safely and defaults corrupted values', () => {
+    expect(restoreBrushSettings({
+      tool: 'thick-brush',
+      color: '#123456',
+      size: 32,
+      opacity: 0.6,
+      stabilization: 0.8
+    })).toEqual({
+      tool: 'thick-brush',
+      color: '#123456',
+      size: 32,
+      opacity: 0.6,
+      stabilization: 0.8
+    });
+    expect(restoreBrushSettings(null)).toEqual(defaultBrushSettings());
+    expect(restoreBrushSettings('not-an-object')).toEqual(defaultBrushSettings());
+    expect(restoreBrushSettings({ tool: 'unknown', size: Infinity })).toEqual(defaultBrushSettings());
   });
 
   it('uses eraser compositing for the eraser tool', () => {

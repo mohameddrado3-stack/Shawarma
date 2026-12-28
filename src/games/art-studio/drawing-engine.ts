@@ -95,7 +95,7 @@ export class DrawingEngine {
       const style = createBrushStyle(gesture.settings);
       const bounds = getPixelRectFromPoints(
         gesture.points,
-        style.width / 2 + style.shadowBlur * 2 + 3,
+        style.width * 0.75 + style.shadowBlur * 2 + 3,
         layer.canvas.width,
         layer.canvas.height
       );
@@ -200,8 +200,7 @@ export class DrawingEngine {
       const snapshot = this.captureRegion(layer.canvas, result.bounds);
       if (!snapshot) return false;
       this.pushUndo(layer.id, snapshot);
-      const updated = context.createImageData(layer.canvas.width, layer.canvas.height);
-      updated.data.set(result.data);
+      const updated = new ImageData(result.data, layer.canvas.width, layer.canvas.height);
       context.putImageData(updated, 0, 0);
       this.render();
       return true;

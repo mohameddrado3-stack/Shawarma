@@ -1,7 +1,7 @@
 import './styles/memory-garden.css';
 import { audio } from '../../core/audio-manager';
 import { progress } from '../../core/progress-manager';
-import { getMemoryGardenLevel } from './level-data';
+import { getMemoryGardenLevel, MEMORY_MAX_STAGE } from './level-data';
 import { MatchingEngine } from './matching-engine';
 import { memoryCardArt } from './card-art';
 import { calculateMemoryStars, getMemoryTimedLimitMs } from './scoring-system';
@@ -63,7 +63,7 @@ export class MemoryGardenGame {
       this.session.complete = true;
       const snapshot = this.engine.snapshot();
       const stars = calculateMemoryStars(this.mode, this.level.pairCount, snapshot.attempts, this.session.elapsedMs);
-      progress.completeStage('memory-garden', this.level.id, stars);
+      progress.completeStage('memory-garden', this.level.id);
       const recoveredRecord = saveMemoryBestRecord({
         stage: this.level.id,
         mode: this.mode,
@@ -202,7 +202,7 @@ export class MemoryGardenGame {
 
   private renderCompleteOverlay(attempts: number): string {
     const stars = calculateMemoryStars(this.mode, this.level.pairCount, attempts, this.session.elapsedMs);
-    const nextLabel = 'المرحلة اللي بعدها';
+    const nextLabel = this.level.id >= MEMORY_MAX_STAGE ? 'رجوع لقائمة المراحل' : 'المرحلة اللي بعدها';
     const recordText = this.isNewBest ? 'رقم قياسي جديد!' : this.bestRecord ? 'أحسن نتيجة ليكي محفوظة.' : 'اتحفظت نتيجتك على الجهاز.';
     const timeText = this.mode === 'timed' ? `<span>${this.formatTime(this.session.elapsedMs)}</span>` : '';
     return `<div class="memory-win-overlay" role="dialog" aria-modal="true" aria-label="إكمال المرحلة">
@@ -233,7 +233,8 @@ export class MemoryGardenGame {
     this.root.querySelector('[data-memory-retry]')?.addEventListener('click', () => this.retryStage());
     this.root.querySelector('[data-memory-next]')?.addEventListener('click', () => {
       audio.play('open');
-      this.actions.onNext(this.level.id + 1, this.mode);
+      if (this.level.id >= MEMORY_MAX_STAGE) this.actions.onStages(this.mode);
+      else this.actions.onNext(this.level.id + 1, this.mode);
     });
     this.root.querySelector('[data-memory-home-win]')?.addEventListener('click', () => {
       this.flushSave();
@@ -408,7 +409,7 @@ export class MemoryGardenGame {
     this.session.revealedCardIds = [];
     const snapshot = this.engine.snapshot();
     const stars = calculateMemoryStars(this.mode, this.level.pairCount, snapshot.attempts, this.session.elapsedMs);
-    progress.completeStage('memory-garden', this.level.id, stars);
+    progress.completeStage('memory-garden', this.level.id);
     const result = saveMemoryBestRecord({
       stage: this.level.id,
       mode: this.mode,

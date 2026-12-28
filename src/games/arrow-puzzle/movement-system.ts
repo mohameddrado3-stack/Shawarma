@@ -14,5 +14,7 @@ export function easeArrowExitProgress(progress:number):number{
 
 export function interpolateExitTranslation(movement:{x:number;y:number},progress:number):{x:number;y:number}{
   const amount=easeArrowExitProgress(progress);
-  return {x:movement.x*amount,y:movement.y*amount};
+  const x=movement.x*amount;
+  const y=movement.y*amount;
+  return {x:x===0?0:x,y:y===0?0:y};
 }

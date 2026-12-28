@@ -1,10 +1,10 @@
 # قائمة فحص القبول — شاورما
 
 ## اختبارات آلية
-- [ ] Web/Test على آخر commit في PR #5.
-- [ ] TypeScript check وVite production build على نفس commit.
-- [ ] Android Debug APK على نفس commit.
-- [ ] مراجعة الكود الآلية دون ملاحظات حرجة مفتوحة.
+- [x] Web/Test: 33 ملف اختبار و164 اختبارًا ناجحًا على commit `770ab717`.
+- [x] TypeScript check وVite production build على نفس commit.
+- [x] Android Debug APK نجح على commit `770ab717`؛ Artifact: `shawarma-debug-apk`، حجمه 7,468,557 بايت، وينتهي الاحتفاظ به 11 يناير 2027.
+- [x] مراجعة آلية سابقة على PR لم تسجل ملاحظات كود كبيرة؛ مراجعة commit الأحدث قيد الانتظار.
 
 ## اختبارات وحدات مهمة
 - [x] بيانات Ball Sort والتحقق من تسلسل الحل.

@@ -87,6 +87,7 @@ export class ArtStudio {
     if (this.paused || this.destroyed) return;
     this.paused = true;
     this.suppressDrawing = true;
+    this.controls?.cancelActivePointers();
     this.activePointerId = null;
     const gesture = this.activeGesture;
     this.activeGesture = null;

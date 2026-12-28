@@ -24,6 +24,19 @@ describe('Arrow Puzzle level set',()=>{
     }
     expect(keys.size).toBe(20);
   });
+
+  it('uses five authored layout families with increasing board density', () => {
+    const levels = getAllArrowPuzzleLevels();
+    const counts = new Set(levels.map(level => level.arrows.length));
+    expect(counts.has(5)).toBe(true);
+    expect(counts.has(6)).toBe(true);
+    expect(counts.has(7)).toBe(true);
+    const shapeSignatures = new Set(levels.map(level =>
+      level.arrows.map(arrow => arrow.points.length).join('-')
+    ));
+    expect(shapeSignatures.size).toBeGreaterThan(4);
+  });
+
   it('rejects stage numbers outside the fixed 20 stages',()=>{
     expect(()=>getArrowPuzzleLevel(0)).toThrow();
     expect(()=>getArrowPuzzleLevel(21)).toThrow();

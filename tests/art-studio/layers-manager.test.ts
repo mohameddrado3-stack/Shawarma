@@ -18,6 +18,14 @@ describe('Art Studio layers manager', () => {
   beforeEach(installFakeCanvasDocument);
   afterEach(() => vi.unstubAllGlobals());
 
+  it('rejects invalid restore dimensions and malformed saved layers before decoding images', async () => {
+    await expect(LayersManager.restore(5000, 600, [])).rejects.toThrow('مقاس لوحة الرسم المحفوظة غير صالح');
+    const malformed = [{
+      id: 'layer-1', name: '', visible: true, opacity: 1, bitmap: new Blob(['pixels'])
+    }] as never;
+    await expect(LayersManager.restore(800, 600, malformed)).rejects.toThrow('بيانات إحدى طبقات الرسمة المحفوظة غير صالحة');
+  });
+
   it('starts with one active visible layer', () => {
     const manager = new LayersManager(800, 600);
     expect(manager.count).toBe(1);

@@ -54,6 +54,14 @@ class AudioManager {
     this.applyMusicVolume();
     this.sequencer.setVolume(muted ? 0 : this.settings.musicVolume);
     this.persist();
+    if (!muted && !this.pausedByApp) {
+      const context = this.getContext();
+      if (context?.state === 'suspended') {
+        void context.resume().then(() => this.resumeScene()).catch(() => undefined);
+      } else {
+        this.resumeScene();
+      }
+    }
   }
 
   toggleMute(): boolean {

@@ -51,4 +51,4 @@ npm run build
 - البناء: `docs/android-build.md`.
 - المراجعة الشاملة والمخاطر: `docs/source-audit-2026-12-28.md`.
 
-آخر فحص ويب ناجح: 170 اختبارًا من 170، مع نجاح TypeScript وVite على commit 3cfea070. بناء Android المطابق لهذا SHA كان قيد التنفيذ وقت تحديث الملف. نجاح CI لا يثبت وحده سلامة التشغيل والأداء على جهاز Android فعلي.
+آخر فحص ويب ناجح: 170 اختبارًا من 170، مع نجاح TypeScript وVite على commit 3cfea070. بناء Android المطابق لهذا SHA نجح، وتم رفع Artifact باسم shawarma-debug-apk؛ لم يُختبر على جهاز Android فعلي. نجاح CI لا يثبت وحده سلامة التشغيل والأداء على جهاز Android فعلي.

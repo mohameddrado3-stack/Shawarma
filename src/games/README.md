@@ -1,13 +1,13 @@
 # دليل ملفات الألعاب ومستوياتها
 
-الألعاب الأربع موجودة هنا تحت `src/games/`. كل مجلد يحتوي محرك اللعبة وواجهتها وملفات الأنماط، ومصدر بيانات المراحل موضح هنا:
+الألعاب الأربع موجودة تحت `src/games/`. بيانات مستويات كل لعبة بقت في مجلد `levels/` داخل مجلد اللعبة نفسه:
 
-| اللعبة | مجلد اللعبة | مصدر المستويات | العدد/النظام |
-|---|---|---|---|
-| Art Studio | `art-studio/` | `art-studio/levels/challenges.ts` | 20 تحدي رسم + رسم حر |
-| Ball Sort | `ball-sort/` | `ball-sort/levels/levels.json` | 100 مرحلة ثابتة بحلول محفوظة |
-| Memory Garden | `memory-garden/` | `memory-garden/level-data.ts` | 18 مرحلة تدرج أساسية ثم ترتيبات إضافية |
-| Arrow Puzzle | `arrow-puzzle/` | `arrow-puzzle/level-data.ts` | 20 مرحلة في 5 عائلات × 4 تدويرات |
+| اللعبة | مجلد البيانات | المحتوى |
+|---|---|---|
+| Art Studio | `art-studio/levels/challenges.ts` | 20 تحدي رسم متدرج + رسم حر |
+| Ball Sort | `ball-sort/levels/levels.json` | 100 مرحلة ثابتة مع حلول محفوظة |
+| Memory Garden | `memory-garden/levels/levels.ts` | توليد حتمي للبطاقات وتدرج 18 مرحلة أساسية |
+| Arrow Puzzle | `arrow-puzzle/levels/levels.ts` | 20 مرحلة في خمس عائلات × أربع تدويرات |
 
 ## ملفات تشغيل الألعاب
 - `art-studio/art-studio.ts`
@@ -15,14 +15,16 @@
 - `memory-garden/memory-garden.ts`
 - `arrow-puzzle/arrow-puzzle.ts`
 
+ملفا التوافق `memory-garden/level-data.ts` و`arrow-puzzle/level-data.ts` ما زالا موجودين ويعيدان تصدير بيانات مجلد `levels/`، حتى لا تتعطل الاستيرادات الحالية.
+
 ## الاختبارات
 - Art Studio: `tests/art-studio/`
 - Ball Sort: `tests/ball-sort/`
 - Memory Garden: `tests/memory-garden/`
 - Arrow Puzzle: `tests/arrow-puzzle/`
 
-## طريقة التحقق
-- Ball Sort: يتم فحص الـ100 تخطيط وإعادة تنفيذ كل نقلة من الحل المحفوظ.
-- Memory Garden: كل مرحلة بتتولد من Seed ثابت، وتتراجع أعداد الأزواج والبطاقات وتفرّد الترتيب.
-- Arrow Puzzle: الـSolver لازم يثبت تسلسل خروج كامل، مع فحص عدم تداخل الأسهم في بداية اللوحة.
-- Art Studio: كل تحدي له تعليمات وقائمة مراجعة وأدوات وألوان مقترحة؛ التسليم ذاتي بعد تنفيذ رسم فعلي.
+## التحقق من المراحل
+- Ball Sort: فحص 100 تخطيط فريد وإعادة تنفيذ كل نقلة من الحل المحفوظ.
+- Memory Garden: كل مرحلة تتولد من Seed ثابت، مع فحص عدد الأزواج والبطاقات وتفرّد الترتيب.
+- Arrow Puzzle: الـSolver يثبت تسلسل خروج كامل، مع فحص عدم تداخل الأسهم في بداية اللوحة.
+- Art Studio: كل تحدٍ له فكرة وتعليمات وقائمة مراجعة وأدوات وألوان مقترحة؛ التسليم مراجعة ذاتية بعد تنفيذ رسم فعلي.

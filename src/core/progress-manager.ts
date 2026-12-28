@@ -142,7 +142,7 @@ export class ProgressManager {
     game.visited = true;
     if (!game.completedStages.includes(stage)) game.completedStages.push(stage);
     game.completedStages.sort((a, b) => a - b);
-    game.unlockedStage = getNextContiguousStage(game.completedStages, MAX_GAME_STAGES[id]);
+    game.unlockedStage = getNextContiguousStage(game.completedStages, GAME_STAGE_LIMITS[id]);
     if (stars !== undefined && Number.isFinite(stars)) {
       const key = String(stage);
       const award = Math.min(3, Math.max(1, Math.trunc(stars)));

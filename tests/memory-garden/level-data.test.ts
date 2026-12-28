@@ -3,6 +3,7 @@ import {
   getMemoryGardenLevel,
   getMemoryPairCount,
   MEMORY_AUDIT_STAGE_COUNT,
+  MEMORY_MAX_STAGE,
   MEMORY_STAGE_RAMP_END,
   MEMORY_SYMBOLS,
   validateMemoryGardenLevel,
@@ -45,6 +46,12 @@ describe('Memory Garden stage data', () => {
       signatures.add(first.cards.map(card => `${card.pairId}:${card.symbol}`).join('|'));
     }
     expect(signatures.size).toBe(MEMORY_AUDIT_STAGE_COUNT);
+  });
+
+  it('supports the documented maximum and rejects stages beyond it', () => {
+    expect(getMemoryGardenLevel(MEMORY_MAX_STAGE).id).toBe(MEMORY_MAX_STAGE);
+    expect(() => getMemoryGardenLevel(MEMORY_MAX_STAGE + 1)).toThrow();
+    expect(() => getMemoryPairCount(MEMORY_MAX_STAGE + 1)).toThrow();
   });
 
   it('rejects invalid stage numbers', () => {

@@ -52,8 +52,8 @@ npm run build
 ## آخر حالة تحقق مؤكدة — 28 ديسمبر 2026
 
 - سجل التطوير الحالي موضح في Git history على `develop`؛ راجع روابط الخريطة أعلاه ونتيجة CI المطابقة لنفس SHA قبل اعتماد أي APK.
-- Web/Test #218: **116 اختبارًا ناجحًا عبر 27 ملف اختبار**، مع نجاح TypeScript وVite build.
-- Android #38: نجح بناء Debug APK على commit التطبيق `3b50581f791af76e9ad1ff61a9c952c53e8a938b` ورفع `shawarma-debug-apk` بحجم **7,365,613 بايت**.
+- Web/Test على commit `52352f0f415a2e3012f6957af7529cdfaece9789`: **155 اختبارًا ناجحًا عبر 33 ملف اختبار**، مع نجاح TypeScript وVite build.
+- Android Debug APK السابق المؤكد بُني على commit `61bcbce2bf0829fc9a888dec320199c3a9857cca` ورفع `shawarma-debug-apk` بحجم **7,384,520 بايت**. بناء Android على SHA الأحدث كان قيد التنفيذ عند آخر تحديث.
 - بدأت معالجة المرحلة A: حدود التقدم، والتحقق من جلسات Ball Sort وArrow Puzzle، واستعادة إيماءات الأسهم بعد إلغاء اللمس المتعدد.
 - تمت مراجعة بيانات 100 مرحلة Ball Sort، و100 ترتيب مولّد Memory Garden، و20 لوحة Arrow Puzzle، و20 تحدي Art Studio واختبارها آليًا.
 

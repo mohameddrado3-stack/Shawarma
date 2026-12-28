@@ -4,13 +4,17 @@
 
 | اللعبة | مجلد البيانات | المحتوى |
 |---|---|---|
-| Art Studio | `art-studio/levels/challenges.ts` | 20 تحدي رسم متدرج + رسم حر |
+| Art Studio | `art-studio/levels/challenges.ts` | 20 تحدي رسم متدرج + رسم حر؛ أدوات الرسم في ملفات `art-studio/` |
 | Ball Sort | `ball-sort/levels/levels.json` | 100 مرحلة ثابتة مع حلول محفوظة |
 | Memory Garden | `memory-garden/levels/levels.ts` | توليد حتمي للبطاقات وتدرج 18 مرحلة أساسية |
 | Arrow Puzzle | `arrow-puzzle/levels/levels.ts` | 20 مرحلة في خمس عائلات × أربع تدويرات |
 
 ## ملفات تشغيل الألعاب
-- `art-studio/art-studio.ts`
+- `art-studio/art-studio.ts` — الواجهة، استيراد الصور، النص، والربط بين الأدوات.
+- `art-studio/drawing-engine.ts` — الرسم والفرش والأشكال والتدرّج والملء.
+- `art-studio/brush-tools.ts` — الفرش، ضغط القلم الإلكتروني، وتثبيت الخط.
+- `art-studio/history.ts` و`art-studio/flood-fill.worker.ts` — سجل تراجع بمناطق متغيرة وملء في Worker.
+- `art-studio/image-import.ts` — تحجيم الصور والتحقق من مدخلات الاستيراد.
 - `ball-sort/ball-sort.ts`
 - `memory-garden/memory-garden.ts`
 - `arrow-puzzle/arrow-puzzle.ts`

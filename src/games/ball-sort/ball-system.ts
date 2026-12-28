@@ -7,7 +7,19 @@ export function ballColor(colorId: number): string {
   return BALL_GLOSS[colorId] ?? '#d9d9e6';
 }
 
+export interface BallScreenPoint {
+  left: number;
+  top: number;
+}
+
+export function getBallArrivalTranslation(
+  source: BallScreenPoint,
+  target: BallScreenPoint
+): { x: number; y: number } {
+  return { x: target.left - source.left, y: target.top - source.top };
+}
+
 export function ballMarkup(colorId: number, index: number): string {
   const color = ballColor(colorId);
-  return `<span class="sort-ball" style="--ball-color:${color};--ball-index:${index}" aria-hidden="true"><i></i></span>`;
+  return `<span class="sort-ball" data-ball-position="${index}" style="--ball-color:${color};--ball-index:${index}" aria-hidden="true"><i></i></span>`;
 }

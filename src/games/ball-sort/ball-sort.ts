@@ -23,6 +23,10 @@ export class BallSortGame {
   private readonly undoStack = new UndoSystem();
   private selectedTube: number | null = null;
   private disposed = false;
+  private isAnimating = false;
+  private moveAnimationTimer: number | null = null;
+  private activeBallAnimation: Animation | null = null;
+  private flightBall: HTMLElement | null = null;
   private feedbackMessage = 'اختاري أنبوبة فيها كرة، وبعدها اختاري المكان اللي هتنقلي له الكرة.';
 
   constructor(
@@ -52,6 +56,7 @@ export class BallSortGame {
   }
 
   destroy(): void {
+    this.clearMoveAnimation();
     this.persist();
     this.disposed = true;
   }
@@ -92,16 +97,16 @@ export class BallSortGame {
         </section>
 
         <section class="ball-sort-tools">
-          <button type="button" class="ball-tool-button" data-ball-hint ${this.session.hintsRemaining <= 0 || this.session.complete ? 'disabled' : ''}>
+          <button type="button" class="ball-tool-button" data-ball-hint ${this.session.hintsRemaining <= 0 || this.session.complete || this.isAnimating ? 'disabled' : ''}>
             <span class="ball-tool-icon">✦</span><span>تلميح</span><b>${this.session.hintsRemaining}</b>
           </button>
-          <button type="button" class="ball-tool-button" data-ball-undo ${this.session.undosRemaining <= 0 || !this.undoStack.length || this.session.complete ? 'disabled' : ''}>
+          <button type="button" class="ball-tool-button" data-ball-undo ${this.session.undosRemaining <= 0 || !this.undoStack.length || this.session.complete || this.isAnimating ? 'disabled' : ''}>
             <span class="ball-tool-icon">↶</span><span>تراجع</span><b>${this.session.undosRemaining}</b>
           </button>
-          <button type="button" class="ball-tool-button" data-ball-extra ${this.session.extraTubeRemaining <= 0 || this.session.complete ? 'disabled' : ''}>
+          <button type="button" class="ball-tool-button" data-ball-extra ${this.session.extraTubeRemaining <= 0 || this.session.complete || this.isAnimating ? 'disabled' : ''}>
             <span class="ball-tool-icon">＋</span><span>أنبوبة</span><b>${this.session.extraTubeRemaining}</b>
           </button>
-          <button type="button" class="ball-tool-button ball-restart" data-ball-restart ${this.session.complete ? 'disabled' : ''}>
+          <button type="button" class="ball-tool-button ball-restart" data-ball-restart ${this.session.complete || this.isAnimating ? 'disabled' : ''}>
             <span class="ball-tool-icon">⟳</span><span>إعادة</span><b>مجاني</b>
           </button>
         </section>
@@ -118,7 +123,7 @@ export class BallSortGame {
     const complete = isCompleteTube(tube, this.level.capacity);
     const balls = tube.map((color, position) => ballMarkup(color, position)).join('');
     const colorName = tube.length ? `لون ${tube[tube.length - 1]! + 1}` : 'فاضية';
-    return `<button type="button" class="ball-tube ${selected ? 'is-selected' : ''} ${complete ? 'is-complete' : ''} ${tube.length ? '' : 'is-empty'}" data-tube-index="${index}" aria-label="أنبوبة ${index + 1}، ${colorName}">
+    return `<button type="button" class="ball-tube ${selected ? 'is-selected' : ''} ${complete ? 'is-complete' : ''} ${tube.length ? '' : 'is-empty'}" data-tube-index="${index}" aria-label="أنبوبة ${index + 1}، ${colorName}" ${this.isAnimating ? 'disabled' : ''}>
       <span class="tube-neck"></span>
       <span class="tube-glass"><span class="tube-balls">${balls}</span><i class="tube-shine"></i></span>
       <span class="tube-base"></span>
@@ -164,7 +169,7 @@ export class BallSortGame {
   }
 
   private selectTube(index: number): void {
-    if (this.session.complete || !Number.isInteger(index) || index < 0 || index >= this.session.tubes.length) return;
+    if (this.isAnimating || this.session.complete || !Number.isInteger(index) || index < 0 || index >= this.session.tubes.length) return;
     if (this.selectedTube === null) {
       if (!this.session.tubes[index]!.length) {
         this.feedback('اختاري أنبوبة فيها كرة الأول.');
@@ -190,6 +195,7 @@ export class BallSortGame {
   }
 
   private move(from: number, to: number): boolean {
+    if (this.isAnimating || this.session.complete || this.disposed) return false;
     const validation = validateBallMove(this.session.tubes, from, to, this.level.capacity);
     if (!validation.valid) {
       const messages: Record<typeof validation.reason, string> = {
@@ -204,36 +210,44 @@ export class BallSortGame {
       return false;
     }
 
+    const sourceTube = this.root.querySelector<HTMLElement>(`[data-tube-index="${from}"]`);
+    const sourceBall = sourceTube?.querySelector<HTMLElement>(`.sort-ball[data-ball-position="${this.session.tubes[from]!.length - 1}"]`) ?? null;
+    const flight = sourceBall ? this.createFlightBall(sourceBall) : null;
     this.undoStack.push(this.session.tubes, this.session.movesCount);
     const applied = applyBallMove(this.session.tubes, from, to, this.level.capacity);
-    if (!applied) return false;
+    if (!applied) {
+      flight?.element.remove();
+      return false;
+    }
     this.session.tubes = applied.state;
+    const targetPosition = applied.state[to]!.length - 1;
     this.session.movesCount++;
     this.selectedTube = null;
     this.feedbackMessage = 'نقلة صح! كمّلي تجميع كل لون لوحده.';
     audio.play('tap');
-    this.afterStateChange();
+    this.afterStateChange(flight, to, targetPosition);
     return true;
   }
 
   private useHint(): void {
-    if (this.session.complete || this.session.hintsRemaining <= 0) return;
+    if (this.isAnimating || this.session.complete || this.session.hintsRemaining <= 0) return;
     const move = findHintMove(this.session.tubes, this.level);
     if (!move) {
       this.feedback('مش لاقيين نقلة مضمونة من الوضع الحالي. جرّبي التراجع.');
       return;
     }
+    this.session.hintsRemaining--;
     if (this.move(move.from, move.to)) {
-      this.session.hintsRemaining--;
       audio.play('open');
       this.feedback('نفذنا نقلة صحيحة بالتلميح.');
       this.persist();
-      this.render();
+    } else {
+      this.session.hintsRemaining++;
     }
   }
 
   private useUndo(): void {
-    if (this.session.complete || this.session.undosRemaining <= 0) return;
+    if (this.isAnimating || this.session.complete || this.session.undosRemaining <= 0) return;
     const snapshot = this.undoStack.undo();
     if (!snapshot) {
       this.feedback('لسه مفيش نقلة نرجع عنها.');
@@ -249,7 +263,7 @@ export class BallSortGame {
   }
 
   private useExtraTube(): void {
-    if (this.session.complete || this.session.extraTubeRemaining <= 0) return;
+    if (this.isAnimating || this.session.complete || this.session.extraTubeRemaining <= 0) return;
     if (this.session.tubes.length >= this.level.colors + 3) return;
     this.session.tubes.push([]);
     this.session.extraTubeRemaining--;
@@ -260,7 +274,7 @@ export class BallSortGame {
   }
 
   private restart(): void {
-    if (this.session.complete) return;
+    if (this.isAnimating || this.session.complete) return;
     if (!window.confirm('نرجّع الكرات لبداية المرحلة؟ الأدوات اللي استخدمتيها مش هترجع.')) return;
     this.session.tubes = cloneTubeState(this.level.tubes);
     this.session.movesCount = 0;
@@ -273,15 +287,106 @@ export class BallSortGame {
     this.render();
   }
 
-  private afterStateChange(): void {
+  private afterStateChange(
+    flight: { element: HTMLElement; rect: DOMRect } | null,
+    targetTube: number,
+    targetPosition: number
+  ): void {
     if (isSolved(this.session.tubes, this.level.colors, this.level.capacity)) {
       this.session.complete = true;
       this.feedbackMessage = 'المرحلة اتكملت بنجاح!';
       progress.completeStage('ball-sort', this.level.id);
       audio.play('success');
     }
+    const reducedMotion = typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.isAnimating = Boolean(flight && !this.session.complete && !reducedMotion);
     this.persist();
     this.render();
+    if (!flight) return;
+    if (!this.isAnimating) {
+      flight.element.remove();
+      return;
+    }
+    this.animateFlightBall(flight, targetTube, targetPosition);
+  }
+
+  private createFlightBall(source: HTMLElement): { element: HTMLElement; rect: DOMRect } | null {
+    const rect = source.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0 || typeof document === 'undefined') return null;
+    const element = source.cloneNode(true) as HTMLElement;
+    element.classList.remove('is-arriving');
+    element.classList.add('sort-ball-flight');
+    element.style.position = 'fixed';
+    element.style.left = `${rect.left}px`;
+    element.style.top = `${rect.top}px`;
+    element.style.width = `${rect.width}px`;
+    element.style.height = `${rect.height}px`;
+    element.style.margin = '0';
+    element.style.zIndex = '10000';
+    element.style.pointerEvents = 'none';
+    element.style.animation = 'none';
+    element.style.transform = 'none';
+    document.body.append(element);
+    this.flightBall = element;
+    return { element, rect };
+  }
+
+  private animateFlightBall(
+    flight: { element: HTMLElement; rect: DOMRect },
+    targetTube: number,
+    targetPosition: number
+  ): void {
+    const destination = this.root.querySelector<HTMLElement>(
+      `[data-tube-index="${targetTube}"] .sort-ball[data-ball-position="${targetPosition}"]`
+    );
+    if (!destination) {
+      flight.element.remove();
+      this.finishMoveAnimation();
+      return;
+    }
+    const targetRect = destination.getBoundingClientRect();
+    const deltaX = targetRect.left - flight.rect.left;
+    const deltaY = targetRect.top - flight.rect.top;
+    if (typeof flight.element.animate === 'function') {
+      this.activeBallAnimation = flight.element.animate(
+        [
+          { transform: 'translate(0, 0) scale(1.06)', opacity: 1 },
+          { transform: `translate(${deltaX}px, ${deltaY}px) scale(.9)`, opacity: .45 }
+        ],
+        { duration: 340, easing: 'cubic-bezier(.22,.78,.24,1)', fill: 'forwards' }
+      );
+      this.activeBallAnimation.onfinish = () => this.finishMoveAnimation();
+    } else {
+      flight.element.style.transition = 'transform 340ms cubic-bezier(.22,.78,.24,1), opacity 340ms ease';
+      requestAnimationFrame(() => {
+        flight.element.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(.9)`;
+        flight.element.style.opacity = '.45';
+      });
+    }
+    this.moveAnimationTimer = window.setTimeout(() => this.finishMoveAnimation(), 460);
+  }
+
+  private finishMoveAnimation(): void {
+    if (!this.isAnimating) return;
+    if (this.moveAnimationTimer !== null) window.clearTimeout(this.moveAnimationTimer);
+    this.moveAnimationTimer = null;
+    this.activeBallAnimation?.cancel();
+    this.activeBallAnimation = null;
+    this.flightBall?.remove();
+    this.flightBall = null;
+    this.isAnimating = false;
+    if (!this.disposed) this.render();
+  }
+
+  private clearMoveAnimation(): void {
+    if (this.moveAnimationTimer !== null) window.clearTimeout(this.moveAnimationTimer);
+    this.moveAnimationTimer = null;
+    this.activeBallAnimation?.cancel();
+    this.activeBallAnimation = null;
+    this.flightBall?.remove();
+    this.flightBall = null;
+    this.isAnimating = false;
   }
 
   private feedback(message: string): void {

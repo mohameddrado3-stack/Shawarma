@@ -113,8 +113,8 @@ export class ArrowPuzzleGame {
       </section>
       <div class="arrow-instructions">اسحبي بإصبعك لتحريك اللوحة، واستخدمي إصبعين للتكبير والتصغير.</div>
       <section class="arrow-tools" aria-label="أدوات المرحلة">
-        <button type="button" class="arrow-tool" data-arrow-hint ${this.session.hintsRemaining<=0||this.session.complete||this.session.hearts===0||this.isAnimating?'disabled':''}>${HINT_ICON}<span>تلميح</span><b>${this.session.hintsRemaining}</b></button>
-        <button type="button" class="arrow-tool" data-arrow-undo ${this.session.undosRemaining<=0||this.session.history.length===0||this.session.complete||this.session.hearts===0||this.isAnimating?'disabled':''}>${UNDO_ICON}<span>تراجع</span><b>${this.session.undosRemaining}</b></button>
+        <button type="button" class="arrow-tool" data-arrow-hint ${this.paused||this.disposed||this.session.hintsRemaining<=0||this.paused||this.disposed||this.session.complete||this.session.hearts===0||this.isAnimating?'disabled':''}>${HINT_ICON}<span>تلميح</span><b>${this.session.hintsRemaining}</b></button>
+        <button type="button" class="arrow-tool" data-arrow-undo ${this.paused||this.disposed||this.session.undosRemaining<=0||this.session.history.length===0||this.session.complete||this.session.hearts===0||this.isAnimating?'disabled':''}>${UNDO_ICON}<span>تراجع</span><b>${this.session.undosRemaining}</b></button>
         <button type="button" class="arrow-tool arrow-tool-reset" data-arrow-reset ${this.session.complete||this.session.hearts===0||this.isAnimating?'disabled':''}>${RESET_ICON}<span>إعادة</span><b>مجاني</b></button>
       </section>
       <p class="arrow-feedback" id="arrow-feedback" aria-live="polite">${this.feedbackText}</p>
@@ -206,6 +206,7 @@ export class ArrowPuzzleGame {
   }
 
   private beginExit(arrowId:number):void{
+    if(this.paused||this.disposed||this.isAnimating)return;
     const movement=getArrowMovement(this.level,arrowId);
     const element=this.root.querySelector<SVGGElement>(`.arrow-piece[data-arrow-id="${arrowId}"]`);
     if(!movement||!element)return;
@@ -238,11 +239,11 @@ export class ArrowPuzzleGame {
       this.session.removedArrowIds.push(id);
       this.session.history.push(id);
     }
-    audio.play('open');
+    if(!this.paused)audio.play('open');
     if(this.engine.isComplete(this.session.removedArrowIds)){
       this.session.complete=true;
       progress.completeStage('arrow-puzzle',this.level.id,this.session.hearts);
-      audio.play('success');
+      if(!this.paused)audio.play('success');
       this.feedbackText='أحسنتي! كل المسارات بقت فاضية.';
     }else{
       this.feedbackText='السهم خرج بنجاح. شوفي المسار اللي اتفتح بعده.';
@@ -251,7 +252,7 @@ export class ArrowPuzzleGame {
   }
 
   private useHint():void{
-    if(this.session.complete||this.session.hearts===0||this.session.hintsRemaining<=0||this.isAnimating||this.hintTimer!==null)return;
+    if(this.paused||this.disposed||this.session.complete||this.session.hearts===0||this.session.hintsRemaining<=0||this.isAnimating||this.hintTimer!==null)return;
     const id=chooseArrowHint(this.level,this.session.removedArrowIds);
     if(id===null){this.feedbackText='مفيش سهم متاح للخروج دلوقتي.';this.render();return;}
     this.session.hintsRemaining--;
@@ -264,14 +265,14 @@ export class ArrowPuzzleGame {
   }
 
   private useUndo():void{
-    if(this.session.complete||this.session.hearts===0||this.isAnimating||this.session.undosRemaining<=0||this.session.history.length===0)return;
+    if(this.paused||this.disposed||this.session.complete||this.session.hearts===0||this.isAnimating||this.session.undosRemaining<=0||this.session.history.length===0)return;
     this.session=undoLastArrow(this.session);
     this.feedbackText='رجّعنا آخر سهم. القلوب والأدوات اللي استخدمتيها زي ما هي.';
     audio.play('tap');this.persist();this.render();
   }
 
   private resetBoard():void{
-    if(this.session.complete||this.session.hearts===0||this.isAnimating)return;
+    if(this.paused||this.disposed||this.session.complete||this.session.hearts===0||this.isAnimating)return;
     this.clearHint();
     this.session=resetArrowBoard(this.session);
     this.feedbackText='اللوحة رجعت زي البداية، من غير ما نرجّع القلوب أو الأدوات.';
@@ -279,7 +280,7 @@ export class ArrowPuzzleGame {
   }
 
   private retryStage():void{
-    if(this.session.hearts!==0)return;
+    if(this.paused||this.disposed||this.session.hearts!==0)return;
     this.clearHint();this.clearBlockedFeedback();
     this.session=createArrowSession(this.level);
     this.feedbackText='ابدئي من جديد. اختاري السهم اللي طريقه مفتوح.';

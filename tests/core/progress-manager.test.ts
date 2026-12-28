@@ -63,7 +63,7 @@ describe('ProgressManager', () => {
 
     snapshot.completedStages.push(999);
     snapshot.bestStars['4'] = 1;
-    expect(restored.getGame('memory-garden').completedStages).toEqual([4]);
+    expect(restored.getGame('memory-garden').completedStages).toEqual([1, 2, 3, 4]);
     expect(restored.getGame('memory-garden').bestStars['4']).toBe(3);
   });
 

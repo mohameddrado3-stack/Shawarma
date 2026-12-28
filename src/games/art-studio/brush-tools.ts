@@ -20,7 +20,8 @@ export function defaultBrushSettings(): BrushSettings {
     tool: 'pencil',
     color: '#303044',
     size: 5,
-    opacity: 1
+    opacity: 1,
+    stabilization: 0.25
   };
 }
 
@@ -39,6 +40,25 @@ export function createBrushStyle(settings: BrushSettings): BrushStyle {
   }
 }
 
+export function smoothStrokePoint(previous: ArtPoint, next: ArtPoint, stabilization = 0): ArtPoint {
+  const amount = Number.isFinite(stabilization) ? Math.min(1, Math.max(0, stabilization)) : 0;
+  const response = 1 - amount * 0.72;
+  const point: ArtPoint = {
+    x: previous.x + (next.x - previous.x) * response,
+    y: previous.y + (next.y - previous.y) * response
+  };
+  if (next.pressure !== undefined && Number.isFinite(next.pressure)) {
+    point.pressure = Math.min(1, Math.max(0, next.pressure));
+  }
+  return point;
+}
+
+export function getPressureWidth(baseWidth: number, pressure: number): number {
+  const safeWidth = Number.isFinite(baseWidth) ? Math.max(0, baseWidth) : 0;
+  const safePressure = Number.isFinite(pressure) ? Math.min(1, Math.max(0, pressure)) : 0.5;
+  return safeWidth * (0.25 + safePressure * 1.25);
+}
+
 export function normalizeBrushSettings(settings: Partial<BrushSettings>): BrushSettings {
   const fallback = defaultBrushSettings();
   const validTools: BrushTool[] = ['pencil', 'soft-brush', 'thick-brush', 'eraser'];
@@ -50,6 +70,9 @@ export function normalizeBrushSettings(settings: Partial<BrushSettings>): BrushS
       : fallback.size,
     opacity: typeof settings.opacity === 'number' && Number.isFinite(settings.opacity)
       ? Math.min(1, Math.max(0, settings.opacity))
-      : fallback.opacity
+      : fallback.opacity,
+    stabilization: typeof settings.stabilization === 'number' && Number.isFinite(settings.stabilization)
+      ? Math.min(1, Math.max(0, settings.stabilization))
+      : fallback.stabilization
   };
 }

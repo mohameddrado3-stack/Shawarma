@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   createBrushStyle,
   defaultBrushSettings,
-  normalizeBrushSettings
+  getPressureWidth,
+  normalizeBrushSettings,
+  smoothStrokePoint
 } from '../../src/games/art-studio/brush-tools';
 
 describe('Art Studio brush tools', () => {
@@ -11,7 +13,8 @@ describe('Art Studio brush tools', () => {
       tool: 'pencil',
       color: '#303044',
       size: 5,
-      opacity: 1
+      opacity: 1,
+      stabilization: 0.25
     });
   });
 
@@ -41,6 +44,22 @@ describe('Art Studio brush tools', () => {
     });
   });
 
+  it('smooths jitter while retaining the stylus pressure value', () => {
+    expect(smoothStrokePoint({ x: 10, y: 20 }, { x: 30, y: 40, pressure: 0.8 }, 0.5))
+      .toEqual({ x: 22.8, y: 32.8, pressure: 0.8 });
+    expect(smoothStrokePoint({ x: 0, y: 0 }, { x: 10, y: 10 }, -1))
+      .toEqual({ x: 10, y: 10 });
+    expect(smoothStrokePoint({ x: 0, y: 0 }, { x: 10, y: 10 }, 5))
+      .toEqual({ x: 2.8, y: 2.8 });
+  });
+
+  it('maps stylus pressure to a safe variable brush width', () => {
+    expect(getPressureWidth(10, 0)).toBe(2.5);
+    expect(getPressureWidth(10, 0.5)).toBe(8.75);
+    expect(getPressureWidth(10, 1)).toBe(15);
+    expect(getPressureWidth(10, 4)).toBe(15);
+  });
+
   it('keeps a valid color and clamps brush size and opacity', () => {
     expect(normalizeBrushSettings({
       tool: 'soft-brush',
@@ -51,7 +70,8 @@ describe('Art Studio brush tools', () => {
       tool: 'soft-brush',
       color: '#aabbcc',
       size: 1,
-      opacity: 1
+      opacity: 1,
+      stabilization: 0.25
     });
   });
 });

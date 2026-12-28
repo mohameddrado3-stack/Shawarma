@@ -1,13 +1,13 @@
 import { createBrushStyle } from './brush-tools';
 import { hexToRgba, sampleCanvasColor } from './color-picker';
-import { canvasToBlob, LayersManager } from './layers-manager';
+import { LayersManager } from './layers-manager';
+import { clampPixelRect, getPixelRectFromPoints, trimLayerHistories, type LayerHistory, type PixelRect, type PixelSnapshot } from './history';
 import type { ArtPoint, ArtTool, BrushSettings, ShapeTool } from './types';
 
 interface StrokeGesture {
   layerId: string;
   points: ArtPoint[];
   settings: BrushSettings;
-  snapshot: Promise<Blob>;
 }
 interface ShapeGesture {
   layerId: string;
@@ -17,17 +17,6 @@ interface ShapeGesture {
   tool: ShapeTool;
   snapshot: Promise<Blob>;
 }
-interface HistoryEntry {
-  blob: Blob;
-  sequence: number;
-}
-interface LayerHistory {
-  undo: HistoryEntry[];
-  redo: HistoryEntry[];
-}
-
-const MAX_HISTORY_ENTRIES = 40;
-const MAX_HISTORY_BYTES = 32 * 1024 * 1024;
 const FILL_TOLERANCE = 26;
 
 export class DrawingEngine {
@@ -71,8 +60,7 @@ export class DrawingEngine {
     this.stroke = {
       layerId: layer.id,
       points: [this.clampPoint(point)],
-      settings: { ...settings },
-      snapshot: this.captureSnapshot(layer.canvas)
+      settings: { ...settings }
     };
     this.schedulePreview('stroke');
   }
@@ -98,7 +86,15 @@ export class DrawingEngine {
       if (!layer) return false;
       const context = layer.canvas.getContext('2d');
       if (!context) return false;
-      const snapshot = await gesture.snapshot;
+      const style = createBrushStyle(gesture.settings);
+      const bounds = getPixelRectFromPoints(
+        gesture.points,
+        style.width / 2 + style.shadowBlur * 2 + 3,
+        layer.canvas.width,
+        layer.canvas.height
+      );
+      const snapshot = bounds ? this.captureRegion(layer.canvas, bounds) : null;
+      if (!snapshot) return false;
       this.pushUndo(gesture.layerId, snapshot);
       this.drawStroke(context, gesture.points, gesture.settings);
       this.render();
@@ -117,8 +113,7 @@ export class DrawingEngine {
       start: point,
       end: point,
       settings: { ...settings },
-      tool,
-      snapshot: this.captureSnapshot(layer.canvas)
+      tool
     };
     this.schedulePreview('shape');
   }
@@ -140,7 +135,15 @@ export class DrawingEngine {
       const layer = this.layers.getLayer(gesture.layerId);
       const context = layer?.canvas.getContext('2d');
       if (!layer || !context) return false;
-      const snapshot = await gesture.snapshot;
+      const style = createBrushStyle({ ...gesture.settings, tool: 'pencil' });
+      const bounds = getPixelRectFromPoints(
+        [gesture.start, gesture.end],
+        style.width / 2 + 3,
+        layer.canvas.width,
+        layer.canvas.height
+      );
+      const snapshot = bounds ? this.captureRegion(layer.canvas, bounds) : null;
+      if (!snapshot) return false;
       this.pushUndo(gesture.layerId, snapshot);
       this.drawShape(context, gesture.tool, gesture.start, gesture.end, gesture.settings);
       this.render();
@@ -164,10 +167,12 @@ export class DrawingEngine {
     if (!context) return false;
     this.committing = true;
     try {
-      const snapshot = this.captureSnapshot(layer.canvas);
-      const changed = this.floodFill(context, point, color, opacity, tolerance);
-      if (!changed) return false;
-      this.pushUndo(layer.id, await snapshot);
+      const result = this.floodFill(context, point, color, opacity, tolerance);
+      if (!result) return false;
+      const snapshot = this.captureRegion(layer.canvas, result.bounds);
+      if (!snapshot) return false;
+      this.pushUndo(layer.id, snapshot);
+      context.putImageData(result.image, 0, 0);
       this.render();
       return true;
     } finally {
@@ -182,7 +187,10 @@ export class DrawingEngine {
     if (!context) return;
     this.committing = true;
     try {
-      const snapshot = await this.captureSnapshot(layer.canvas);
+      const snapshot = this.captureRegion(layer.canvas, {
+        x: 0, y: 0, width: layer.canvas.width, height: layer.canvas.height
+      });
+      if (!snapshot) return;
       this.pushUndo(layer.id, snapshot);
       context.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
       this.render();
@@ -199,8 +207,13 @@ export class DrawingEngine {
     if (!previous) return false;
     this.committing = true;
     try {
-      this.pushHistoryEntry(history.redo, await this.captureSnapshot(layer.canvas));
-      await this.restoreSnapshot(layer.canvas, previous.blob);
+      const current = this.captureRegion(layer.canvas, previous);
+      if (!current) {
+        history.undo.push(previous);
+        return false;
+      }
+      this.pushHistoryEntry(history.redo, current);
+      this.restoreSnapshot(layer.canvas, previous);
       this.render();
       return true;
     } finally {
@@ -216,8 +229,13 @@ export class DrawingEngine {
     if (!next) return false;
     this.committing = true;
     try {
-      this.pushHistoryEntry(history.undo, await this.captureSnapshot(layer.canvas));
-      await this.restoreSnapshot(layer.canvas, next.blob);
+      const current = this.captureRegion(layer.canvas, next);
+      if (!current) {
+        history.redo.push(next);
+        return false;
+      }
+      this.pushHistoryEntry(history.undo, current);
+      this.restoreSnapshot(layer.canvas, next);
       this.render();
       return true;
     } finally {
@@ -362,7 +380,7 @@ export class DrawingEngine {
     hexColor: string,
     opacity: number,
     tolerance: number
-  ): boolean {
+  ): { image: ImageData; bounds: PixelRect } | null {
     const width = context.canvas.width;
     const height = context.canvas.height;
     const x = Math.floor(point.x);
@@ -412,6 +430,10 @@ export class DrawingEngine {
 
     enqueue(y * width + x);
     let changed = 0;
+    let minX = width;
+    let minY = height;
+    let maxX = -1;
+    let maxY = -1;
     while (readIndex < writeIndex) {
       const pixelIndex = queue[readIndex++]!;
       const offset = pixelIndex * 4;
@@ -423,69 +445,48 @@ export class DrawingEngine {
 
       const px = pixelIndex % width;
       const py = Math.floor(pixelIndex / width);
+      minX = Math.min(minX, px);
+      minY = Math.min(minY, py);
+      maxX = Math.max(maxX, px);
+      maxY = Math.max(maxY, py);
       if (px > 0) enqueue(pixelIndex - 1);
       if (px < width - 1) enqueue(pixelIndex + 1);
       if (py > 0) enqueue(pixelIndex - width);
       if (py < height - 1) enqueue(pixelIndex + width);
     }
 
-    if (changed === 0) return false;
-    context.putImageData(image, 0, 0);
-    return true;
+    if (changed === 0 || maxX < minX || maxY < minY) return null;
+    return {
+      image,
+      bounds: { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 }
+    };
   }
 
-  private captureSnapshot(canvas: HTMLCanvasElement): Promise<Blob> {
-    // Undo/redo must be lossless; re-compressing WebP snapshots would soften
-    // edges and accumulate artifacts after repeated undo/redo cycles.
-    return canvasToBlob(canvas, 'image/png');
-  }
-
-  private async restoreSnapshot(canvas: HTMLCanvasElement, blob: Blob): Promise<void> {
-    const bitmap = await createImageBitmap(blob);
+  private captureRegion(canvas: HTMLCanvasElement, rect: PixelRect): PixelSnapshot | null {
     const context = canvas.getContext('2d');
-    if (!context) {
-      bitmap.close();
-      throw new Error('تعذر استرجاع الطبقة');
-    }
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
+    const bounds = clampPixelRect(rect, canvas.width, canvas.height);
+    if (!context || !bounds) return null;
+    const image = context.getImageData(bounds.x, bounds.y, bounds.width, bounds.height);
+    return { ...bounds, data: new Uint8ClampedArray(image.data), sequence: ++this.historySequence };
   }
 
-  private pushUndo(layerId: string, snapshot: Blob): void {
+  private restoreSnapshot(canvas: HTMLCanvasElement, snapshot: PixelSnapshot): void {
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('تعذر استرجاع الطبقة');
+    const image = context.createImageData(snapshot.width, snapshot.height);
+    image.data.set(snapshot.data);
+    context.putImageData(image, snapshot.x, snapshot.y);
+  }
+
+  private pushUndo(layerId: string, snapshot: PixelSnapshot): void {
     const history = this.historyFor(layerId);
     history.redo = [];
     this.pushHistoryEntry(history.undo, snapshot);
   }
 
-  private pushHistoryEntry(target: HistoryEntry[], blob: Blob): void {
-    if (blob.size > MAX_HISTORY_BYTES) return;
-    target.push({ blob, sequence: ++this.historySequence });
-    this.trimHistoryBudget();
-  }
-
-  private trimHistoryBudget(): void {
-    const entries = (): Array<{ stack: HistoryEntry[]; index: number; sequence: number }> => {
-      const result: Array<{ stack: HistoryEntry[]; index: number; sequence: number }> = [];
-      for (const history of this.histories.values()) {
-        for (const stack of [history.undo, history.redo]) {
-          stack.forEach((entry, index) => result.push({ stack, index, sequence: entry.sequence }));
-        }
-      }
-      return result;
-    };
-
-    let current = entries();
-    const count = (): number => current.length;
-    const bytes = (): number => current.reduce((sum, item) => sum + item.stack[item.index]!.blob.size, 0);
-    while (count() > MAX_HISTORY_ENTRIES || bytes() > MAX_HISTORY_BYTES) {
-      const oldest = current.reduce((previous, item) =>
-        item.sequence < previous.sequence ? item : previous
-      );
-      oldest.stack.splice(oldest.index, 1);
-      current = entries();
-      if (current.length === 0) break;
-    }
+  private pushHistoryEntry(target: PixelSnapshot[], snapshot: PixelSnapshot): void {
+    target.push(snapshot);
+    trimLayerHistories(this.histories);
   }
 
   private historyFor(layerId: string): LayerHistory {

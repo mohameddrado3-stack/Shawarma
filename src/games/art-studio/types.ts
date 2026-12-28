@@ -15,12 +15,14 @@ export type ShapeTool = Extract<ArtTool, 'line' | 'rectangle' | 'ellipse'>;
 export interface ArtPoint {
   x: number;
   y: number;
+  pressure?: number;
 }
 
 export interface BrushSettings {
   color: string;
   size: number;
   opacity: number;
+  stabilization?: number;
   tool: BrushTool;
 }
 

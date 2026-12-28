@@ -155,3 +155,8 @@
 .art-challenge-check-item{display:flex;align-items:flex-start;gap:7px;color:#bfc1d2;font-size:9px;line-height:1.6}
 .art-challenge-check-item input{width:14px;height:14px;flex:none;margin:1px 0 0;accent-color:#82d5cf}
 .art-active-challenge button:disabled{opacity:.4;cursor:not-allowed}
+
+.art-stabilizer-row{display:grid;grid-template-columns:1fr;gap:5px;padding:0 2px;color:#aeb0c4;font-size:9px}
+.art-stabilizer-row>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.art-stabilizer-row output{color:var(--gold);font-variant-numeric:tabular-nums}
+.art-stabilizer-row input{width:100%;accent-color:var(--aqua)}

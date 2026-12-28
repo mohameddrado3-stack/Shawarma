@@ -129,6 +129,7 @@ export class ArtStudio {
               <label class="art-control-field art-range-field"><span>حجم الفرشاة <output id="art-size-output">${this.brush.size}</output></span><input type="range" id="art-size" min="1" max="96" value="${this.brush.size}" /></label>
               <label class="art-control-field art-range-field"><span>الشفافية <output id="art-opacity-output">${Math.round(this.brush.opacity * 100)}%</output></span><input type="range" id="art-opacity" min="5" max="100" value="${Math.round(this.brush.opacity * 100)}" /></label>
             </div>
+            <label class="art-stabilizer-row"><span>تثبيت الخط <output id="art-stabilization-output">${Math.round((this.brush.stabilization ?? 0) * 100)}%</output></span><input type="range" id="art-stabilization" min="0" max="100" value="${Math.round((this.brush.stabilization ?? 0) * 100)}" /></label>
             <div class="art-palette-row"><span>ألوان سريعة</span><div class="art-palette">${palette}</div></div>
             <div class="art-canvas-actions">
               <label class="art-preset-field"><span>مساحة الرسم</span><select id="art-canvas-preset"><option value="portrait">طولي</option><option value="square">مربع</option><option value="landscape">عرضي</option><option value="custom">مخصص</option></select></label>
@@ -387,6 +388,10 @@ export class ArtStudio {
       this.brush.opacity = Number((event.currentTarget as HTMLInputElement).value) / 100;
       this.setOutput('#art-opacity-output', `${Math.round(this.brush.opacity * 100)}%`);
     });
+    this.root.querySelector<HTMLInputElement>('#art-stabilization')?.addEventListener('input', event => {
+      this.brush.stabilization = Number((event.currentTarget as HTMLInputElement).value) / 100;
+      this.setOutput('#art-stabilization-output', `${Math.round(this.brush.stabilization * 100)}%`);
+    });
 
     this.root.querySelector('#art-undo')?.addEventListener('click', () => void this.runHistory('undo'));
     this.root.querySelector('#art-redo')?.addEventListener('click', () => void this.runHistory('redo'));
@@ -463,9 +468,13 @@ export class ArtStudio {
 
   private readonly onPointerMove = (event: PointerEvent): void => {
     if (this.activePointerId !== event.pointerId || this.suppressDrawing || !this.engine || this.controls?.pointerCount !== 1) return;
-    const point = this.canvasPoint(event);
-    if (this.activeGesture === 'shape') this.engine.updateShape(point);
-    else if (this.activeGesture === 'stroke') this.engine.appendStroke(point);
+    const samples = event.getCoalescedEvents?.() ?? [];
+    const events = samples.length ? samples : [event];
+    if (this.activeGesture === 'shape') {
+      this.engine.updateShape(this.canvasPoint(event));
+    } else if (this.activeGesture === 'stroke') {
+      for (const sample of events) this.engine.appendStroke(this.canvasPoint(sample));
+    }
   };
 
   private readonly onPointerUp = (event: PointerEvent): void => {
@@ -478,6 +487,7 @@ export class ArtStudio {
     this.activePointerId = null;
     const gesture = this.activeGesture;
     this.activeGesture = null;
+    if (gesture === 'stroke') this.engine.appendStroke(this.canvasPoint(event));
     const finished = gesture === 'shape'
       ? this.engine.finishShape()
       : gesture === 'stroke'
@@ -507,10 +517,14 @@ export class ArtStudio {
     const canvas = this.root.querySelector<HTMLCanvasElement>('#art-preview');
     if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
-    return {
+    const point: ArtPoint = {
       x: (event.clientX - rect.left) * canvas.width / Math.max(1, rect.width),
       y: (event.clientY - rect.top) * canvas.height / Math.max(1, rect.height)
     };
+    if (event.pointerType === 'pen' && Number.isFinite(event.pressure) && event.pressure > 0) {
+      point.pressure = Math.min(1, Math.max(0, event.pressure));
+    }
+    return point;
   }
 
   private setColor(color: string): void {

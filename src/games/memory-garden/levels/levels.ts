@@ -7,6 +7,7 @@ export const MEMORY_SYMBOLS = [
 
 export const MEMORY_TOOL_USES = 2;
 export const MEMORY_STAGE_RAMP_END = 18;
+export const MEMORY_AUDIT_STAGE_COUNT = 100;
 
 function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
@@ -59,6 +60,9 @@ export function validateMemoryGardenLevel(level: MemoryGardenLevel): string[] {
   if (!Number.isInteger(level.pairCount) || level.pairCount < 4 || level.pairCount > 12) {
     errors.push('عدد الأزواج لازم يكون من 4 لـ 12.');
   }
+  if (!Number.isInteger(level.layoutVariant) || level.layoutVariant < 0 || level.layoutVariant > 3) {
+    errors.push('تخطيط البطاقات خارج القوالب المتاحة.');
+  }
   if (!Array.isArray(level.cards) || level.cards.length !== level.pairCount * 2) {
     errors.push('عدد البطاقات مش مطابق لعدد الأزواج.');
     return errors;
@@ -66,7 +70,9 @@ export function validateMemoryGardenLevel(level: MemoryGardenLevel): string[] {
 
   const ids = new Set<number>();
   const counts = new Map<number, number>();
-  const symbols = new Map<number, string>();
+  const symbolsByPair = new Map<number, string>();
+  const pairBySymbol = new Map<string, number>();
+
   for (const card of level.cards) {
     if (!Number.isSafeInteger(card.id) || card.id < 0 || ids.has(card.id)) errors.push('فيه رقم بطاقة مكرر أو غير صحيح.');
     ids.add(card.id);
@@ -75,14 +81,33 @@ export function validateMemoryGardenLevel(level: MemoryGardenLevel): string[] {
       continue;
     }
     counts.set(card.pairId, (counts.get(card.pairId) ?? 0) + 1);
-    const known = symbols.get(card.pairId);
-    if (known !== undefined && known !== card.symbol) errors.push('البطاقتين في الزوج لازم يكون ليهم نفس الرسم.');
-    symbols.set(card.pairId, card.symbol);
+    const knownSymbol = symbolsByPair.get(card.pairId);
+    if (knownSymbol !== undefined && knownSymbol !== card.symbol) errors.push('البطاقتين في الزوج لازم يكون ليهم نفس الرسم.');
+    symbolsByPair.set(card.pairId, card.symbol);
+    const knownPair = pairBySymbol.get(card.symbol);
+    if (knownPair !== undefined && knownPair !== card.pairId) errors.push('نفس الرسمة مستخدمة لأكتر من زوج.');
+    pairBySymbol.set(card.symbol, card.pairId);
     if (!(MEMORY_SYMBOLS as readonly string[]).includes(card.symbol)) errors.push('رمز بطاقة غير معروف.');
   }
 
   for (let pairId = 0; pairId < level.pairCount; pairId++) {
     if (counts.get(pairId) !== 2) errors.push(`الزوج ${pairId} لازم يظهر مرتين بالضبط.`);
+  }
+  return errors;
+}
+
+export function validateMemoryGardenStages(stageCount = MEMORY_AUDIT_STAGE_COUNT): string[] {
+  if (!Number.isSafeInteger(stageCount) || stageCount < 1 || stageCount > 10_000) {
+    throw new RangeError('عدد مراحل المراجعة خارج الحدود.');
+  }
+  const errors: string[] = [];
+  const layouts = new Set<string>();
+  for (let stage = 1; stage <= stageCount; stage++) {
+    const level = getMemoryGardenLevel(stage);
+    for (const issue of validateMemoryGardenLevel(level)) errors.push(`مرحلة ${stage}: ${issue}`);
+    const signature = level.cards.map(card => `${card.pairId}:${card.symbol}`).join('|');
+    if (layouts.has(signature)) errors.push(`ترتيب مكرر في المرحلة ${stage}.`);
+    layouts.add(signature);
   }
   return errors;
 }

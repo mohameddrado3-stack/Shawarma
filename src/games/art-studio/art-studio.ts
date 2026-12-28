@@ -211,7 +211,7 @@ export class ArtStudio {
 
     this.root.insertAdjacentHTML('beforeend', `<div class="art-challenge-overlay" data-art-challenge-overlay role="dialog" aria-modal="true" aria-label="تحديات الرسم">
       <section class="art-challenge-dialog">
-        <header><div><span class="art-eyebrow">20 تحدي متدرج</span><h2>رحلة الرسم</h2><p>اختاري تحديًا، ارسمي على راحتك، وبعدها سلّميه علشان تفتحي اللي بعده.</p></div>
+        <header><div><span class="art-eyebrow">20 تحدي متدرج</span><h2>رحلة الرسم</h2><p>اختاري تحديًا، وراجعي المعايير الثلاثة بنفسك أثناء الرسم. التقييم ذاتي، والتسليم بيفتح التحدي اللي بعده بعد حفظ تعديل جديد.</p></div>
           <button type="button" class="art-challenge-close" data-art-challenge-close aria-label="إغلاق">×</button>
         </header>
         <div class="art-challenge-list">${cards}</div>

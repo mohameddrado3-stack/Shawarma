@@ -40,19 +40,49 @@ export function validateArtStudioChallenges(challenges: readonly ArtChallenge[] 
   const errors: string[] = [];
   const ids = new Set<number>();
   const titles = new Set<string>();
+  const categories = new Set<string>();
   const allowedTools: ArtTool[] = ['pencil','soft-brush','thick-brush','eraser','fill','eyedropper','line','rectangle','ellipse'];
 
   for (const challenge of challenges) {
-    if (!Number.isSafeInteger(challenge.id) || challenge.id < 1 || challenge.id > 20 || ids.has(challenge.id)) errors.push('رقم تحدي مكرر أو غير صالح.');
+    if (!Number.isSafeInteger(challenge.id) || challenge.id < 1 || challenge.id > 20 || ids.has(challenge.id)) {
+      errors.push('رقم تحدي مكرر أو غير صالح.');
+    }
     ids.add(challenge.id);
-    if (!challenge.title.trim() || titles.has(challenge.title)) errors.push('عنوان تحدي فارغ أو مكرر.');
+    if (typeof challenge.title !== 'string' || !challenge.title.trim() || titles.has(challenge.title)) {
+      errors.push('عنوان تحدي فارغ أو مكرر.');
+    }
     titles.add(challenge.title);
-    if (!challenge.brief.trim() || challenge.checklist.length < 3) errors.push(`التحدي ${challenge.id} ناقص التعليمات أو معايير المراجعة.`);
-    if (challenge.tools.length === 0 || challenge.tools.some(tool => !allowedTools.includes(tool))) errors.push(`التحدي ${challenge.id} فيه أداة غير معروفة.`);
-    if (challenge.palette.length < 3 || challenge.palette.some(color => !/^#[0-9a-f]{6}$/i.test(color))) errors.push(`لوحة ألوان التحدي ${challenge.id} غير صالحة.`);
+    if (typeof challenge.category !== 'string' || !challenge.category.trim()) errors.push(`التحدي ${challenge.id} من غير تصنيف واضح.`);
+    else categories.add(challenge.category);
+    if (typeof challenge.brief !== 'string' || !challenge.brief.trim()) errors.push(`التحدي ${challenge.id} ناقص وصف المهمة.`);
+
+    const expectedDifficulty: ArtChallengeDifficulty = challenge.id <= 5 ? 'بداية' : challenge.id <= 13 ? 'متوسط' : 'متقدم';
+    if (challenge.difficulty !== expectedDifficulty) errors.push(`تدرج صعوبة التحدي ${challenge.id} مش متوافق مع ترتيب الرحلة.`);
+
+    const criteria = Array.isArray(challenge.checklist) ? challenge.checklist : [];
+    if (criteria.length < 3 || criteria.length > 5 ||
+        criteria.some(item => typeof item !== 'string' || !item.trim()) ||
+        new Set(criteria).size !== criteria.length) {
+      errors.push(`التحدي ${challenge.id} ناقص معايير مراجعة واضحة أو فيه تكرار.`);
+    }
+
+    if (challenge.tools.length === 0 || new Set(challenge.tools).size !== challenge.tools.length ||
+        challenge.tools.some(tool => !allowedTools.includes(tool))) {
+      errors.push(`التحدي ${challenge.id} فيه أداة غير معروفة أو مكررة.`);
+    }
+
+    if (challenge.palette.length < 3 || challenge.palette.length > 6 ||
+        new Set(challenge.palette.map(color => color.toLowerCase())).size !== challenge.palette.length ||
+        challenge.palette.some(color => !/^#[0-9a-f]{6}$/i.test(color))) {
+      errors.push(`لوحة ألوان التحدي ${challenge.id} غير صالحة أو فيها لون مكرر.`);
+    }
   }
 
-  if (challenges.length !== 20 || ids.size !== 20) errors.push('حزمة تحديات الرسم لازم تحتوي على 20 تحدي مستقل.');
+  if (challenges.length !== 20 || ids.size !== 20 ||
+      [...ids].some(id => id < 1 || id > 20)) {
+    errors.push('حزمة تحديات الرسم لازم تحتوي على 20 تحدي مستقل بأرقام متصلة.');
+  }
+  if (categories.size < 6) errors.push('تحديات الرسم محتاجة تنوع أكبر في التصنيفات.');
   return errors;
 }
 

@@ -1,4 +1,5 @@
 import { arrowShapesOverlap } from '../geometry';
+import { getAvailableArrowIds } from '../collision-engine';
 import { solveArrowPuzzle } from '../solver';
 import type { ArrowDirection, ArrowEntity, ArrowPuzzleLevel } from '../types';
 
@@ -12,52 +13,31 @@ interface ArrowBlueprint {
 
 const PALETTE = ['#f5c77f', '#ef9db8', '#82d5cf', '#b9a3e8', '#b9d8f0', '#e7a77b', '#9acb9d', '#e6d28b'];
 
-const LEVEL_BLUEPRINTS: ArrowBlueprint[][] = [
-  // Family 1: a curved dependency chain.
-  [
-    { direction: 'right', points: [{x:14,y:29},{x:20,y:26},{x:28,y:34},{x:36,y:30}] },
-    { direction: 'down', points: [{x:60,y:10},{x:57,y:21},{x:63,y:34},{x:60,y:45}] },
-    { direction: 'right', points: [{x:39,y:60},{x:48,y:56},{x:64,y:64},{x:80,y:60}] },
-    { direction: 'down', points: [{x:91,y:25},{x:87,y:40},{x:95,y:58},{x:91,y:80}] },
-    { direction: 'up', points: [{x:19,y:91},{x:15,y:80},{x:22,y:73},{x:19,y:65}] }
-  ],
-  // Family 2: five curved arrows form a clean right-to-left release chain.
-  [
-    { direction: 'right', points: [{x:3,y:50},{x:6,y:47},{x:9,y:53},{x:12,y:50}] },
-    { direction: 'right', points: [{x:21,y:50},{x:24,y:53},{x:27,y:47},{x:30,y:50}] },
-    { direction: 'right', points: [{x:39,y:50},{x:42,y:47},{x:45,y:53},{x:48,y:50}] },
-    { direction: 'right', points: [{x:57,y:50},{x:60,y:53},{x:63,y:47},{x:66,y:50}] },
-    { direction: 'right', points: [{x:75,y:50},{x:78,y:47},{x:81,y:53},{x:84,y:50}] }
-  ],
-  // Family 3: six denser arrows with a shared curved horizontal exit lane.
-  [
-    { direction: 'right', points: [{x:2,y:48},{x:5,y:45},{x:7,y:51},{x:10,y:48}] },
-    { direction: 'right', points: [{x:18,y:48},{x:21,y:45},{x:23,y:51},{x:26,y:48}] },
-    { direction: 'right', points: [{x:34,y:48},{x:37,y:45},{x:39,y:51},{x:42,y:48}] },
-    { direction: 'right', points: [{x:50,y:48},{x:53,y:45},{x:55,y:51},{x:58,y:48}] },
-    { direction: 'right', points: [{x:66,y:48},{x:69,y:45},{x:71,y:51},{x:74,y:48}] },
-    { direction: 'right', points: [{x:82,y:48},{x:85,y:45},{x:87,y:51},{x:90,y:48}] }
-  ],
-  // Family 4: two independent lanes with opposite release directions.
-  [
-    { direction: 'right', points: [{x:3,y:27},{x:6,y:24},{x:9,y:30},{x:12,y:27}] },
-    { direction: 'right', points: [{x:30,y:27},{x:33,y:24},{x:36,y:30},{x:39,y:27}] },
-    { direction: 'right', points: [{x:57,y:27},{x:60,y:24},{x:63,y:30},{x:66,y:27}] },
-    { direction: 'left', points: [{x:97,y:73},{x:94,y:70},{x:91,y:76},{x:88,y:73}] },
-    { direction: 'left', points: [{x:70,y:73},{x:67,y:70},{x:64,y:76},{x:61,y:73}] },
-    { direction: 'left', points: [{x:43,y:73},{x:40,y:70},{x:37,y:76},{x:34,y:73}] }
-  ],
-  // Family 5: seven arrows distributed across three lanes for a denser multi-chain board.
-  [
-    { direction: 'right', points: [{x:3,y:19},{x:6,y:16},{x:9,y:22},{x:12,y:19}] },
-    { direction: 'right', points: [{x:30,y:19},{x:33,y:16},{x:36,y:22},{x:39,y:19}] },
-    { direction: 'right', points: [{x:57,y:19},{x:60,y:16},{x:63,y:22},{x:66,y:19}] },
-    { direction: 'left', points: [{x:97,y:50},{x:94,y:47},{x:91,y:53},{x:88,y:50}] },
-    { direction: 'left', points: [{x:70,y:50},{x:67,y:47},{x:64,y:53},{x:61,y:50}] },
-    { direction: 'right', points: [{x:15,y:81},{x:18,y:78},{x:21,y:84},{x:24,y:81}] },
-    { direction: 'right', points: [{x:65,y:81},{x:68,y:78},{x:71,y:84},{x:74,y:81}] }
-  ]
-];
+function horizontal(startX: number, endX: number, y: number, phase: number): ArrowBlueprint {
+  const bend = phase % 2 === 0 ? 2 : -2;
+  return {
+    direction: 'right',
+    points: [
+      { x: startX, y },
+      { x: startX + 6, y: y - bend },
+      { x: endX - 6, y: y + bend },
+      { x: endX, y }
+    ]
+  };
+}
+
+function vertical(x: number, startY: number, endY: number, phase: number): ArrowBlueprint {
+  const bend = phase % 2 === 0 ? 2 : -2;
+  return {
+    direction: 'down',
+    points: [
+      { x, y: startY },
+      { x: x - bend, y: startY + 6 },
+      { x: x + bend, y: endY - 6 },
+      { x, y: endY }
+    ]
+  };
+}
 
 function rotatePoint(point: { x: number; y: number }, rotation: number): { x: number; y: number } {
   switch (rotation) {
@@ -68,31 +48,66 @@ function rotatePoint(point: { x: number; y: number }, rotation: number): { x: nu
   }
 }
 
-function rotateDirection(direction: ArrowDirection, rotation: number): ArrowDirection {
+function transformDirection(direction: ArrowDirection, rotation: number, mirrored: boolean): ArrowDirection {
   const order: ArrowDirection[] = ['up', 'right', 'down', 'left'];
-  return order[(order.indexOf(direction) + rotation) % 4]!;
+  const reflected: ArrowDirection = mirrored
+    ? direction === 'right' ? 'left' : direction === 'left' ? 'right' : direction
+    : direction;
+  return order[(order.indexOf(reflected) + rotation) % 4]!;
 }
 
-function makeArrow(id: number, blueprint: ArrowBlueprint, stage: number, rotation: number): ArrowEntity {
+function createBlueprints(stage: number): ArrowBlueprint[] {
+  const yA = 12 + (stage % 3);
+  const xB = 42 + (stage % 3);
+  const yC = 46 + (stage % 3);
+  const yD = 67 + (stage % 3);
+  const xAEnd = 26 + (stage % 4);
+  const xCEnd = 55 + (stage % 4);
+  const xDEnd = 27 + (stage % 3);
+  const yEEnd = yD + 18;
+  const phase = stage;
+
+  // The board contains two interlocking routes and, in the hardest set,
+  // a third blocker chain. The first five arrows already have two valid choices.
+  const blueprints: ArrowBlueprint[] = [
+    horizontal(6 + (stage % 3), xAEnd, yA, phase),
+    vertical(xB, yA - 6, yA + 19, phase + 1),
+    horizontal(27 + (stage % 3), xCEnd, yC, phase + 2),
+    horizontal(7 + (stage % 4), xDEnd, yD, phase + 3),
+    vertical(xB, yD - 7, yEEnd, phase + 4),
+    horizontal(28 + (stage % 3), xCEnd, 94, phase + 5),
+    vertical(74 + (stage % 3), 36 + (stage % 3), 57 + (stage % 3), phase + 6)
+  ];
+
+  const arrowCount = stage <= 4 ? 5 : stage <= 9 ? 6 : 7;
+  return blueprints.slice(0, arrowCount);
+}
+
+function makeArrow(id: number, blueprint: ArrowBlueprint, stage: number, rotation: number, mirrored: boolean): ArrowEntity {
   return {
     id,
-    points: blueprint.points.map(point => rotatePoint(point, rotation)),
-    direction: rotateDirection(blueprint.direction, rotation),
+    points: blueprint.points.map(point => {
+      const reflected = mirrored ? { x: ARROW_BOARD_SIZE - point.x, y: point.y } : point;
+      return rotatePoint(reflected, rotation);
+    }),
+    direction: transformDirection(blueprint.direction, rotation, mirrored),
     color: PALETTE[(stage + id * 3) % PALETTE.length]!,
     width: 3.2
   };
 }
 
 function createArrowStage(stage: number): ArrowPuzzleLevel {
-  const family = Math.floor((stage - 1) / 4);
   const rotation = (stage - 1) % 4;
-  const blueprint = LEVEL_BLUEPRINTS[family]!;
+  const mirrored = Math.floor((stage - 1) / 4) % 2 === 1;
+  const arrows = createBlueprints(stage).map((item, index) =>
+    makeArrow(index + 1, item, stage, rotation, mirrored)
+  );
   return {
     id: stage,
     boardWidth: ARROW_BOARD_SIZE,
     boardHeight: ARROW_BOARD_SIZE,
-    arrows: blueprint.map((item, index) => makeArrow(index + 1, item, stage, rotation)),
-    layoutVariant: family
+    arrows,
+    layoutVariant: stage - 1
   };
 }
 
@@ -100,8 +115,9 @@ export function validateArrowPuzzleLevel(level: ArrowPuzzleLevel): string[] {
   const errors: string[] = [];
   if (!Number.isSafeInteger(level.id) || level.id < 1 || level.id > ARROW_LEVEL_COUNT) errors.push('رقم مرحلة الأسهم غير صحيح.');
   if (level.boardWidth !== ARROW_BOARD_SIZE || level.boardHeight !== ARROW_BOARD_SIZE) errors.push('مقاس لوحة الأسهم غير مدعوم.');
-  if (!Array.isArray(level.arrows) || level.arrows.length < 3 || level.arrows.length > 8) {
-    errors.push('عدد الأسهم خارج الحدود المتوقعة.');
+  const expectedArrowCount = level.id <= 4 ? 5 : level.id <= 9 ? 6 : 7;
+  if (!Array.isArray(level.arrows) || level.arrows.length !== expectedArrowCount) {
+    errors.push('عدد الأسهم مش متوافق مع خطة المرحلة.');
     return errors;
   }
 
@@ -120,6 +136,15 @@ export function validateArrowPuzzleLevel(level: ArrowPuzzleLevel): string[] {
         errors.push('فيه نقطة مسار خارج حدود اللوحة.');
       }
     }
+    const last = arrow.points[arrow.points.length - 1]!;
+    const previous = arrow.points[arrow.points.length - 2]!;
+    const deltaX = last.x - previous.x;
+    const deltaY = last.y - previous.y;
+    const aligned = arrow.direction === 'right' ? deltaX > 0
+      : arrow.direction === 'left' ? deltaX < 0
+      : arrow.direction === 'down' ? deltaY > 0
+      : deltaY < 0;
+    if (!aligned) errors.push(`اتجاه الخروج مش متوافق مع نهاية مسار السهم ${arrow.id}.`);
   }
 
   for (let i = 0; i < level.arrows.length; i++) {
@@ -127,12 +152,19 @@ export function validateArrowPuzzleLevel(level: ArrowPuzzleLevel): string[] {
       if (arrowShapesOverlap(level.arrows[i]!, level.arrows[j]!)) errors.push('فيه سهمين متداخلين قبل بداية المرحلة.');
     }
   }
+
+  const initiallyAvailable = getAvailableArrowIds(level, []);
+  if (initiallyAvailable.length < 2 || initiallyAvailable.length >= level.arrows.length) {
+    errors.push('المرحلة لازم تبدأ باختيارين آمنين على الأقل، مع وجود أسهم محجوبة فعلًا.');
+  }
   if (!solveArrowPuzzle(level)) errors.push('المرحلة مفيش لها تسلسل خروج كامل.');
   return errors;
 }
 
 export function getArrowPuzzleLevel(stage: number): ArrowPuzzleLevel {
-  if (!Number.isSafeInteger(stage) || stage < 1 || stage > ARROW_LEVEL_COUNT) throw new RangeError('رقم المرحلة لازم يكون من 1 لـ 20.');
+  if (!Number.isSafeInteger(stage) || stage < 1 || stage > ARROW_LEVEL_COUNT) {
+    throw new RangeError('رقم المرحلة لازم يكون من 1 لـ 20.');
+  }
   const level = createArrowStage(stage);
   const errors = validateArrowPuzzleLevel(level);
   if (errors.length) throw new Error(`مرحلة الأسهم ${stage} غير صالحة: ${errors.join(' ')}`);

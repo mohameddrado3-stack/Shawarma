@@ -1,12 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { ART_STUDIO_CHALLENGES, getArtStudioChallenge, validateArtStudioChallenges } from '../../src/games/art-studio/levels/challenges';
+import {
+  ART_STUDIO_CHALLENGES,
+  getArtStudioChallenge,
+  validateArtStudioChallenges
+} from '../../src/games/art-studio/levels/challenges';
 
 describe('Art Studio challenge levels', () => {
-  it('contains 20 authored challenges with valid instructions and palettes', () => {
+  it('contains 20 authored and individually validated challenges', () => {
     expect(ART_STUDIO_CHALLENGES).toHaveLength(20);
     expect(validateArtStudioChallenges()).toEqual([]);
     expect(new Set(ART_STUDIO_CHALLENGES.map(item => item.id)).size).toBe(20);
     expect(new Set(ART_STUDIO_CHALLENGES.map(item => item.title)).size).toBe(20);
+
+    for (const challenge of ART_STUDIO_CHALLENGES) {
+      expect(challenge.title.trim(), `challenge ${challenge.id} title`).not.toBe('');
+      expect(challenge.category.trim(), `challenge ${challenge.id} category`).not.toBe('');
+      expect(challenge.brief.trim(), `challenge ${challenge.id} brief`).not.toBe('');
+      expect(challenge.checklist.length, `challenge ${challenge.id} criteria`).toBeGreaterThanOrEqual(3);
+      expect(challenge.tools.length, `challenge ${challenge.id} tools`).toBeGreaterThan(0);
+      expect(challenge.palette.length, `challenge ${challenge.id} palette`).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it('returns known challenges and rejects unknown ids', () => {
@@ -16,9 +29,10 @@ describe('Art Studio challenge levels', () => {
     expect(getArtStudioChallenge(21)).toBeNull();
   });
 
-  it('covers all difficulty bands and provides review criteria', () => {
-    const bands = new Set(ART_STUDIO_CHALLENGES.map(item => item.difficulty));
-    expect(bands).toEqual(new Set(['بداية', 'متوسط', 'متقدم']));
-    expect(ART_STUDIO_CHALLENGES.every(item => item.checklist.length >= 3)).toBe(true);
+  it('follows a clear beginning, intermediate and advanced learning plan', () => {
+    expect(ART_STUDIO_CHALLENGES.slice(0, 5).every(item => item.difficulty === 'بداية')).toBe(true);
+    expect(ART_STUDIO_CHALLENGES.slice(5, 13).every(item => item.difficulty === 'متوسط')).toBe(true);
+    expect(ART_STUDIO_CHALLENGES.slice(13).every(item => item.difficulty === 'متقدم')).toBe(true);
+    expect(new Set(ART_STUDIO_CHALLENGES.map(item => item.category)).size).toBeGreaterThanOrEqual(6);
   });
 });

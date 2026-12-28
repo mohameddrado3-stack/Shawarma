@@ -59,6 +59,12 @@ export class BallSortGame {
     this.persist();
   }
 
+  pause(): void {
+    this.cancelHintSearch();
+    this.updateHintButton();
+    this.persist();
+  }
+
   destroy(): void {
     this.cancelHintSearch();
     this.clearMoveAnimation();
@@ -269,13 +275,7 @@ export class BallSortGame {
       if (this.hintController === controller) {
         this.hintController = null;
         this.isHinting = false;
-        if (!this.disposed) {
-          const hintButton = this.root.querySelector<HTMLButtonElement>('[data-ball-hint]');
-          if (hintButton) {
-            hintButton.disabled = this.session.hintsRemaining <= 0 ||
-              this.session.complete || this.isAnimating;
-          }
-        }
+        if (!this.disposed) this.updateHintButton();
       }
     }
   }
@@ -284,6 +284,14 @@ export class BallSortGame {
     this.hintController?.abort();
     this.hintController = null;
     this.isHinting = false;
+  }
+
+  private updateHintButton(): void {
+    const button = this.root.querySelector<HTMLButtonElement>('[data-ball-hint]');
+    if (button) {
+      button.disabled = this.session.hintsRemaining <= 0 ||
+        this.session.complete || this.isAnimating || this.isHinting;
+    }
   }
 
   private useUndo(): void {

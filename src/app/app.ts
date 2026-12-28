@@ -41,7 +41,7 @@ export class App {
       if (event === 'pause') {
         audio.pause();
         void this.artStudio?.flushAutosave().catch(() => undefined);
-        this.ballSort?.flushSave();
+        this.ballSort?.pause();
         this.memoryGarden?.pause();
         this.arrowPuzzle?.pause();
       }

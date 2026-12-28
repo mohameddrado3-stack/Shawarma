@@ -200,7 +200,7 @@ export class DrawingEngine {
       const snapshot = this.captureRegion(layer.canvas, result.bounds);
       if (!snapshot) return false;
       this.pushUndo(layer.id, snapshot);
-      const updated = new ImageData(result.data, layer.canvas.width, layer.canvas.height);
+      const updated = new ImageData(result.data as Uint8ClampedArray<ArrayBuffer>, layer.canvas.width, layer.canvas.height);
       context.putImageData(updated, 0, 0);
       this.render();
       return true;

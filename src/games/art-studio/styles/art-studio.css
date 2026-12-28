@@ -160,3 +160,7 @@
 .art-stabilizer-row>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .art-stabilizer-row output{color:var(--gold);font-variant-numeric:tabular-nums}
 .art-stabilizer-row input{width:100%;accent-color:var(--aqua)}
+
+.art-shape-fill-toggle{display:flex;align-items:center;gap:7px;min-height:28px;color:#c4c5d5;font-size:9px}
+.art-shape-fill-toggle input{width:15px;height:15px;margin:0;accent-color:var(--rose)}
+.art-shape-fill-toggle.is-disabled{opacity:.4}

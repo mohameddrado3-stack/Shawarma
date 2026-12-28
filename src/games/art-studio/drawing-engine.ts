@@ -16,6 +16,7 @@ interface ShapeGesture {
   end: ArtPoint;
   settings: BrushSettings;
   tool: ShapeTool;
+  filled: boolean;
 }
 const FILL_TOLERANCE = 26;
 
@@ -110,7 +111,7 @@ export class DrawingEngine {
     }
   }
 
-  beginShape(tool: ShapeTool, start: ArtPoint, settings: BrushSettings): void {
+  beginShape(tool: ShapeTool, start: ArtPoint, settings: BrushSettings, filled = false): void {
     if (this.toolInProgress) return;
     const layer = this.layers.activeLayer;
     const point = this.clampPoint(start);
@@ -119,7 +120,8 @@ export class DrawingEngine {
       start: point,
       end: point,
       settings: { ...settings },
-      tool
+      tool,
+      filled: filled && tool !== 'line'
     };
     this.schedulePreview('shape');
   }
@@ -151,7 +153,7 @@ export class DrawingEngine {
       const snapshot = bounds ? this.captureRegion(layer.canvas, bounds) : null;
       if (!snapshot) return false;
       this.pushUndo(gesture.layerId, snapshot);
-      this.drawShape(context, gesture.tool, gesture.start, gesture.end, gesture.settings);
+      this.drawShape(context, gesture.tool, gesture.start, gesture.end, gesture.settings, gesture.filled);
       this.render();
       return true;
     } finally {
@@ -322,7 +324,8 @@ export class DrawingEngine {
       this.shape.tool,
       this.shape.start,
       this.shape.end,
-      this.shape.settings
+      this.shape.settings,
+      this.shape.filled
     );
   }
 
@@ -395,7 +398,8 @@ export class DrawingEngine {
     tool: ShapeTool,
     start: ArtPoint,
     end: ArtPoint,
-    settings: BrushSettings
+    settings: BrushSettings,
+    filled = false
   ): void {
     const style = createBrushStyle({ ...settings, tool: 'pencil' });
     const left = Math.min(start.x, end.x);
@@ -419,6 +423,7 @@ export class DrawingEngine {
     } else {
       context.ellipse(left + width / 2, top + height / 2, Math.max(0.5, width / 2), Math.max(0.5, height / 2), 0, 0, Math.PI * 2);
     }
+    if (filled && tool !== 'line') context.fill();
     context.stroke();
     context.restore();
   }

@@ -138,6 +138,7 @@ export class ArtStudio {
               <label class="art-control-field art-range-field"><span>الشفافية <output id="art-opacity-output">${Math.round(this.brush.opacity * 100)}%</output></span><input type="range" id="art-opacity" min="5" max="100" value="${Math.round(this.brush.opacity * 100)}" /></label>
             </div>
             <label class="art-stabilizer-row"><span>تثبيت الخط <output id="art-stabilization-output">${Math.round((this.brush.stabilization ?? 0) * 100)}%</output></span><input type="range" id="art-stabilization" min="0" max="100" value="${Math.round((this.brush.stabilization ?? 0) * 100)}" /></label>
+            <label class="art-shape-fill-toggle"><input type="checkbox" id="art-shape-filled"><span>تعبئة المستطيل والدائرة</span></label>
             <div class="art-palette-row"><span>ألوان سريعة</span><div class="art-palette">${palette}</div></div>
             <div class="art-canvas-actions">
               <label class="art-preset-field"><span>مساحة الرسم</span><select id="art-canvas-preset"><option value="portrait">طولي</option><option value="square">مربع</option><option value="landscape">عرضي</option><option value="custom">مخصص</option></select></label>
@@ -362,6 +363,7 @@ export class ArtStudio {
           this.scheduleBrushSettingsSave();
         }
         this.updateToolButtons();
+        this.updateShapeFillAvailability();
       });
     });
 
@@ -471,7 +473,8 @@ export class ArtStudio {
     }
     if (SHAPE_TOOLS.includes(this.selectedTool as ShapeTool)) {
       this.activeGesture = 'shape';
-      this.engine.beginShape(this.selectedTool as ShapeTool, point, this.brush);
+      const fillShapes = this.root.querySelector<HTMLInputElement>('#art-shape-filled')?.checked ?? false;
+      this.engine.beginShape(this.selectedTool as ShapeTool, point, this.brush, fillShapes);
       return;
     }
     this.activeGesture = 'stroke';
@@ -548,6 +551,14 @@ export class ArtStudio {
     this.root.querySelectorAll<HTMLElement>('[data-art-color]').forEach(button => {
       button.classList.toggle('is-active', button.dataset.artColor === color);
     });
+  }
+
+  private updateShapeFillAvailability(): void {
+    const toggle = this.root.querySelector<HTMLInputElement>('#art-shape-filled');
+    if (toggle) {
+      toggle.disabled = !['rectangle', 'ellipse'].includes(this.selectedTool);
+      toggle.parentElement?.classList.toggle('is-disabled', toggle.disabled);
+    }
   }
 
   private updateToolButtons(): void {

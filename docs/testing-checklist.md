@@ -3,7 +3,7 @@
 ## اختبارات آلية
 - [x] Web/Test: 36 ملف اختبار و170 اختبارًا ناجحًا على commit `3cfea070`.
 - [x] TypeScript check وVite production build على نفس commit.
-- [ ] Android Debug APK للـcommit `3cfea070`؛ Workflow Run `52366715687` كان قيد التنفيذ وقت آخر تحديث.
+- [x] Android Debug APK للـcommit `3cfea070` نجح وتم رفع Artifact باسم `shawarma-debug-apk`.
 - [ ] تثبيت APK واختباره على جهاز Android فعلي.
 
 ## اختبارات وحدات مهمة

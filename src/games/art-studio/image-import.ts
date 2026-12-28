@@ -27,3 +27,23 @@ export function fitImageIntoCanvas(
     height
   };
 }
+
+const IMAGE_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp']);
+
+export function isSupportedImageFile(
+  file: { name: string; type: string; size: number },
+  maxBytes = 12 * 1024 * 1024
+): boolean {
+  if (!Number.isFinite(file.size) || file.size <= 0 || file.size > maxBytes) return false;
+  if (IMAGE_MIME_TYPES.has(file.type.toLowerCase())) return true;
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  return file.type.trim() === '' && IMAGE_EXTENSIONS.has(extension);
+}
+
+export function isSafeImageDimensions(width: number, height: number, maxPixels = 16_000_000): boolean {
+  return Number.isSafeInteger(width) && Number.isSafeInteger(height) &&
+    width > 0 && height > 0 &&
+    Number.isSafeInteger(maxPixels) && maxPixels > 0 &&
+    width * height <= maxPixels;
+}

@@ -10,6 +10,7 @@ import { ArtChallenges, hasCompleteChallengeChecklist, type ArtChallenge } from 
 import { DrawingEngine } from './drawing-engine';
 import { renderGallery } from './gallery';
 import { canvasToBlob, LayersManager } from './layers-manager';
+import { isSafeImageDimensions, isSupportedImageFile } from './image-import';
 import { projects } from './project-manager';
 import {
   CANVAS_PRESETS,
@@ -652,14 +653,10 @@ export class ArtStudio {
   }
 
   private async importImageFile(file: File): Promise<void> {
-    if (!this.engine || this.destroyed) return;
-    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
-      showToast('اختاري صورة PNG أو JPG أو WebP.');
-      return;
-    }
-    if (file.size <= 0 || file.size > 12 * 1024 * 1024) {
-      showToast('حجم الصورة لازم يكون أقل من 12 ميجابايت.');
+    const engine = this.engine;
+    if (!engine || this.destroyed) return;
+    if (!isSupportedImageFile(file)) {
+      showToast('اختاري صورة PNG أو JPG أو WebP بحجم أقل من 12 ميجابايت.');
       return;
     }
 
@@ -667,14 +664,12 @@ export class ArtStudio {
     try {
       showToast('بنجهّز الصورة للاستيراد...');
       bitmap = await createImageBitmap(file);
-      if (
-        bitmap.width <= 0 || bitmap.height <= 0 ||
-        bitmap.width * bitmap.height > 16_000_000
-      ) {
+      if (!isSafeImageDimensions(bitmap.width, bitmap.height)) {
         showToast('أبعاد الصورة كبيرة جدًا للاستيراد الآمن.');
         return;
       }
-      const changed = await this.engine.importImage(bitmap, bitmap.width, bitmap.height);
+      if (this.destroyed || this.engine !== engine) return;
+      const changed = await engine.importImage(bitmap, bitmap.width, bitmap.height);
       if (!changed) {
         showToast('مقدرناش نضيف الصورة للطبقة الحالية.');
         return;

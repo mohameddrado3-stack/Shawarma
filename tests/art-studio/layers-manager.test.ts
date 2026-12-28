@@ -52,6 +52,10 @@ describe('Art Studio layers manager', () => {
       id: 'layer-1', name: '', visible: true, opacity: 1, bitmap: new Blob(['pixels'])
     }] as never;
     await expect(LayersManager.restore(800, 600, malformed)).rejects.toThrow('بيانات إحدى طبقات الرسمة المحفوظة غير صالحة');
+    const highMemoryLayers = Array.from({ length: 5 }, (_, index) => ({
+      id: `layer-${index}`, name: `طبقة ${index}`, visible: true, opacity: 1, bitmap: new Blob(['pixels'])
+    }));
+    await expect(LayersManager.restore(2048, 2048, highMemoryLayers)).rejects.toThrow('حد الذاكرة الآمن');
   });
 
 

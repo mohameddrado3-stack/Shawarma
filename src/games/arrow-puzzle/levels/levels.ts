@@ -34,7 +34,7 @@ const AUTHORED_LEVELS: ArrowBlueprint[][] = [
     route('up', [[31, 43], [31, 8]]),
     route('left', [[95, 81], [76, 81]]),
     route('down', [[65, 54], [65, 93]]),
-    route('right', [[8, 52], [12, 49], [18, 55], [25, 52]])
+    route('right', [[8, 52], [16, 49], [25, 52]])
   ],
   // 02 — Offset lanes with two different curved routes.
   [
@@ -121,9 +121,9 @@ const AUTHORED_LEVELS: ArrowBlueprint[][] = [
     route('left', [[50, 40], [7, 40]]),
     route('up', [[86, 95], [86, 70]]),
     route('right', [[52, 59], [95, 59]]),
-    route('right', [[70, 18], [90, 18]]),
-    route('left', [[31, 75], [10, 75]]),
-    route('down', [[55, 72], [55, 91]])
+    route('right', [[70, 18], [80, 15], [90, 18]]),
+    route('left', [[31, 75], [20, 72], [10, 75]]),
+    route('down', [[55, 72], [52, 82], [55, 91]])
   ],
   // 12 — A central chain nested between two long side lanes.
   [

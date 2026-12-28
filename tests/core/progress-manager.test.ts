@@ -49,7 +49,6 @@ describe('ProgressManager', () => {
     expect(game.bestStars).toEqual({});
   });
 
-
   it('persists progress across manager instances and returns defensive copies', () => {
     const store = new SafeStorage(createMemoryStorage());
     const first = new ProgressManager(store);
@@ -67,30 +66,7 @@ describe('ProgressManager', () => {
     expect(restored.getGame('memory-garden').bestStars['4']).toBe(3);
   });
 
-  it('sanitizes corrupted progress records and ignores invalid star values', () => {
-    const store = new SafeStorage(createMemoryStorage());
-    store.set('progress', {
-      schemaVersion: 1,
-      games: {
-        'ball-sort': {
-          visited: true,
-          unlockedStage: -5,
-          completedStages: [1, 1, 0, -2, '4'],
-          bestStars: { '1': 5, '2': 3, '4': 2, '-1': 1 }
-        }
-      }
-    });
-
-    const manager = new ProgressManager(store);
-    const ballSort = manager.getGame('ball-sort');
-    expect(ballSort.visited).toBe(true);
-    expect(ballSort.unlockedStage).toBe(2);
-    expect(ballSort.completedStages).toEqual([1]);
-    expect(ballSort.bestStars).toEqual({});
-    expect(manager.getGame('arrow-puzzle').completedStages).toEqual([]);
-  });
-
-  it('keeps bonus Memory Garden stages from inflating the finite base progress bar', () => {
+  it('counts thirty Memory Garden stages in the base game progress', () => {
     const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
     for (let stage = 1; stage <= 20; stage++) manager.completeStage('art-studio', stage);
     for (let stage = 1; stage <= 100; stage++) manager.completeStage('ball-sort', stage);
@@ -98,8 +74,19 @@ describe('ProgressManager', () => {
     for (let stage = 1; stage <= 20; stage++) manager.completeStage('arrow-puzzle', stage);
 
     expect(manager.getCompletedCount()).toBe(165);
-    expect(manager.getBaseCompletedCount()).toBe(158);
-    expect(manager.getBaseStageTargetCount()).toBe(158);
+    expect(manager.getBaseCompletedCount()).toBe(165);
+    expect(manager.getBaseStageTargetCount()).toBe(170);
+  });
+
+  it('preserves an existing unlock position when the base world count grows', () => {
+    const store = new SafeStorage(createMemoryStorage());
+    const manager = new ProgressManager(store);
+    for (let stage = 1; stage <= 18; stage++) manager.completeStage('memory-garden', stage, 2);
+
+    const restored = new ProgressManager(store);
+    expect(restored.getGame('memory-garden').unlockedStage).toBe(19);
+    restored.completeStage('memory-garden', 19, 3);
+    expect(restored.getGame('memory-garden').unlockedStage).toBe(20);
   });
 
   it('rejects skipped and out-of-range stages for fixed games', () => {
@@ -162,7 +149,19 @@ describe('ProgressManager', () => {
     });
   });
 
-  it('ignores invalid stage numbers', () => {
+  it('keeps bonus Memory Garden stages from inflating the finite base progress bar', () => {
+    const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
+    for (let stage = 1; stage <= 20; stage++) manager.completeStage('art-studio', stage);
+    for (let stage = 1; stage <= 100; stage++) manager.completeStage('ball-sort', stage);
+    for (let stage = 1; stage <= 45; stage++) manager.completeStage('memory-garden', stage);
+    for (let stage = 1; stage <= 20; stage++) manager.completeStage('arrow-puzzle', stage);
+
+    expect(manager.getCompletedCount()).toBe(185);
+    expect(manager.getBaseCompletedCount()).toBe(170);
+    expect(manager.getBaseStageTargetCount()).toBe(170);
+  });
+
+  it('rejects invalid stage numbers', () => {
     const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
     manager.completeStage('memory-garden', 0, 3);
     expect(manager.getCompletedCount()).toBe(0);

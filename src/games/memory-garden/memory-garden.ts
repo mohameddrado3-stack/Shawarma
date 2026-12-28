@@ -127,12 +127,26 @@ export class MemoryGardenGame {
       : '';
 
     this.root.innerHTML = `
-      <main class="game-screen memory-garden-screen">
+      <main class="game-screen memory-garden-screen theme-${this.level.theme}">
         <header class="game-topbar memory-topbar">
           <button class="icon-button home-button" data-memory-home aria-label="الرئيسية">${HOME_ICON}</button>
-          <div class="level-title"><span class="eyebrow">حديقة الذاكرة</span><strong>المرحلة ${this.level.id}</strong></div>
+          <div class="level-title"><span class="eyebrow">العالم ${this.level.worldId} من 5</span><strong>${this.level.stageName}</strong></div>
           <button class="memory-stage-button" data-memory-stages>المراحل</button>
         </header>
+
+        <section class="memory-world-banner" aria-label="العالم الحالي">
+          <div class="memory-world-copy">
+            <span class="memory-world-kicker">${this.level.worldName}</span>
+            <h2>${this.level.stageName}</h2>
+            <p>${this.level.worldSubtitle}</p>
+          </div>
+          <div class="memory-world-progress">
+            <strong>${this.level.id} / 30</strong>
+            <span>مرحلتك في الحديقة</span>
+            <i><b style="width:${Math.round(((this.level.id - 1) % 6 + 1) / 6 * 100)}%"></b></i>
+          </div>
+          ${this.level.isWorldFinal ? '<span class="memory-world-finale">ختام العالم</span>' : ''}
+        </section>
 
         <section class="memory-mode-row">
           <span class="memory-mode-pill">${modeLabel}</span>

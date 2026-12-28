@@ -35,7 +35,7 @@ function assertCanvasDimensions(width: number, height: number): void {
 function assertLayerMemoryBudget(width: number, height: number, layerCount: number): void {
   const requiredBytes = width * height * 4 * layerCount;
   if (!Number.isSafeInteger(requiredBytes) || requiredBytes > MAX_LAYER_PIXEL_BYTES) {
-    throw new Error('عدد الطبقات كبير على مقاس اللوحة الحالي. قللي عدد الطبقات أو اختاري مقاس لوحة أصغر.');
+    throw new Error('عدد الطبقات كبير على مقاس اللوحة الحالي بسبب حدود الذاكرة. قللي عدد الطبقات أو اختاري مقاس لوحة أصغر.');
   }
 }
 

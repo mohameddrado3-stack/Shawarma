@@ -991,13 +991,13 @@ export class ArtStudio {
         await this.openGallery();
         return;
       }
+      const restoredLayers = await LayersManager.restore(record.width, record.height, record.layers, record.activeLayerId);
+      if (this.destroyed || viewVersion !== this.viewVersion) return;
+      this.layers = restoredLayers;
       this.projectName = record.name;
       this.projectId = record.id;
       this.createdAt = record.createdAt;
       this.dirty = false;
-      const restoredLayers = await LayersManager.restore(record.width, record.height, record.layers, record.activeLayerId);
-      if (this.destroyed || viewVersion !== this.viewVersion) return;
-      this.layers = restoredLayers;
       this.renderEditor();
       showToast('فتحنا الرسمة. كمّلي من آخر مكان وقفتي عنده.');
     } catch (error) {

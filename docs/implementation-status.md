@@ -28,7 +28,7 @@ main وdevelop لم يتم دمجهما أو تعديلهُما بواسطة ه�
 - حذف وحدات scaffolding غير المستخدمة وملفات placeholder.
 
 ## ما لم يُعتمد بعد
-- إنشاء package-lock.json والتحويل من npm install إلى npm ci.
+- [x] إنشاء package-lock.json بصيغة lockfile v3 والتحويل إلى npm ci في Workflows الويب وAndroid.
 - اختبار APK على جهاز Android فعلي، خصوصًا اللمس والخلفية/الاستئناف والحفظ والتصدير.
 - قياس استهلاك ذاكرة Art Studio الفعلي على الجهاز المستهدف.
 - أصول صوتية مسجلة ونهائية متعددة الطبقات.

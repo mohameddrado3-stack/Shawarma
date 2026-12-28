@@ -1,4 +1,4 @@
-import { MAX_CANVAS_DIMENSION, MAX_LAYERS, MAX_LAYER_IMAGE_BYTES, MAX_LAYER_PIXEL_BYTES, MAX_PROJECT_IMAGE_BYTES, MIN_CANVAS_DIMENSION } from './types';
+import { MAX_ART_STUDIO_MEMORY_BYTES, MAX_CANVAS_DIMENSION, MAX_HISTORY_BYTES, MAX_LAYERS, MAX_LAYER_IMAGE_BYTES, MAX_LAYER_PIXEL_BYTES, MAX_PROJECT_IMAGE_BYTES, MIN_CANVAS_DIMENSION } from './types';
 import type { LayerBlendMode, LayerView, SavedLayer } from './types';
 
 export interface CanvasLayer extends LayerView {
@@ -33,9 +33,11 @@ function assertCanvasDimensions(width: number, height: number): void {
 }
 
 function assertLayerMemoryBudget(width: number, height: number, layerCount: number): void {
-  const requiredBytes = width * height * 4 * layerCount;
-  if (!Number.isSafeInteger(requiredBytes) || requiredBytes > MAX_LAYER_PIXEL_BYTES) {
-    throw new Error('عدد الطبقات كبير على مقاس اللوحة الحالي بسبب حدود الذاكرة. قللي عدد الطبقات أو اختاري مقاس لوحة أصغر.');
+  const pixelsPerLayer = width * height * 4;
+  const layerBytes = pixelsPerLayer * layerCount;
+  const requiredBytes = pixelsPerLayer * (layerCount + 2) + MAX_HISTORY_BYTES;
+  if (!Number.isSafeInteger(requiredBytes) || layerBytes > MAX_LAYER_PIXEL_BYTES || requiredBytes > MAX_ART_STUDIO_MEMORY_BYTES) {
+    throw new Error('حجم الذاكرة المطلوبة تجاوز حد الذاكرة الآمن. قللي عدد الطبقات أو اختاري مقاس لوحة أصغر.');
   }
 }
 

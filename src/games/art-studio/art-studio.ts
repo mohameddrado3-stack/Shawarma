@@ -216,9 +216,17 @@ export function startArtStudio(root: HTMLElement, _game: GameInfo, home: () => v
   function saveArtwork(): void {
     const image = canvas.toDataURL('image/jpeg', 0.84);
     const artwork: SavedArtwork = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title: mode === 'free' ? 'رسمة حرة' : (artLevels.find(level => level.id === levelId)?.title ?? 'رسمة'), image, createdAt: Date.now() };
-    state.savedArtworks = [artwork, ...state.savedArtworks].slice(0, 6);
+    const previousArtworks = state.savedArtworks;
+    state.savedArtworks = [artwork, ...previousArtworks].slice(0, 6);
     storage.set(KEY, state);
-    if (!state.savedArtworks.some(item => item.id === artwork.id)) { notify('المساحة على الجهاز مش كفاية للحفظ'); return; }
+    const persisted = storage.get<Partial<ArtStudioState>>(KEY, {});
+    const artworkWasStored = Array.isArray(persisted.savedArtworks)
+      && persisted.savedArtworks.some(item => item?.id === artwork.id);
+    if (!artworkWasStored) {
+      state.savedArtworks = previousArtworks;
+      notify('المساحة على الجهاز مش كفاية للحفظ');
+      return;
+    }
     notify('رسمة جميلة! اتحفظت في معرضك'); audio.play('win');
   }
   function renderGallery(): void {

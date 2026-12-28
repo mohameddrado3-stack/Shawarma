@@ -44,7 +44,7 @@ export class App {
       if (event === 'pause') {
         audio.pause();
         this.winterEffects?.pause();
-        void this.artStudio?.flushAutosave().catch(() => undefined);
+        void this.artStudio?.pause().catch(() => showToast('تعذر إكمال حفظ الرسم قبل التعليق.'));
         this.ballSort?.pause();
         this.memoryGarden?.pause();
         this.arrowPuzzle?.pause();
@@ -52,6 +52,7 @@ export class App {
       if (event === 'resume') {
         audio.resume();
         this.winterEffects?.resume();
+        this.artStudio?.resume();
         this.ballSort?.resume();
         this.memoryGarden?.resume();
         this.arrowPuzzle?.resume();

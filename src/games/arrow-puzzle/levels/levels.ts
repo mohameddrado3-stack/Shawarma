@@ -115,15 +115,15 @@ const AUTHORED_LEVELS: ArrowBlueprint[][] = [
     route('left', [[80, 39], [39, 39]]),
     route('right', [[8, 56], [12, 53], [18, 59], [25, 56]])
   ],
-  // 11 — Three independent blocker pairs in staggered rows.
+  // 11 — Two clear blocker chains with three independent escape routes.
   [
     route('down', [[15, 7], [15, 26]]),
-    route('left', [[50, 39], [7, 39]]),
+    route('left', [[50, 40], [7, 40]]),
     route('up', [[86, 95], [86, 70]]),
     route('right', [[52, 59], [95, 59]]),
-    route('right', [[5, 81], [25, 81]]),
-    route('up', [[36, 97], [36, 65]]),
-    route('left', [[95, 18], [89, 21], [82, 15], [76, 18]])
+    route('right', [[70, 18], [90, 18]]),
+    route('left', [[31, 75], [10, 75]]),
+    route('down', [[55, 72], [55, 91]])
   ],
   // 12 — A central chain nested between two long side lanes.
   [

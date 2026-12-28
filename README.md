@@ -34,7 +34,7 @@ npm run build
 - **Arrow Puzzle:** 20 لوحة صالحة وقابلة للحل، مع فحص تصادم وSolver. تنبيه تصميمي: اللوحات الحالية مشتقة من مخطط أساسي واحد مع تعديلات وتدوير/انعكاس؛ ليست بعد 20 تصميمًا مستقلًا بالكامل. راجع تقرير المراجعة قبل اعتبار تنوعها مقبولًا.
 
 ## الهوية والصوت
-- أيقونة Android وAdaptive Icon من `public/assets/icons/app-icon.svg`.
+- أيقونة Android وAdaptive Icon من `public/assets/icons/app-icon.svg`، وأيقونة PNG بمقاس 180×180 لأجهزة iOS في `public/assets/icons/apple-touch-icon.png`.
 - الغلاف وملفات Splash في `public/assets/images/`.
 - هوية الواجهة الحالية: Winter New Year 2027.
 - الموسيقى والمؤثرات الحالية إجرائية عبر Web Audio؛ التسجيلات الصوتية النهائية المتخصصة لم تُضف بعد.

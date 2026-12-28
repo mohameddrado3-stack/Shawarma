@@ -193,7 +193,7 @@ const AUTHORED_LEVELS: ArrowBlueprint[][] = [
     route('right', [[50, 58], [95, 58]]),
     route('right', [[6, 80], [25, 80]]),
     route('up', [[36, 96], [36, 65]]),
-    route('left', [[95, 50], [89, 53], [82, 47], [75, 50]])
+    route('right', [[72, 20], [78, 17], [86, 23], [95, 20]])
   ],
   // 19 — Three chained exits and a separate downstroke.
   [

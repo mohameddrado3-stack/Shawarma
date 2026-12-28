@@ -52,7 +52,7 @@ npm run build
 ## آخر حالة تحقق مؤكدة — 28 ديسمبر 2026
 
 - فرع التطوير: `develop`، commit `6898bbd6ff3631e2a56e34e3a3e0bb8a0740a8b6`.
-- Web/Test #213: **106 اختبارات ناجحة عبر 25 ملف اختبار**، مع نجاح TypeScript وVite build.
+- Web/Test #214: **106 اختبارات ناجحة عبر 25 ملف اختبار**، مع نجاح TypeScript وVite build.
 - Android #35: نجح في بناء Debug APK ورفع `shawarma-debug-apk` بحجم **7,365,579 بايت**.
 - تمت مراجعة بيانات 100 مرحلة Ball Sort، و100 ترتيب مولّد Memory Garden، و20 لوحة Arrow Puzzle، و20 تحدي Art Studio واختبارها آليًا.
 

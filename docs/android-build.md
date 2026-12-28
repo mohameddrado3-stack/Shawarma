@@ -29,7 +29,7 @@ Workflow `.github/workflows/build-android.yml`:
 
 - Android run #35 نجح على commit `6898bbd6ff3631e2a56e34e3a3e0bb8a0740a8b6`.
 - Artifact `shawarma-debug-apk` حجمه 7,365,579 بايت.
-- Web/Test #213 نجح على نفس commit مع 106 اختبارات عبر 25 ملفًا ونجاح TypeScript وVite build.
+- Web/Test #214 نجح على نفس commit مع 106 اختبارات عبر 25 ملفًا ونجاح TypeScript وVite build.
 - نجاح البناء لا يثبت التثبيت والتشغيل أو الأداء على جهاز Android فعلي.
 
 ## حدود التحقق

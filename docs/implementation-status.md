@@ -3,7 +3,7 @@
 آخر تحديث: 28 ديسمبر 2026  
 فرع التطوير: `develop`  
 آخر commit مراجَع: `6898bbd6ff3631e2a56e34e3a3e0bb8a0740a8b6`  
-نتائج CI على هذا الإصدار: Web/Test #213 وAndroid #35 نجحا.  
+نتائج CI على هذا الإصدار: Web/Test #214 وAndroid #35 نجحا.  
 فرع `main` لم يتم دمج التغييرات إليه.
 
 ## الاتفاقات الثابتة
@@ -100,7 +100,7 @@
 ## آخر نتائج التحقق
 
 على commit `6898bbd6ff3631e2a56e34e3a3e0bb8a0740a8b6`:
-- Web/Test #213 نجح: **106 اختبارات عبر 25 ملف اختبار**.
+- Web/Test #214 نجح: **106 اختبارات عبر 25 ملف اختبار**.
 - TypeScript check وVite production build نجحا.
 - Android #35 نجح، وArtifact `shawarma-debug-apk` حجمه 7,365,579 بايت.
 - آخر مراجعة آلية للمراحل شملت إعادة تشغيل حلول Ball Sort الـ100، والتحقق من أول 100 ترتيب Memory Garden، والـ20 لوحة Arrow Puzzle والـ20 تحدي Art Studio.

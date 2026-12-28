@@ -50,6 +50,24 @@ describe('Art Studio brush tools', () => {
     expect(style.opacity).toBe(1);
   });
 
+  it('provides distinct marker and airbrush paint behavior', () => {
+    const marker = createBrushStyle({
+      tool: 'marker', color: '#ff6600', size: 20, opacity: 1
+    });
+    expect(marker.composite).toBe('multiply');
+    expect(marker.width).toBe(36);
+    expect(marker.opacity).toBe(0.58);
+    expect(marker.shadowBlur).toBe(0);
+
+    const airbrush = createBrushStyle({
+      tool: 'airbrush', color: '#55aadd', size: 20, opacity: 1
+    });
+    expect(airbrush.composite).toBe('source-over');
+    expect(airbrush.width).toBe(29);
+    expect(airbrush.opacity).toBe(0.48);
+    expect(airbrush.shadowBlur).toBe(19);
+  });
+
   it('normalizes invalid and out-of-range brush settings', () => {
     expect(normalizeBrushSettings({
       tool: 'unknown' as never,

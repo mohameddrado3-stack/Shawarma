@@ -28,6 +28,8 @@ const TOOLS: ToolButton[] = [
   { id: 'pencil', label: 'قلم', glyph: '✎', hint: 'قلم رصاص' },
   { id: 'soft-brush', label: 'ناعمة', glyph: '◌', hint: 'فرشاة ناعمة' },
   { id: 'thick-brush', label: 'عريضة', glyph: '▰', hint: 'فرشاة سميكة' },
+  { id: 'marker', label: 'ماركر', glyph: '▰', hint: 'قلم ماركر شفاف' },
+  { id: 'airbrush', label: 'بخاخ', glyph: '◉', hint: 'فرشاة بخاخ ناعمة' },
   { id: 'eraser', label: 'ممحاة', glyph: '▱', hint: 'ممحاة' },
   { id: 'fill', label: 'ملء', glyph: '◧', hint: 'ملء المساحات' },
   { id: 'eyedropper', label: 'لون', glyph: '⌖', hint: 'منتقي لون' },
@@ -36,7 +38,7 @@ const TOOLS: ToolButton[] = [
   { id: 'ellipse', label: 'دائرة', glyph: '○', hint: 'شكل بيضاوي' }
 ];
 const SHAPE_TOOLS: ShapeTool[] = ['line', 'rectangle', 'ellipse'];
-const BRUSH_TOOLS: BrushSettings['tool'][] = ['pencil', 'soft-brush', 'thick-brush', 'eraser'];
+const BRUSH_TOOLS: BrushSettings['tool'][] = ['pencil', 'soft-brush', 'thick-brush', 'marker', 'airbrush', 'eraser'];
 
 export class ArtStudio {
   private layers = new LayersManager(960, 1280);

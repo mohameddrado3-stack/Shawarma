@@ -345,7 +345,7 @@ export class DrawingEngine {
     context.lineWidth = style.width;
     context.lineCap = 'round';
     context.lineJoin = 'round';
-    context.shadowColor = settings.tool === 'soft-brush' ? style.color : 'transparent';
+    context.shadowColor = settings.tool === 'soft-brush' || settings.tool === 'airbrush' ? style.color : 'transparent';
     context.shadowBlur = style.shadowBlur;
 
     const hasPressure = points.some(point => point.pressure !== undefined);

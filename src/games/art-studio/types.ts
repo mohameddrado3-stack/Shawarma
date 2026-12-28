@@ -2,6 +2,8 @@ export type ArtTool =
   | 'pencil'
   | 'soft-brush'
   | 'thick-brush'
+  | 'marker'
+  | 'airbrush'
   | 'eraser'
   | 'fill'
   | 'eyedropper'
@@ -9,7 +11,7 @@ export type ArtTool =
   | 'rectangle'
   | 'ellipse';
 
-export type BrushTool = Extract<ArtTool, 'pencil' | 'soft-brush' | 'thick-brush' | 'eraser'>;
+export type BrushTool = Extract<ArtTool, 'pencil' | 'soft-brush' | 'thick-brush' | 'marker' | 'airbrush' | 'eraser'>;
 export type ShapeTool = Extract<ArtTool, 'line' | 'rectangle' | 'ellipse'>;
 
 export interface ArtPoint {

@@ -157,6 +157,19 @@ export class App {
       });
     });
 
+    this.root.querySelectorAll<HTMLButtonElement>('[data-quick-play]').forEach(button => {
+      button.addEventListener('click', () => {
+        const gameId = button.dataset.quickPlay;
+        if (gameId !== 'ball-sort' && gameId !== 'arrow-puzzle') return;
+        const stage = Number(button.dataset.quickStage);
+        const maximum = gameId === 'arrow-puzzle' ? 20 : 100;
+        if (!Number.isSafeInteger(stage) || stage < 1 || stage > maximum) return;
+        progress.markVisited(gameId);
+        audio.play('open');
+        this.router.navigate({ name: 'game', gameId, stage });
+      });
+    });
+
     this.root.querySelectorAll<HTMLButtonElement>('[data-show-stages]').forEach(button => {
       button.addEventListener('click', () => {
         const game = games.find(item => item.id === button.dataset.showStages);

@@ -18,7 +18,7 @@ export function homePage(): string {
     <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
     <header class="topbar">
       <div class="brand-mark" aria-hidden="true"><span>✦</span></div>
-      <div class="brand-copy"><p class="eyebrow">THE MIDNIGHT STAR</p><h1>شاورما</h1></div>
+      <div class="brand-copy"><p class="eyebrow">عالم شاورما الليلي</p><h1>شاورما</h1></div>
       <button class="icon-button settings-trigger" data-go-settings aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6v2m0 15v2m10-9h-2m-16 0H2m17.1-7.1-1.4 1.4M6.3 17.7l-1.4 1.4m14.2 0-1.4-1.4M6.3 6.3 4.9 4.9" /></svg></button>
     </header>
     <section class="hero">
@@ -28,7 +28,7 @@ export function homePage(): string {
       <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-star">✧</div>
     </section>
     <section class="games-section">
-      <div class="section-heading"><div><p class="eyebrow">YOUR LITTLE UNIVERSE</p><h2>عالم الألعاب</h2></div><span class="game-count">04 تجارب</span></div>
+      <div class="section-heading"><div><p class="eyebrow">عالمك الصغير</p><h2>عالم الألعاب</h2></div><span class="game-count">04 تجارب</span></div>
       <div class="game-grid">${cards}</div>
     </section>
     <section class="progress-overview" aria-label="التقدم العام">

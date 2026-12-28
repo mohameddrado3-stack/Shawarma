@@ -4,14 +4,18 @@ import { progress } from '../../core/progress-manager';
 export function gamePage(game: GameInfo): string {
   const state = progress.getGame(game.id);
   const count = state.completedStages.length;
+  const resumableStage = game.id === 'arrow-puzzle'
+    ? Math.min(20, Math.max(1, state.unlockedStage))
+    : Math.min(100, Math.max(1, state.unlockedStage));
+  const quickPlayLabel = count > 0 ? `كمّلي من المرحلة ${resumableStage}` : `ابدئي من المرحلة ${resumableStage}`;
   const actions = game.id === 'art-studio'
     ? `<button class="primary-button" data-art-open>ابدئي الرسم</button>
        <button class="secondary-button" data-art-gallery>معرض رسوماتك</button>`
     : game.id === 'memory-garden'
       ? `<button class="primary-button" data-memory-mode-select="normal">ابدئي بهدوء</button>
          <button class="secondary-button" data-memory-mode-select="timed">تحدي الوقت</button>`
-      : `<button class="primary-button" data-show-stages="${game.id}">عرض المراحل</button>
-         <button class="secondary-button" disabled aria-disabled="true">${game.id === 'arrow-puzzle' ? '20 مرحلة' : 'اللعبة قيد التنفيذ'}</button>`;
+      : `<button class="primary-button" data-show-stages="${game.id}">اختاري مرحلة</button>
+         <button class="secondary-button" data-quick-play="${game.id}" data-quick-stage="${resumableStage}">${quickPlayLabel}</button>`;
   const footer = game.id === 'art-studio'
     ? 'تقدري تحفظي رسوماتك على الجهاز وتفتحيها وتكمّلي عليها في أي وقت.'
     : game.id === 'memory-garden'
@@ -24,7 +28,7 @@ export function gamePage(game: GameInfo): string {
     <header class="subpage-header"><button class="icon-button home-button" data-go-home aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></button><span class="eyebrow">عالم شاورما / اللعبة ${game.order}</span><button class="text-button" data-go-settings>الإعدادات</button></header>
     <section class="game-intro-card ${game.theme}">
       <div class="game-intro-art">${game.art}</div>
-      <p class="eyebrow">YOUR NEXT ADVENTURE</p>
+      <p class="eyebrow">خطوتك الجاية</p>
       <h1>${game.title}</h1>
       <p class="game-description">${game.description}</p>
       <div class="intro-progress"><span>${game.stageLabel}</span><b>${count} مكتملة</b></div>

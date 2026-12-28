@@ -31,10 +31,12 @@ describe('Arrow Puzzle level set',()=>{
     expect(counts.has(5)).toBe(true);
     expect(counts.has(6)).toBe(true);
     expect(counts.has(7)).toBe(true);
-    const shapeSignatures = new Set(levels.map(level =>
-      level.arrows.map(arrow => arrow.points.length).join('-')
+    const layoutFamilies = new Set(levels.map(level => level.layoutVariant));
+    expect(layoutFamilies.size).toBe(5);
+    const geometrySignatures = new Set(levels.map(level =>
+      JSON.stringify(level.arrows.map(arrow => ({ direction: arrow.direction, points: arrow.points })))
     ));
-    expect(shapeSignatures.size).toBeGreaterThan(4);
+    expect(geometrySignatures.size).toBe(20);
   });
 
   it('rejects stage numbers outside the fixed 20 stages',()=>{

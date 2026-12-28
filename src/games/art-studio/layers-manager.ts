@@ -1,3 +1,4 @@
+import { MAX_CANVAS_DIMENSION, MAX_LAYERS, MIN_CANVAS_DIMENSION } from './types';
 import type { LayerBlendMode, LayerView, SavedLayer } from './types';
 
 export interface CanvasLayer extends LayerView {
@@ -43,7 +44,27 @@ export class LayersManager {
   }
 
   static async restore(width: number, height: number, saved: SavedLayer[], activeLayerId?: string): Promise<LayersManager> {
-    if (saved.length === 0) throw new Error('مشروع الرسم لازم يحتوي على طبقة واحدة على الأقل');
+    if (!Number.isInteger(width) || !Number.isInteger(height) ||
+      width < MIN_CANVAS_DIMENSION || height < MIN_CANVAS_DIMENSION ||
+      width > MAX_CANVAS_DIMENSION || height > MAX_CANVAS_DIMENSION) {
+      throw new Error('مقاس لوحة الرسم المحفوظة غير صالح.');
+    }
+    if (!Array.isArray(saved) || saved.length === 0 || saved.length > MAX_LAYERS) {
+      throw new Error('عدد طبقات المشروع المحفوظ غير صالح.');
+    }
+    const ids = new Set<string>();
+    let totalBytes = 0;
+    for (const item of saved) {
+      if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id) ||
+        typeof item.name !== 'string' || !item.name.trim() || item.name.length > 32 ||
+        typeof item.visible !== 'boolean' || !Number.isFinite(item.opacity) || item.opacity < 0 || item.opacity > 1 ||
+        !BLEND_MODES.includes(item.blendMode) || !(item.bitmap instanceof Blob) || item.bitmap.size <= 0 || item.bitmap.size > 32 * 1024 * 1024) {
+        throw new Error('بيانات إحدى طبقات الرسمة المحفوظة غير صالحة.');
+      }
+      ids.add(item.id);
+      totalBytes += item.bitmap.size;
+      if (totalBytes > 96 * 1024 * 1024) throw new Error('حجم مشروع الرسم أكبر من الحد الآمن للتحميل.');
+    }
     const manager = new LayersManager(width, height);
     manager.layers = [];
 
@@ -53,10 +74,13 @@ export class LayersManager {
       layer.opacity = Math.min(1, Math.max(0, item.opacity));
       layer.blendMode = normalizeLayerBlendMode(item.blendMode);
       const bitmap = await createImageBitmap(item.bitmap);
-      const context = layer.canvas.getContext('2d');
-      if (!context) throw new Error('المتصفح مش قادر يفتح مساحة الرسم');
-      context.drawImage(bitmap, 0, 0, width, height);
-      bitmap.close();
+      try {
+        const context = layer.canvas.getContext('2d');
+        if (!context) throw new Error('المتصفح مش قادر يفتح مساحة الرسم');
+        context.drawImage(bitmap, 0, 0, width, height);
+      } finally {
+        bitmap.close();
+      }
       manager.layers.push(layer);
     }
 
@@ -93,7 +117,7 @@ export class LayersManager {
   }
 
   addLayer(name?: string): CanvasLayer {
-    if (this.layers.length >= 12) throw new Error('وصلنا للحد الأقصى للطبقات: 12');
+    if (this.layers.length >= MAX_LAYERS) throw new Error('وصلنا للحد الأقصى للطبقات: ${MAX_LAYERS}');
     const layer = this.createLayerRecord(name?.trim() || `الطبقة ${this.layers.length + 1}`);
     const activeIndex = this.layers.findIndex(item => item.id === this.activeId);
     this.layers.splice(activeIndex + 1, 0, layer);

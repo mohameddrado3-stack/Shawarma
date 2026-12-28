@@ -3,6 +3,9 @@ import { progress } from '../../core/progress-manager';
 
 export function homePage(): string {
   const completed = progress.getCompletedCount();
+  const baseCompleted = progress.getBaseCompletedCount();
+  const baseTarget = progress.getBaseStageTargetCount();
+  const bonusCompleted = Math.max(0, completed - baseCompleted);
   const gamesTouched = progress.getUnlockedCount();
   const cards = games.map(game => {
     const state = progress.getGame(game.id);
@@ -33,8 +36,8 @@ export function homePage(): string {
     </section>
     <section class="progress-overview" aria-label="التقدم العام">
       <div class="progress-heading"><span>رحلتك في شاورما</span><strong>${completed} مرحلة مكتملة</strong></div>
-      <div class="overall-track"><i style="width:${Math.min(100, completed / 138 * 100)}%"></i></div>
-      <div class="progress-caption"><span>${gamesTouched} من 4 ألعاب بدأتيها</span><span>تقدمك بيتحفظ على الجهاز</span></div>
+      <div class="overall-track"><i style="width:${Math.min(100, baseCompleted / Math.max(1, baseTarget) * 100)}%"></i></div>
+      <div class="progress-caption"><span>${baseCompleted} من ${baseTarget} مرحلة أساسية</span><span>${bonusCompleted > 0 ? `+ ${bonusCompleted} مرحلة إضافية` : `${gamesTouched} من 4 ألعاب بدأتيها`}</span></div>
     </section>
     <footer class="home-footer"><span>عالمك الليلي</span><span class="footer-star">✦</span><span>يشتغل من غير إنترنت</span></footer>
     <div class="welcome-toast" id="welcome" role="status" aria-live="polite">أهلاً بحضرتك يا مزّة ✨💗 نورتي شاورما!</div>

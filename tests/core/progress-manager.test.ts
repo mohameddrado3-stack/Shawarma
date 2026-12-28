@@ -90,6 +90,17 @@ describe('ProgressManager', () => {
     expect(manager.getGame('arrow-puzzle').completedStages).toEqual([]);
   });
 
+  it('keeps bonus Memory Garden stages from inflating the finite base progress bar', () => {
+    const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
+    for (let stage = 1; stage <= 100; stage++) manager.completeStage('ball-sort', stage);
+    for (let stage = 1; stage <= 25; stage++) manager.completeStage('memory-garden', stage);
+    for (let stage = 1; stage <= 25; stage++) manager.completeStage('arrow-puzzle', stage);
+
+    expect(manager.getCompletedCount()).toBe(150);
+    expect(manager.getBaseCompletedCount()).toBe(138);
+    expect(manager.getBaseStageTargetCount()).toBe(138);
+  });
+
   it('ignores invalid stage numbers', () => {
     const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
     manager.completeStage('memory-garden', 0, 3);

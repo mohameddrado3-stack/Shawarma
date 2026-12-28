@@ -12,6 +12,12 @@ export interface ProgressState {
   games: Record<GameId, GameProgress>;
 }
 const GAME_IDS: GameId[] = ['art-studio', 'ball-sort', 'memory-garden', 'arrow-puzzle'];
+const BASE_STAGE_TARGETS: Partial<Record<GameId, number>> = {
+  'ball-sort': 100,
+  'memory-garden': 18,
+  'arrow-puzzle': 20
+};
+const BASE_STAGE_TARGET_COUNT = Object.values(BASE_STAGE_TARGETS).reduce((sum, count) => sum + (count ?? 0), 0);
 const freshGameProgress = (): GameProgress => ({ visited: false, unlockedStage: 1, completedStages: [], bestStars: {} });
 const freshState = (): ProgressState => ({
   schemaVersion: 1,
@@ -81,6 +87,18 @@ export class ProgressManager {
 
   getCompletedCount(): number {
     return GAME_IDS.reduce((sum, id) => sum + this.state.games[id].completedStages.length, 0);
+  }
+
+  getBaseCompletedCount(): number {
+    return GAME_IDS.reduce((sum, id) => {
+      const target = BASE_STAGE_TARGETS[id];
+      if (target === undefined) return sum;
+      return sum + Math.min(target, this.state.games[id].completedStages.filter(stage => stage <= target).length);
+    }, 0);
+  }
+
+  getBaseStageTargetCount(): number {
+    return BASE_STAGE_TARGET_COUNT;
   }
 
   getUnlockedCount(): number {

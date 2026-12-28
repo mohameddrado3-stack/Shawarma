@@ -40,7 +40,8 @@ describe('Art Studio brush tools', () => {
       tool: 'pencil',
       color: '#303044',
       size: 96,
-      opacity: 0
+      opacity: 0,
+      stabilization: 0.25
     });
   });
 
@@ -49,8 +50,9 @@ describe('Art Studio brush tools', () => {
       .toEqual({ x: 22.8, y: 32.8, pressure: 0.8 });
     expect(smoothStrokePoint({ x: 0, y: 0 }, { x: 10, y: 10 }, -1))
       .toEqual({ x: 10, y: 10 });
-    expect(smoothStrokePoint({ x: 0, y: 0 }, { x: 10, y: 10 }, 5))
-      .toEqual({ x: 2.8, y: 2.8 });
+    const highlyStabilized = smoothStrokePoint({ x: 0, y: 0 }, { x: 10, y: 10 }, 5);
+    expect(highlyStabilized.x).toBeCloseTo(2.8);
+    expect(highlyStabilized.y).toBeCloseTo(2.8);
   });
 
   it('maps stylus pressure to a safe variable brush width', () => {

@@ -30,8 +30,8 @@ export function getPixelRectFromPoints(
   if (![minX, minY, maxX, maxY].every(Number.isFinite)) return null;
   const x = Math.max(0, Math.floor(minX - safePadding));
   const y = Math.max(0, Math.floor(minY - safePadding));
-  const right = Math.min(canvasWidth, Math.ceil(maxX + safePadding) + 1);
-  const bottom = Math.min(canvasHeight, Math.ceil(maxY + safePadding) + 1);
+  const right = Math.min(canvasWidth, Math.floor(maxX + safePadding) + 1);
+  const bottom = Math.min(canvasHeight, Math.floor(maxY + safePadding) + 1);
   if (right <= x || bottom <= y) return null;
   return { x, y, width: right - x, height: bottom - y };
 }

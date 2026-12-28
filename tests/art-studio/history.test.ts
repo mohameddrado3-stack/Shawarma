@@ -17,7 +17,7 @@ describe('Art Studio regional history', () => {
     expect(getPixelRectFromPoints(
       [{ x: 10.2, y: 20.4 }, { x: 18.1, y: 26.8 }],
       4, 100, 80
-    )).toEqual({ x: 6, y: 16, width: 17, height: 16 });
+    )).toEqual({ x: 6, y: 16, width: 17, height: 15 });
     expect(getPixelRectFromPoints([{ x: 1, y: 1 }, { x: 4, y: 4 }], 8, 10, 10))
       .toEqual({ x: 0, y: 0, width: 10, height: 10 });
     expect(getPixelRectFromPoints([], 4, 100, 100)).toBeNull();

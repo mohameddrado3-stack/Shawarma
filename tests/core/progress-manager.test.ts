@@ -162,6 +162,15 @@ describe('ProgressManager', () => {
     });
   });
 
+  it('caps Memory Garden unlocks at one past the configured maximum', () => {
+    const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
+    manager.completeStage('memory-garden', 10_000);
+    manager.completeStage('memory-garden', 10_001);
+
+    expect(manager.getGame('memory-garden').completedStages).toEqual([10_000]);
+    expect(manager.getGame('memory-garden').unlockedStage).toBe(10_001);
+  });
+
   it('ignores invalid stage numbers', () => {
     const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
     manager.completeStage('memory-garden', 0, 3);

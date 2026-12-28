@@ -85,6 +85,10 @@ export class LayersManager {
     if (!Array.isArray(saved) || saved.length === 0 || saved.length > MAX_LAYERS) {
       throw new Error('عدد طبقات المشروع المحفوظ غير صالح.');
     }
+    const rawLayerBytes = width * height * 4 * saved.length;
+    if (!Number.isSafeInteger(rawLayerBytes) || rawLayerBytes > MAX_LAYER_PIXEL_BYTES) {
+      throw new Error('حجم طبقات المشروع أكبر من حد الذاكرة الآمن.');
+    }
     assertLayerMemoryBudget(width, height, saved.length);
     const ids = new Set<string>();
     let totalBytes = 0;

@@ -13,7 +13,7 @@ interface ArrowBlueprint {
 const PALETTE = ['#f5c77f', '#ef9db8', '#82d5cf', '#b9a3e8', '#b9d8f0', '#e7a77b', '#9acb9d', '#e6d28b'];
 
 const LEVEL_BLUEPRINTS: ArrowBlueprint[][] = [
-  // Family 1: a rising/falling chain with a delayed side branch.
+  // Family 1: a curved dependency chain.
   [
     { direction: 'right', points: [{x:14,y:29},{x:20,y:26},{x:28,y:34},{x:36,y:30}] },
     { direction: 'down', points: [{x:60,y:10},{x:57,y:21},{x:63,y:34},{x:60,y:45}] },
@@ -21,41 +21,41 @@ const LEVEL_BLUEPRINTS: ArrowBlueprint[][] = [
     { direction: 'down', points: [{x:91,y:25},{x:87,y:40},{x:95,y:58},{x:91,y:80}] },
     { direction: 'up', points: [{x:19,y:91},{x:15,y:80},{x:22,y:73},{x:19,y:65}] }
   ],
-  // Family 2: a rectangular pinwheel with a separate arrow trapped behind its lower arm.
+  // Family 2: a five-arrow wave corridor, with a clear right-to-left release order.
   [
-    { direction: 'right', points: [{x:12,y:28},{x:18,y:25},{x:27,y:31},{x:36,y:28}] },
-    { direction: 'down', points: [{x:58,y:8},{x:55,y:18},{x:61,y:30},{x:58,y:44}] },
-    { direction: 'left', points: [{x:90,y:60},{x:78,y:57},{x:66,y:63},{x:57,y:60}] },
-    { direction: 'up', points: [{x:50,y:91},{x:47,y:79},{x:53,y:69},{x:50,y:62}] },
-    { direction: 'left', points: [{x:92,y:84},{x:81,y:81},{x:69,y:87},{x:60,y:84}] }
+    { direction: 'right', points: [{x:3,y:50},{x:6,y:47},{x:9,y:53},{x:12,y:50}] },
+    { direction: 'right', points: [{x:21,y:50},{x:24,y:47},{x:27,y:53},{x:30,y:50}] },
+    { direction: 'right', points: [{x:39,y:50},{x:42,y:47},{x:45,y:53},{x:48,y:50}] },
+    { direction: 'right', points: [{x:57,y:50},{x:60,y:47},{x:63,y:53},{x:66,y:50}] },
+    { direction: 'right', points: [{x:75,y:50},{x:78,y:47},{x:81,y:53},{x:84,y:50}] }
   ],
-  // Family 3: a six-arrow staircase with a long final dependency.
+  // Family 3: six denser arrows with a shared curved horizontal exit lane.
   [
-    { direction: 'right', points: [{x:8,y:18},{x:14,y:15},{x:22,y:21},{x:30,y:18}] },
-    { direction: 'down', points: [{x:48,y:6},{x:45,y:16},{x:51,y:26},{x:48,y:34}] },
-    { direction: 'right', points: [{x:28,y:47},{x:38,y:44},{x:50,y:51},{x:63,y:47}] },
-    { direction: 'down', points: [{x:80,y:16},{x:77,y:28},{x:83,y:43},{x:80,y:58}] },
-    { direction: 'left', points: [{x:92,y:72},{x:81,y:69},{x:67,y:75},{x:55,y:72}] },
-    { direction: 'down', points: [{x:16,y:50},{x:13,y:62},{x:19,y:75},{x:16,y:89}] }
+    { direction: 'right', points: [{x:2,y:48},{x:5,y:45},{x:7,y:51},{x:10,y:48}] },
+    { direction: 'right', points: [{x:18,y:48},{x:21,y:45},{x:23,y:51},{x:26,y:48}] },
+    { direction: 'right', points: [{x:34,y:48},{x:37,y:45},{x:39,y:51},{x:42,y:48}] },
+    { direction: 'right', points: [{x:50,y:48},{x:53,y:45},{x:55,y:51},{x:58,y:48}] },
+    { direction: 'right', points: [{x:66,y:48},{x:69,y:45},{x:71,y:51},{x:74,y:48}] },
+    { direction: 'right', points: [{x:82,y:48},{x:85,y:45},{x:87,y:51},{x:90,y:48}] }
   ],
-  // Family 4: two independent chains that meet at different points on the board.
+  // Family 4: two independent lanes with opposite release directions.
   [
-    { direction: 'left', points: [{x:92,y:28},{x:85,y:25},{x:76,y:31},{x:68,y:28}] },
-    { direction: 'up', points: [{x:50,y:42},{x:46,y:32},{x:53,y:23},{x:50,y:14}] },
-    { direction: 'left', points: [{x:64,y:8},{x:55,y:5},{x:40,y:11},{x:25,y:8}] },
-    { direction: 'right', points: [{x:8,y:55},{x:16,y:52},{x:25,y:58},{x:32,y:55}] },
-    { direction: 'down', points: [{x:48,y:40},{x:54,y:50},{x:45,y:62},{x:48,y:75}] },
-    { direction: 'right', points: [{x:26,y:88},{x:38,y:84},{x:53,y:92},{x:70,y:88}] }
+    { direction: 'right', points: [{x:3,y:27},{x:6,y:24},{x:9,y:30},{x:12,y:27}] },
+    { direction: 'right', points: [{x:30,y:27},{x:33,y:24},{x:36,y:30},{x:39,y:27}] },
+    { direction: 'right', points: [{x:57,y:27},{x:60,y:24},{x:63,y:30},{x:66,y:27}] },
+    { direction: 'left', points: [{x:97,y:73},{x:94,y:70},{x:91,y:76},{x:88,y:73}] },
+    { direction: 'left', points: [{x:70,y:73},{x:67,y:70},{x:64,y:76},{x:61,y:73}] },
+    { direction: 'left', points: [{x:43,y:73},{x:40,y:70},{x:37,y:76},{x:34,y:73}] }
   ],
-  // Family 5: a dense seven-arrow fork; two paths must be cleared before the final exit.
+  // Family 5: seven arrows distributed across three lanes for a denser multi-chain board.
   [
-    { direction: 'left', points: [{x:94,y:27},{x:87,y:24},{x:78,y:30},{x:72,y:27}] },
-    { direction: 'up', points: [{x:52,y:42},{x:48,y:33},{x:55,y:24},{x:52,y:18}] },
-    { direction: 'left', points: [{x:64,y:10},{x:56,y:7},{x:42,y:13},{x:28,y:10}] },
-    { direction: 'right', points: [{x:8,y:55},{x:16,y:52},{x:25,y:58},{x:32,y:55}] },
-    { direction: 'down', points: [{x:48,y:40},{x:54,y:50},{x:45,y:62},{x:48,y:75}] },
-    { direction: 'right', points: [{x:26,y:88},{x:38,y:84},{x:53,y:92},{x:70,y:88}] },
-    { direction: 'down', points: [{x:15,y:8},{x:12,y:17},{x:18,y:28},{x:15,y:38}] }
+    { direction: 'right', points: [{x:3,y:19},{x:6,y:16},{x:9,y:22},{x:12,y:19}] },
+    { direction: 'right', points: [{x:30,y:19},{x:33,y:16},{x:36,y:22},{x:39,y:19}] },
+    { direction: 'right', points: [{x:57,y:19},{x:60,y:16},{x:63,y:22},{x:66,y:19}] },
+    { direction: 'left', points: [{x:97,y:50},{x:94,y:47},{x:91,y:53},{x:88,y:50}] },
+    { direction: 'left', points: [{x:70,y:50},{x:67,y:47},{x:64,y:53},{x:61,y:50}] },
+    { direction: 'right', points: [{x:15,y:81},{x:18,y:78},{x:21,y:84},{x:24,y:81}] },
+    { direction: 'right', points: [{x:65,y:81},{x:68,y:78},{x:71,y:84},{x:74,y:81}] }
   ]
 ];
 

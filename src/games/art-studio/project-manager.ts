@@ -147,11 +147,11 @@ export class ProjectManager {
 
     if (Capacitor.isNativePlatform()) {
       const data = await this.blobToBase64(blob);
-      const path = `shawarma-exports/${fileName}`;
+      const path = `Shawarma/Exports/${fileName}`;
       const saved = await Filesystem.writeFile({
         path,
         data,
-        directory: Directory.Cache,
+        directory: Directory.Documents,
         recursive: true
       });
       await Share.share({

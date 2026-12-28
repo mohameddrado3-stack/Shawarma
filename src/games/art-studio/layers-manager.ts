@@ -1,7 +1,15 @@
-import type { LayerView, SavedLayer } from './types';
+import type { LayerBlendMode, LayerView, SavedLayer } from './types';
 
 export interface CanvasLayer extends LayerView {
   canvas: HTMLCanvasElement;
+}
+
+const BLEND_MODES: LayerBlendMode[] = ['source-over', 'multiply', 'screen', 'overlay'];
+
+export function normalizeLayerBlendMode(value: unknown): LayerBlendMode {
+  return typeof value === 'string' && BLEND_MODES.includes(value as LayerBlendMode)
+    ? value as LayerBlendMode
+    : 'source-over';
 }
 
 function createId(): string {
@@ -43,6 +51,7 @@ export class LayersManager {
       const layer = manager.createLayerRecord(item.name, item.id);
       layer.visible = item.visible;
       layer.opacity = Math.min(1, Math.max(0, item.opacity));
+      layer.blendMode = normalizeLayerBlendMode(item.blendMode);
       const bitmap = await createImageBitmap(item.bitmap);
       const context = layer.canvas.getContext('2d');
       if (!context) throw new Error('المتصفح مش قادر يفتح مساحة الرسم');
@@ -68,8 +77,8 @@ export class LayersManager {
   }
 
   getLayers(): LayerView[] {
-    return this.layers.map(({ id, name, visible, opacity }) => ({
-      id, name, visible, opacity, active: id === this.activeId
+    return this.layers.map(({ id, name, visible, opacity, blendMode }) => ({
+      id, name, visible, opacity, blendMode, active: id === this.activeId
     }));
   }
 
@@ -100,6 +109,7 @@ export class LayersManager {
     const duplicate = this.createLayerRecord(`${source.name} - نسخة`);
     duplicate.visible = source.visible;
     duplicate.opacity = source.opacity;
+    duplicate.blendMode = source.blendMode;
     const context = duplicate.canvas.getContext('2d');
     if (!context) throw new Error('تعذر نسخ محتوى الطبقة');
     context.drawImage(source.canvas, 0, 0);
@@ -142,6 +152,13 @@ export class LayersManager {
     return true;
   }
 
+  setBlendMode(id: string, blendMode: unknown): boolean {
+    const layer = this.getLayer(id);
+    if (!layer || !BLEND_MODES.includes(blendMode as LayerBlendMode)) return false;
+    layer.blendMode = blendMode as LayerBlendMode;
+    return true;
+  }
+
   moveLayer(id: string, targetIndex: number): boolean {
     const from = this.layers.findIndex(layer => layer.id === id);
     if (from < 0 || !Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex >= this.layers.length) return false;
@@ -166,6 +183,7 @@ export class LayersManager {
     }
     if (upper.visible) {
       context.globalAlpha = upper.opacity;
+      context.globalCompositeOperation = upper.blendMode;
       context.drawImage(upper.canvas, 0, 0);
     }
     context.globalAlpha = 1;
@@ -185,6 +203,7 @@ export class LayersManager {
       if (!layer.visible || layer.opacity <= 0) continue;
       context.save();
       context.globalAlpha = layer.opacity;
+      context.globalCompositeOperation = layer.blendMode;
       context.drawImage(layer.canvas, 0, 0);
       context.restore();
     }
@@ -198,6 +217,7 @@ export class LayersManager {
         name: layer.name,
         visible: layer.visible,
         opacity: layer.opacity,
+        blendMode: layer.blendMode,
         bitmap: await canvasToBlob(layer.canvas)
       });
     }
@@ -210,6 +230,7 @@ export class LayersManager {
       name,
       visible: true,
       opacity: 1,
+      blendMode: 'source-over',
       active: false,
       canvas: makeCanvas(this.width, this.height)
     };

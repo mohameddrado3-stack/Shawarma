@@ -30,11 +30,14 @@ export interface BrushSettings {
   tool: BrushTool;
 }
 
+export type LayerBlendMode = 'source-over' | 'multiply' | 'screen' | 'overlay';
+
 export interface LayerView {
   id: string;
   name: string;
   visible: boolean;
   opacity: number;
+  blendMode: LayerBlendMode;
   active: boolean;
 }
 
@@ -43,6 +46,7 @@ export interface SavedLayer {
   name: string;
   visible: boolean;
   opacity: number;
+  blendMode?: LayerBlendMode | undefined;
   bitmap: Blob;
 }
 

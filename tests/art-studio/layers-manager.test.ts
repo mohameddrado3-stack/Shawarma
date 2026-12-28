@@ -26,6 +26,7 @@ describe('Art Studio layers manager', () => {
         name: 'الطبقة 1',
         visible: true,
         opacity: 1,
+        blendMode: 'source-over',
         active: true
       })
     ]);
@@ -45,6 +46,7 @@ describe('Art Studio layers manager', () => {
     manager.renameLayer(source.id, 'لون السماء');
     manager.setVisibility(source.id, false);
     manager.setOpacity(source.id, 0.35);
+    manager.setBlendMode(source.id, 'multiply');
 
     const duplicate = manager.duplicateLayer();
     expect(manager.count).toBe(2);
@@ -58,6 +60,7 @@ describe('Art Studio layers manager', () => {
     expect(manager.getLayers()[1]).toMatchObject({
       visible: false,
       opacity: 0.35,
+      blendMode: 'multiply',
       active: true
     });
   });
@@ -66,6 +69,15 @@ describe('Art Studio layers manager', () => {
     const manager = new LayersManager(800, 600);
     for (let index = 1; index < 12; index++) manager.addLayer();
     expect(() => manager.duplicateLayer()).toThrow('وصلنا للحد الأقصى للطبقات: 12');
+  });
+
+  it('supports blend modes and rejects unknown modes', () => {
+    const manager = new LayersManager(800, 600);
+    const id = manager.activeLayer.id;
+    expect(manager.setBlendMode(id, 'screen')).toBe(true);
+    expect(manager.activeLayer.blendMode).toBe('screen');
+    expect(manager.setBlendMode(id, 'invalid-mode')).toBe(false);
+    expect(manager.activeLayer.blendMode).toBe('screen');
   });
 
   it('enforces the 12-layer limit', () => {

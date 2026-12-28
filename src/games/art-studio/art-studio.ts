@@ -163,6 +163,12 @@ export class ArtStudio {
             <button type="button" id="art-merge-layer">دمج لأسفل</button>
           </div>
           <label class="art-layer-opacity"><span>شفافية الطبقة</span><output id="art-layer-opacity-output">100%</output><input type="range" id="art-layer-opacity" min="0" max="100" value="100" /></label>
+          <label class="art-layer-blend"><span>طريقة الدمج</span><select id="art-layer-blend">
+            <option value="source-over">عادي</option>
+            <option value="multiply">ضرب الألوان</option>
+            <option value="screen">تفتيح</option>
+            <option value="overlay">تراكب</option>
+          </select></label>
           <div class="art-layer-note">الطبقات بتفضل منفصلة في الحفظ، وتقدري ترجعي تعدّلي كل واحدة.</div>
           <div class="art-challenge-dock" id="art-challenge-dock"></div>
         </aside>
@@ -437,6 +443,16 @@ export class ArtStudio {
       this.engine?.render();
       this.markDirty();
     });
+    this.root.querySelector<HTMLSelectElement>('#art-layer-blend')?.addEventListener('change', event => {
+      const mode = (event.currentTarget as HTMLSelectElement).value;
+      const active = this.layers.activeLayer;
+      if (!this.layers.setBlendMode(active.id, mode)) {
+        this.syncLayerOpacity();
+        return;
+      }
+      this.engine?.render();
+      this.markDirty();
+    });
 
     this.root.querySelector<HTMLButtonElement>('#art-zoom-in')?.addEventListener('click', () => this.controls?.zoomBy(1.18));
     this.root.querySelector<HTMLButtonElement>('#art-zoom-out')?.addEventListener('click', () => this.controls?.zoomBy(0.85));
@@ -649,6 +665,8 @@ export class ArtStudio {
     const active = this.layers.activeLayer;
     const slider = this.root.querySelector<HTMLInputElement>('#art-layer-opacity');
     if (slider) slider.value = String(Math.round(active.opacity * 100));
+    const blendSelect = this.root.querySelector<HTMLSelectElement>('#art-layer-blend');
+    if (blendSelect) blendSelect.value = active.blendMode;
     this.setOutput('#art-layer-opacity-output', `${Math.round(active.opacity * 100)}%`);
   }
 

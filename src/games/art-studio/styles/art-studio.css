@@ -169,3 +169,7 @@
 .art-duplicate-layer{width:31px;height:31px;border:1px solid #82d5cf55;border-radius:10px;background:#82d5cf12;color:var(--aqua);font-size:16px;display:grid;place-items:center}
 
 .art-icon-button[data-art-import]{color:var(--aqua);border-color:#82d5cf55}
+
+.art-layer-blend{display:grid;grid-template-columns:1fr;gap:5px;margin-top:12px;color:#aeb0c4;font-size:9px}
+.art-layer-blend select{width:100%;min-height:36px;padding:0 10px;border:1px solid #ffffff20;border-radius:10px;background:#1b203d;color:#fff;font-size:10px}
+.art-layer-blend select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}

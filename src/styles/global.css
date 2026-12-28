@@ -79,3 +79,13 @@
 .stage-tile.is-locked{opacity:.43}
 .stage-note{grid-column:1/-1;padding:22px;border:1px solid var(--line);border-radius:18px}
 .stage-footer{margin:20px 12px}
+
+.game-loading{min-height:min(58svh,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;color:var(--muted-strong)}
+.game-loading strong{font-size:14px;color:#fff}
+.game-loading small{font-size:11px;color:var(--muted);line-height:1.7}
+.game-loading-spinner{width:36px;height:36px;border:3px solid #ffffff20;border-top-color:var(--gold);border-left-color:var(--rose);border-radius:50%;animation:game-loading-spin .85s linear infinite}
+.game-loading.has-error{min-height:42svh}
+.game-loading.has-error .game-loading-spinner,.game-loading.has-error small{display:none}
+.game-loading.has-error .secondary-button{min-width:170px;padding:0 16px}
+@keyframes game-loading-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.game-loading-spinner{animation:none;border-top-color:var(--gold);border-right-color:var(--aqua)}}

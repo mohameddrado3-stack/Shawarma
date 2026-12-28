@@ -28,6 +28,7 @@ export class App {
   private arrowPuzzle: ArrowPuzzleGame | null = null;
   private lastHomeBackAt = 0;
   private renderGeneration = 0;
+  private artStudioLoading = false;
 
   constructor(private readonly root: HTMLElement) {
     this.screens = new ScreenManager(root);
@@ -328,6 +329,8 @@ export class App {
   }
 
   private async openArtStudio(openGallery: boolean, openChallenges = false): Promise<void> {
+    if (this.artStudioLoading || this.artStudio) return;
+    this.artStudioLoading = true;
     const renderGeneration = this.renderGeneration;
     audio.playScene('art-studio');
     this.artStudio?.destroy();
@@ -340,6 +343,8 @@ export class App {
       if (openChallenges) this.artStudio.openChallenges();
     } catch {
       if (renderGeneration === this.renderGeneration) showToast('مش قادرين نفتح استوديو الرسم دلوقتي.');
+    } finally {
+      this.artStudioLoading = false;
     }
   }
 

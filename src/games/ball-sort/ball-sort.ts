@@ -24,6 +24,7 @@ export class BallSortGame {
   private readonly undoStack = new UndoSystem();
   private selectedTube: number | null = null;
   private disposed = false;
+  private paused = false;
   private isAnimating = false;
   private moveAnimationTimer: number | null = null;
   private activeBallAnimation: Animation | null = null;
@@ -60,9 +61,18 @@ export class BallSortGame {
   }
 
   pause(): void {
+    if (this.paused || this.disposed) return;
+    this.paused = true;
     this.cancelHintSearch();
-    this.updateHintButton();
+    this.clearMoveAnimation();
     this.persist();
+    this.render();
+  }
+
+  resume(): void {
+    if (!this.paused || this.disposed) return;
+    this.paused = false;
+    this.render();
   }
 
   destroy(): void {
@@ -247,7 +257,7 @@ export class BallSortGame {
   }
 
   private async useHint(): Promise<void> {
-    if (this.isAnimating || this.isHinting || this.session.complete || this.session.hintsRemaining <= 0) return;
+    if (this.paused || this.disposed || this.isAnimating || this.isHinting || this.session.complete || this.session.hintsRemaining <= 0) return;
     const controller = new AbortController();
     this.hintController = controller;
     this.isHinting = true;
@@ -295,7 +305,7 @@ export class BallSortGame {
   }
 
   private useUndo(): void {
-    if (this.isAnimating || this.session.complete || this.session.undosRemaining <= 0) return;
+    if (this.paused || this.disposed || this.isAnimating || this.session.complete || this.session.undosRemaining <= 0) return;
     const snapshot = this.undoStack.undo();
     if (!snapshot) {
       this.feedback('لسه مفيش نقلة نرجع عنها.');
@@ -311,7 +321,7 @@ export class BallSortGame {
   }
 
   private useExtraTube(): void {
-    if (this.isAnimating || this.session.complete || this.session.extraTubeRemaining <= 0) return;
+    if (this.paused || this.disposed || this.isAnimating || this.session.complete || this.session.extraTubeRemaining <= 0) return;
     if (this.session.tubes.length >= this.level.colors + 3) return;
     this.session.tubes.push([]);
     this.session.extraTubeRemaining--;
@@ -322,7 +332,7 @@ export class BallSortGame {
   }
 
   private restart(): void {
-    if (this.isAnimating || this.session.complete) return;
+    if (this.paused || this.disposed || this.isAnimating || this.session.complete) return;
     if (!window.confirm('نرجّع الكرات لبداية المرحلة؟ الأدوات اللي استخدمتيها مش هترجع.')) return;
     this.session.tubes = cloneTubeState(this.level.tubes);
     this.session.movesCount = 0;

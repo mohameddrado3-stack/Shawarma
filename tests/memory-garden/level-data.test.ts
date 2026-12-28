@@ -58,6 +58,19 @@ describe('Memory Garden authored worlds and stages', () => {
     expect(layouts).toEqual(new Set([0, 1, 2, 3, 4, 5]));
   });
 
+  it('uses a twelve-symbol deck curated for each world after the learning ramp', () => {
+    for (const world of MEMORY_WORLDS) {
+      expect(world.symbols).toHaveLength(12);
+      expect(new Set(world.symbols).size).toBe(12);
+    }
+    for (let stage = 19; stage <= 30; stage++) {
+      const level = getMemoryGardenLevel(stage);
+      const world = MEMORY_WORLDS.find(item => item.id === level.worldId);
+      expect(world).toBeDefined();
+      expect(level.cards.every(card => world!.symbols.includes(card.symbol))).toBe(true);
+    }
+  });
+
   it('keeps every stage deterministic and distinct, including bonus stages', () => {
     const signatures = new Set<string>();
     for (let stage = 1; stage <= MEMORY_AUDIT_STAGE_COUNT; stage++) {

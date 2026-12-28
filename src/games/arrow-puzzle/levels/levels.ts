@@ -163,7 +163,7 @@ const AUTHORED_LEVELS: ArrowBlueprint[][] = [
     route('down', [[65, 54], [65, 95]]),
     route('down', [[50, 7], [50, 27]]),
     route('left', [[83, 39], [42, 39]]),
-    route('up', [[51, 96], [48, 88], [54, 80], [51, 72]])
+    route('left', [[95, 52], [89, 55], [82, 49], [76, 52]])
   ],
   // 16 — A curved lower chain with a separate top-right exit.
   [
@@ -203,7 +203,7 @@ const AUTHORED_LEVELS: ArrowBlueprint[][] = [
     route('down', [[62, 55], [62, 95]]),
     route('down', [[50, 6], [50, 26]]),
     route('left', [[85, 36], [43, 36]]),
-    route('down', [[51, 95], [54, 87], [48, 79], [51, 73]])
+    route('down', [[51, 73], [48, 79], [54, 87], [51, 95]])
   ],
   // 20 — Final board: three separated blocker groups and a hooked route.
   [

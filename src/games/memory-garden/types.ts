@@ -7,7 +7,8 @@ export interface MemoryGardenStageDefinition {
   seed: number; isWorldFinal: boolean;
 }
 export interface MemoryWorldDefinition {
-  id: number; name: string; subtitle: string; theme: MemoryGardenTheme; firstStage: number; lastStage: number;
+  id: number; name: string; subtitle: string; theme: MemoryGardenTheme;
+  firstStage: number; lastStage: number; symbols: readonly string[];
 }
 export interface MemoryCard { id: number; pairId: number; symbol: string; }
 export interface MemoryGardenLevel extends MemoryGardenStageDefinition { cards: MemoryCard[]; }

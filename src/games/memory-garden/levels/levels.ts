@@ -38,11 +38,13 @@ export const MEMORY_BASE_STAGE_COUNT = 30;
 export const MEMORY_WORLD_COUNT = 5;
 export const MEMORY_AUDIT_STAGE_COUNT = 100;
 export const MEMORY_STAGE_LIMIT = 10_000;
-export const MEMORY_WORLDS: readonly MemoryWorldDefinition[] = [{id:1,name:"مرج الصباح",subtitle:"ابدئي يومك بين الورد وقطرات الندى.",theme:'meadow',firstStage:1,lastStage:6},
-{id:2,name:"درب الفراشات",subtitle:"اتبعي الأجنحة الملونة واكتشفي طريقها.",theme:'butterfly',firstStage:7,lastStage:12},
-{id:3,name:"غابة القمر",subtitle:"وسط الأشجار الهادية، كل رسمة ليها سر.",theme:'moonlit',firstStage:13,lastStage:18},
-{id:4,name:"بحيرة الندى",subtitle:"اكتشفي عالم الميه والأصداف اللامعة.",theme:'pond',firstStage:19,lastStage:24},
-{id:5,name:"البيت الزجاجي",subtitle:"اجمعي آخر أسرار الحديقة في بيت الزهور.",theme:'glasshouse',firstStage:25,lastStage:30}];
+export const MEMORY_WORLDS: readonly MemoryWorldDefinition[] = [
+{id:1,name:"مرج الصباح",subtitle:"ابدئي يومك بين الورد وقطرات الندى.",theme:'meadow',firstStage:1,lastStage:6,symbols:['flower','bird','leaf','berry','sun','butterfly','ladybug','bee','snail','acorn','tulip','mushroom']},
+{id:2,name:"درب الفراشات",subtitle:"اتبعي الأجنحة الملونة واكتشفي طريقها.",theme:'butterfly',firstStage:7,lastStage:12,symbols:['butterfly','bee','dragonfly','flower','ladybug','star','cloud','sun','bird','tulip','frog','dew_drop']},
+{id:3,name:"غابة القمر",subtitle:"وسط الأشجار الهادية، كل رسمة ليها سر.",theme:'moonlit',firstStage:13,lastStage:18,symbols:['moon','star','mushroom','cat','cloud','bird','leaf','acorn','snail','flower','dragonfly','bee']},
+{id:4,name:"بحيرة الندى",subtitle:"اكتشفي عالم الميه والأصداف اللامعة.",theme:'pond',firstStage:19,lastStage:24,symbols:['shell','frog','dew_drop','dragonfly','cloud','bird','moon','star','butterfly','bee','snail','leaf']},
+{id:5,name:"البيت الزجاجي",subtitle:"اجمعي آخر أسرار الحديقة في بيت الزهور.",theme:'glasshouse',firstStage:25,lastStage:30,symbols:['flower','leaf','berry','cat','sun','shell','tulip','acorn','butterfly','bee','star','mushroom']}
+];
 export const MEMORY_STAGE_DEFINITIONS: readonly MemoryGardenStageDefinition[] = [stage01, stage02, stage03, stage04, stage05, stage06, stage07, stage08, stage09, stage10, stage11, stage12, stage13, stage14, stage15, stage16, stage17, stage18, stage19, stage20, stage21, stage22, stage23, stage24, stage25, stage26, stage27, stage28, stage29, stage30];
 
 function seededRandom(seed:number):()=>number {
@@ -64,7 +66,8 @@ export function getMemoryGardenLevel(stage:number):MemoryGardenLevel {
  if(!Number.isSafeInteger(stage)||stage<1||stage>MEMORY_STAGE_LIMIT)throw new RangeError('رقم المرحلة لازم يكون من 1 لـ 10000.');
  const definition=MEMORY_STAGE_DEFINITIONS[stage-1]??getBonusDefinition(stage);
  const random=seededRandom(definition.seed);
- const source=stage<=MEMORY_STAGE_RAMP_END?LEGACY_MEMORY_SYMBOLS:MEMORY_SYMBOLS;
+ const world=MEMORY_WORLDS[definition.worldId-1]!;
+ const source=stage<=MEMORY_STAGE_RAMP_END?LEGACY_MEMORY_SYMBOLS:world.symbols;
  const symbols=shuffle([...source],random).slice(0,definition.pairCount);
  const cards:MemoryCard[]=[];
  symbols.forEach((symbol,pairId)=>{cards.push({id:pairId*2,pairId,symbol},{id:pairId*2+1,pairId,symbol});});
@@ -76,7 +79,9 @@ export function validateMemoryGardenLevel(level:MemoryGardenLevel):string[] {
  if(!Number.isInteger(level.pairCount)||level.pairCount<4||level.pairCount>12)errors.push('عدد الأزواج لازم يكون من 4 لـ 12.');
  if(!Number.isInteger(level.layoutVariant)||level.layoutVariant<0||level.layoutVariant>5)errors.push('تخطيط البطاقات خارج القوالب المتاحة.');
  if(!Number.isInteger(level.worldId)||level.worldId<1||level.worldId>MEMORY_WORLD_COUNT)errors.push('رقم العالم غير صحيح.');
- if(!MEMORY_WORLDS.some(world=>world.theme===level.theme))errors.push('ثيم العالم غير معروف.');
+ const world=MEMORY_WORLDS.find(item=>item.id===level.worldId);
+ if(!world||world.theme!==level.theme)errors.push('ثيم العالم مش مطابق لتعريفه.');
+ if(world&&level.id>MEMORY_STAGE_RAMP_END&&level.cards.some(card=>!world.symbols.includes(card.symbol)))errors.push('فيه رسمة مش من مجموعة العالم الحالي.');
  if(typeof level.stageName!=='string'||!level.stageName.trim())errors.push('اسم المرحلة لازم يكون موجود.');
  if(typeof level.worldName!=='string'||!level.worldName.trim())errors.push('اسم العالم لازم يكون موجود.');
  if(typeof level.worldSubtitle!=='string'||!level.worldSubtitle.trim())errors.push('وصف العالم لازم يكون موجود.');

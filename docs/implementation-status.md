@@ -31,5 +31,12 @@ Pull Request: #5 إلى `develop`
 - قياس استهلاك ذاكرة Art Studio على اللوحات الكبيرة.
 - أصول صوتية مسجلة ونهائية.
 
-## حالة الفحوصات
-يجب قراءة نتيجة Actions المطابقة لآخر commit في الفرع قبل اعتماد هذه النسخة. لا تنقل نتيجة بناء سابقة إلى commit أحدث. راجع `docs/testing-checklist.md` و`docs/android-build.md`.
+## حالة الفحوصات — آخر تحقق
+- آخر commit موثق: `770ab717d0a9f8e68ff4fd2ac429875ab02bf936`.
+- Web/Test: 33 ملف اختبار، 164 اختبارًا ناجحًا.
+- TypeScript وVite production build: نجاح.
+- Android Debug APK: نجاح، Artifact باسم `shawarma-debug-apk`، حجمه 7,468,557 بايت، Run ID `52360642768`.
+- Artifact صالح للتنزيل حتى 11 يناير 2027.
+- لم يتم اختبار APK على جهاز Android فعلي.
+
+راجع `docs/testing-checklist.md` و`docs/android-build.md` قبل اعتماد الإصدار.

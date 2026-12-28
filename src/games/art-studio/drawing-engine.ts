@@ -17,12 +17,17 @@ interface ShapeGesture {
   tool: ShapeTool;
   snapshot: Promise<Blob>;
 }
+interface HistoryEntry {
+  blob: Blob;
+  sequence: number;
+}
 interface LayerHistory {
-  undo: Blob[];
-  redo: Blob[];
+  undo: HistoryEntry[];
+  redo: HistoryEntry[];
 }
 
-const MAX_HISTORY = 40;
+const MAX_HISTORY_ENTRIES = 40;
+const MAX_HISTORY_BYTES = 32 * 1024 * 1024;
 const FILL_TOLERANCE = 26;
 
 export class DrawingEngine {
@@ -31,6 +36,7 @@ export class DrawingEngine {
   private committing = false;
   private previewFrame = 0;
   private readonly histories = new Map<string, LayerHistory>();
+  private historySequence = 0;
   private readonly compositeContext: CanvasRenderingContext2D;
   private readonly previewContext: CanvasRenderingContext2D;
 
@@ -193,8 +199,8 @@ export class DrawingEngine {
     if (!previous) return false;
     this.committing = true;
     try {
-      history.redo.push(await this.captureSnapshot(layer.canvas));
-      await this.restoreSnapshot(layer.canvas, previous);
+      this.pushHistoryEntry(history.redo, await this.captureSnapshot(layer.canvas));
+      await this.restoreSnapshot(layer.canvas, previous.blob);
       this.render();
       return true;
     } finally {
@@ -210,8 +216,8 @@ export class DrawingEngine {
     if (!next) return false;
     this.committing = true;
     try {
-      history.undo.push(await this.captureSnapshot(layer.canvas));
-      await this.restoreSnapshot(layer.canvas, next);
+      this.pushHistoryEntry(history.undo, await this.captureSnapshot(layer.canvas));
+      await this.restoreSnapshot(layer.canvas, next.blob);
       this.render();
       return true;
     } finally {
@@ -372,13 +378,12 @@ export class DrawingEngine {
     if (target.every((channel, index) => Math.abs(channel - replacement[index]!) <= 1)) return false;
 
     const pixelCount = width * height;
-    const queued = new Uint8Array(pixelCount);
-    const queue = new Int32Array(pixelCount);
+    // One bit per pixel replaces a full byte-per-pixel visited array. The work
+    // queue grows with the connected region instead of allocating for the whole canvas.
+    const queued = new Uint8Array(Math.ceil(pixelCount / 8));
+    let queue = new Int32Array(Math.min(pixelCount, 4096));
     let readIndex = 0;
     let writeIndex = 0;
-    const firstPixel = y * width + x;
-    queue[writeIndex++] = firstPixel;
-    queued[firstPixel] = 1;
 
     const matches = (pixelIndex: number): boolean => {
       const offset = pixelIndex * 4;
@@ -390,10 +395,25 @@ export class DrawingEngine {
       );
     };
 
+    const enqueue = (pixelIndex: number): void => {
+      const byteIndex = pixelIndex >> 3;
+      const bit = 1 << (pixelIndex & 7);
+      if ((queued[byteIndex]! & bit) !== 0 || !matches(pixelIndex)) return;
+      queued[byteIndex] = queued[byteIndex]! | bit;
+
+      if (writeIndex >= queue.length && queue.length < pixelCount) {
+        const capacity = Math.min(pixelCount, Math.max(64, queue.length * 2));
+        const expanded = new Int32Array(capacity);
+        expanded.set(queue);
+        queue = expanded;
+      }
+      queue[writeIndex++] = pixelIndex;
+    };
+
+    enqueue(y * width + x);
     let changed = 0;
     while (readIndex < writeIndex) {
       const pixelIndex = queue[readIndex++]!;
-      if (!matches(pixelIndex)) continue;
       const offset = pixelIndex * 4;
       data[offset] = replacement[0]!;
       data[offset + 1] = replacement[1]!;
@@ -403,11 +423,6 @@ export class DrawingEngine {
 
       const px = pixelIndex % width;
       const py = Math.floor(pixelIndex / width);
-      const enqueue = (next: number): void => {
-        if (queued[next] || !matches(next)) return;
-        queued[next] = 1;
-        queue[writeIndex++] = next;
-      };
       if (px > 0) enqueue(pixelIndex - 1);
       if (px < width - 1) enqueue(pixelIndex + 1);
       if (py > 0) enqueue(pixelIndex - width);
@@ -420,7 +435,9 @@ export class DrawingEngine {
   }
 
   private captureSnapshot(canvas: HTMLCanvasElement): Promise<Blob> {
-    return canvasToBlob(canvas, 'image/webp', 0.78).catch(() => canvasToBlob(canvas, 'image/png'));
+    // Undo/redo must be lossless; re-compressing WebP snapshots would soften
+    // edges and accumulate artifacts after repeated undo/redo cycles.
+    return canvasToBlob(canvas, 'image/png');
   }
 
   private async restoreSnapshot(canvas: HTMLCanvasElement, blob: Blob): Promise<void> {
@@ -437,9 +454,38 @@ export class DrawingEngine {
 
   private pushUndo(layerId: string, snapshot: Blob): void {
     const history = this.historyFor(layerId);
-    history.undo.push(snapshot);
-    if (history.undo.length > MAX_HISTORY) history.undo.shift();
     history.redo = [];
+    this.pushHistoryEntry(history.undo, snapshot);
+  }
+
+  private pushHistoryEntry(target: HistoryEntry[], blob: Blob): void {
+    if (blob.size > MAX_HISTORY_BYTES) return;
+    target.push({ blob, sequence: ++this.historySequence });
+    this.trimHistoryBudget();
+  }
+
+  private trimHistoryBudget(): void {
+    const entries = (): Array<{ stack: HistoryEntry[]; index: number; sequence: number }> => {
+      const result: Array<{ stack: HistoryEntry[]; index: number; sequence: number }> = [];
+      for (const history of this.histories.values()) {
+        for (const stack of [history.undo, history.redo]) {
+          stack.forEach((entry, index) => result.push({ stack, index, sequence: entry.sequence }));
+        }
+      }
+      return result;
+    };
+
+    let current = entries();
+    const count = (): number => current.length;
+    const bytes = (): number => current.reduce((sum, item) => sum + item.stack[item.index]!.blob.size, 0);
+    while (count() > MAX_HISTORY_ENTRIES || bytes() > MAX_HISTORY_BYTES) {
+      const oldest = current.reduce((previous, item) =>
+        item.sequence < previous.sequence ? item : previous
+      );
+      oldest.stack.splice(oldest.index, 1);
+      current = entries();
+      if (current.length === 0) break;
+    }
   }
 
   private historyFor(layerId: string): LayerHistory {

@@ -35,9 +35,10 @@ const TOOLS: ToolButton[] = [
   { id: 'eyedropper', label: 'لون', glyph: '⌖', hint: 'منتقي لون' },
   { id: 'line', label: 'خط', glyph: '╱', hint: 'خط مستقيم' },
   { id: 'rectangle', label: 'مربع', glyph: '□', hint: 'مستطيل' },
-  { id: 'ellipse', label: 'دائرة', glyph: '○', hint: 'شكل بيضاوي' }
+  { id: 'ellipse', label: 'دائرة', glyph: '○', hint: 'شكل بيضاوي' },
+  { id: 'gradient', label: 'تدرّج', glyph: '◢', hint: 'تدرّج لوني من اللون المحدد إلى الشفاف' }
 ];
-const SHAPE_TOOLS: ShapeTool[] = ['line', 'rectangle', 'ellipse'];
+const SHAPE_TOOLS: ShapeTool[] = ['line', 'rectangle', 'ellipse', 'gradient'];
 const BRUSH_TOOLS: BrushSettings['tool'][] = ['pencil', 'soft-brush', 'thick-brush', 'marker', 'airbrush', 'eraser'];
 
 export class ArtStudio {

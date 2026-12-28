@@ -144,12 +144,14 @@ export class DrawingEngine {
       const context = layer?.canvas.getContext('2d');
       if (!layer || !context) return false;
       const style = createBrushStyle({ ...gesture.settings, tool: 'pencil' });
-      const bounds = getPixelRectFromPoints(
-        [gesture.start, gesture.end],
-        style.width / 2 + 3,
-        layer.canvas.width,
-        layer.canvas.height
-      );
+      const bounds: PixelRect | null = gesture.tool === 'gradient'
+        ? { x: 0, y: 0, width: layer.canvas.width, height: layer.canvas.height }
+        : getPixelRectFromPoints(
+            [gesture.start, gesture.end],
+            style.width / 2 + 3,
+            layer.canvas.width,
+            layer.canvas.height
+          );
       const snapshot = bounds ? this.captureRegion(layer.canvas, bounds) : null;
       if (!snapshot) return false;
       this.pushUndo(gesture.layerId, snapshot);
@@ -413,6 +415,23 @@ export class DrawingEngine {
     context.lineWidth = style.width;
     context.lineCap = 'round';
     context.lineJoin = 'round';
+    if (tool === 'gradient') {
+      const deltaX = end.x - start.x;
+      const deltaY = end.y - start.y;
+      const safeEnd = Math.hypot(deltaX, deltaY) < 1
+        ? { x: end.x, y: end.y + 1 }
+        : end;
+      const color = hexToRgba(settings.color, settings.opacity);
+      const gradient = context.createLinearGradient(start.x, start.y, safeEnd.x, safeEnd.y);
+      gradient.addColorStop(0, `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a})`);
+      gradient.addColorStop(1, `rgba(${color.r}, ${color.g}, ${color.b}, 0)`);
+      context.globalAlpha = 1;
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, context.canvas.width, context.canvas.height);
+      context.restore();
+      return;
+    }
+
     context.beginPath();
 
     if (tool === 'line') {

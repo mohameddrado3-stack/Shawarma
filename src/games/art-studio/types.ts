@@ -9,10 +9,11 @@ export type ArtTool =
   | 'eyedropper'
   | 'line'
   | 'rectangle'
-  | 'ellipse';
+  | 'ellipse'
+  | 'gradient';
 
 export type BrushTool = Extract<ArtTool, 'pencil' | 'soft-brush' | 'thick-brush' | 'marker' | 'airbrush' | 'eraser'>;
-export type ShapeTool = Extract<ArtTool, 'line' | 'rectangle' | 'ellipse'>;
+export type ShapeTool = Extract<ArtTool, 'line' | 'rectangle' | 'ellipse' | 'gradient'>;
 
 export interface ArtPoint {
   x: number;

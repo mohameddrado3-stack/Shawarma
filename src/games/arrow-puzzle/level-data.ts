@@ -25,8 +25,8 @@ const LEVEL_BLUEPRINTS: ArrowBlueprint[][] = [
   [
     { direction: 'right', points: [{x:12,y:28},{x:18,y:25},{x:27,y:31},{x:36,y:28}] },
     { direction: 'down', points: [{x:58,y:8},{x:55,y:18},{x:61,y:30},{x:58,y:44}] },
-    { direction: 'left', points: [{x:90,y:58},{x:78,y:55},{x:66,y:61},{x:57,y:58}] },
-    { direction: 'up', points: [{x:38,y:91},{x:35,y:79},{x:41,y:69},{x:38,y:62}] },
+    { direction: 'left', points: [{x:90,y:60},{x:78,y:57},{x:66,y:63},{x:57,y:60}] },
+    { direction: 'up', points: [{x:42,y:91},{x:39,y:79},{x:45,y:69},{x:42,y:62}] },
     { direction: 'left', points: [{x:92,y:84},{x:81,y:81},{x:69,y:87},{x:60,y:84}] }
   ],
   // Family 3: a six-arrow staircase with a long final dependency.

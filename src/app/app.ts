@@ -1,3 +1,5 @@
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { games } from '../data/games';
 import { audio } from '../core/audio-manager';
 import { progress } from '../core/progress-manager';
@@ -13,6 +15,7 @@ import { ArtStudio } from '../games/art-studio/art-studio';
 import { BallSortGame } from '../games/ball-sort/ball-sort';
 import { MemoryGardenGame } from '../games/memory-garden/memory-garden';
 import { ArrowPuzzleGame } from '../games/arrow-puzzle/arrow-puzzle';
+import { showToast } from '../ui/notifications/toast';
 import type { MemoryMode } from '../games/memory-garden/types';
 
 export class App {
@@ -23,6 +26,7 @@ export class App {
   private ballSort: BallSortGame | null = null;
   private memoryGarden: MemoryGardenGame | null = null;
   private arrowPuzzle: ArrowPuzzleGame | null = null;
+  private lastHomeBackAt = 0;
 
   constructor(private readonly root: HTMLElement) {
     this.screens = new ScreenManager(root);
@@ -46,11 +50,49 @@ export class App {
       }
     });
     lifecycle.start();
+    if (Capacitor.isNativePlatform()) {
+      void CapacitorApp.addListener('backButton', () => this.handleAndroidBack())
+        .catch(() => showToast('تعذر تفعيل زر الرجوع في الجهاز.'));
+    }
 
     window.setTimeout(() => {
       this.router.home();
       this.showWelcome();
     }, 1050);
+  }
+
+  private handleAndroidBack(): void {
+    const challengeOverlay = this.root.querySelector<HTMLElement>('[data-art-challenge-overlay]');
+    if (challengeOverlay) {
+      challengeOverlay.querySelector<HTMLButtonElement>('[data-art-challenge-close]')?.click();
+      return;
+    }
+
+    const galleryBack = this.root.querySelector<HTMLButtonElement>('[data-gallery-back]');
+    if (galleryBack) {
+      galleryBack.click();
+      return;
+    }
+
+    if (this.router.back()) {
+      this.lastHomeBackAt = 0;
+      return;
+    }
+
+    if (this.router.getRoute().name !== 'home') {
+      this.router.home();
+      this.lastHomeBackAt = 0;
+      return;
+    }
+
+    const now = Date.now();
+    if (now - this.lastHomeBackAt <= 1800) {
+      this.lastHomeBackAt = 0;
+      void CapacitorApp.exitApp();
+      return;
+    }
+    this.lastHomeBackAt = now;
+    showToast('اضغطي رجوع مرة كمان للخروج.');
   }
 
   private render(route: AppRoute): void {

@@ -9,6 +9,7 @@ export type AppRoute =
 
 export class Router {
   private current: AppRoute = { name: 'home' };
+  private readonly history: AppRoute[] = [];
   private readonly listeners = new Set<(route: AppRoute) => void>();
 
   getRoute(): AppRoute {
@@ -16,8 +17,22 @@ export class Router {
   }
 
   navigate(route: AppRoute): void {
+    if (this.isSameRoute(this.current, route)) return;
+    this.history.push(this.current);
     this.current = route;
-    this.listeners.forEach(listener => listener(route));
+    this.notify();
+  }
+
+  back(): boolean {
+    const previous = this.history.pop();
+    if (!previous) return false;
+    this.current = previous;
+    this.notify();
+    return true;
+  }
+
+  canGoBack(): boolean {
+    return this.history.length > 0;
   }
 
   subscribe(listener: (route: AppRoute) => void): () => void {
@@ -26,6 +41,22 @@ export class Router {
   }
 
   home(): void {
-    this.navigate({ name: 'home' });
+    this.history.length = 0;
+    const route: AppRoute = { name: 'home' };
+    if (this.isSameRoute(this.current, route)) return;
+    this.current = route;
+    this.notify();
+  }
+
+  private isSameRoute(first: AppRoute, second: AppRoute): boolean {
+    return first.name === second.name &&
+      (first.name !== 'game' || second.name === 'game' &&
+        first.gameId === second.gameId && first.stage === second.stage && first.mode === second.mode) &&
+      (first.name !== 'stages' || second.name === 'stages' &&
+        first.gameId === second.gameId && first.mode === second.mode);
+  }
+
+  private notify(): void {
+    this.listeners.forEach(listener => listener(this.current));
   }
 }

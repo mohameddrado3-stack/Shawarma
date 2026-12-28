@@ -42,8 +42,7 @@ const AUTHORED_LEVELS: ArrowBlueprint[][] = [
     route('up', [[36, 50], [36, 9]]),
     route('left', [[92, 86], [73, 86]]),
     route('down', [[62, 56], [62, 96]]),
-    route('up', [[50, 94], [47, 86], [53, 78], [50, 70]]),
-    route('left', [[95, 48], [88, 51], [82, 45], [75, 48]])
+    route('up', [[50, 94], [47, 86], [53, 78], [50, 70]])
   ],
   // 03 — A vertical drop and a raised right-side pocket.
   [

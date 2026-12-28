@@ -232,7 +232,7 @@ export class ProjectManager {
       typeof record.activeLayerId !== 'string' ||
       !Array.isArray(record.layers) || record.layers.length < 1 || record.layers.length > MAX_LAYERS ||
       record.width! * record.height! * 4 * record.layers.length > MAX_LAYER_PIXEL_BYTES ||
-      !(record.thumbnail instanceof Blob) || record.thumbnail.size <= 0 || record.thumbnail.size > 2 * 1024 * 1024 ||
+      !(record.thumbnail instanceof Blob) || record.thumbnail.size <= 0 || record.thumbnail.size > MAX_PROJECT_THUMBNAIL_BYTES ||
       !Number.isFinite(record.createdAt) || !Number.isFinite(record.updatedAt)
     ) return false;
 
@@ -244,11 +244,11 @@ export class ProjectManager {
         typeof layer.name !== 'string' || !layer.name.trim() || layer.name.length > 32 ||
         typeof layer.visible !== 'boolean' || !Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1 ||
         (layer.blendMode !== undefined && !['source-over', 'multiply', 'screen', 'overlay'].includes(layer.blendMode)) ||
-        !(layer.bitmap instanceof Blob) || layer.bitmap.size <= 0 || layer.bitmap.size > 32 * 1024 * 1024
+        !(layer.bitmap instanceof Blob) || layer.bitmap.size <= 0 || layer.bitmap.size > MAX_LAYER_IMAGE_BYTES
       ) return false;
       ids.add(layer.id);
       totalBytes += layer.bitmap.size;
-      if (totalBytes > 96 * 1024 * 1024) return false;
+      if (totalBytes > MAX_PROJECT_IMAGE_BYTES) return false;
     }
     return ids.has(record.activeLayerId);
   }

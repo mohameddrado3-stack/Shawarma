@@ -34,7 +34,7 @@ export function homePage(): string {
         '<h2>من دفء القرية<br><em>لسحر المملكة الجليدية</em></h2>' +
         '<p class="hero-note">ليلة شتوية مليانة تفاصيل صغيرة، وأربع ألعاب مستنياكي تكتشفيها.</p>' +
         '<div class="year-medallion" aria-label="عام 2027"><span>سنة جديدة</span><strong>20<span>27</span></strong><i>حكايات جديدة</i></div>' +
-        '<span class="hero-snowflake hero-snowflake-one" aria-hidden="true">✧</span><span class="hero-snowflake hero-snowflake-two" aria-hidden="true">✦</span>' +
+        '<span class="hero-snowflake hero-snowflake-one" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M12 1 9 4m3-3 3 3M12 23l-3-3m3 3 3-3"/></svg></span><span class="hero-snowflake hero-snowflake-two" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M12 1 9 4m3-3 3 3M12 23l-3-3m3 3 3-3"/></svg></span>' +
       '</section>' +
       '<section class="games-section winter-games">' +
         '<div class="section-heading"><div><p class="eyebrow">اختاري محطتك الجاية</p><h2>ألعاب القرية</h2></div><span class="game-count"><b>04</b> تجارب</span></div>' +

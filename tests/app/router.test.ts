@@ -8,6 +8,18 @@ describe('Router', () => {
     expect(router.getRoute()).toEqual({ name: 'home' });
   });
 
+  it('notifies subscribers of the initial home route during app initialization', () => {
+    const router = new Router();
+    const listener = vi.fn();
+    router.subscribe(listener);
+
+    router.initialize();
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith({ name: 'home' });
+    expect(router.getRoute()).toEqual({ name: 'home' });
+  });
+
   it('notifies subscribers with complete game and stage parameters', () => {
     const router = new Router();
     const listener = vi.fn();

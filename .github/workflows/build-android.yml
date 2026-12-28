@@ -123,16 +123,30 @@ jobs:
           </resources>
           XML
 
-          rsvg-convert --width 512 --height 512 "$ICON" > "$RES/drawable/splash.png"
+          PORTRAIT_SPLASH="public/assets/images/app-splash-portrait.svg"
+          LANDSCAPE_SPLASH="public/assets/images/app-splash-landscape.svg"
+          test -s "$PORTRAIT_SPLASH"
+          test -s "$LANDSCAPE_SPLASH"
+          TMP_PORTRAIT="$(mktemp --suffix=.png)"
+          TMP_LANDSCAPE="$(mktemp --suffix=.png)"
+          trap 'rm -f "$TMP_PORTRAIT" "$TMP_LANDSCAPE"' EXIT
+          rsvg-convert --width 1080 --height 1920 "$PORTRAIT_SPLASH" > "$TMP_PORTRAIT"
+          rsvg-convert --width 1920 --height 1080 "$LANDSCAPE_SPLASH" > "$TMP_LANDSCAPE"
+
           while IFS= read -r -d '' splash; do
-            if [[ "$splash" != "$RES/drawable/splash.png" ]]; then
-              cp "$RES/drawable/splash.png" "$splash"
-            fi
+            case "$splash" in
+              */drawable-land-*) cp "$TMP_LANDSCAPE" "$splash" ;;
+              */drawable-port-*) cp "$TMP_PORTRAIT" "$splash" ;;
+              *) cp "$TMP_PORTRAIT" "$splash" ;;
+            esac
           done < <(find "$RES" -type f -name 'splash.png' -print0)
 
+          cp "$TMP_PORTRAIT" "$RES/drawable/splash.png"
           test -s "$RES/mipmap-xxxhdpi/ic_launcher.png"
           test -s "$RES/drawable/splash.png"
-          echo "Applied Shawarma app icon, adaptive icon, and splash assets."
+          test -s "$RES/drawable-port-xxhdpi-v4/splash.png"
+          test -s "$RES/drawable-land-xxhdpi-v4/splash.png"
+          echo "Applied Shawarma launcher icon, adaptive icon, portrait splash, and landscape splash."
 
       - name: Set up Java 21 for Gradle
         uses: actions/setup-java@v6.1.0

@@ -1,4 +1,3 @@
-import type { Point2D } from '../../shared/math/geometry';
 import {
   arrowBodySegments,
   arrowHeadPoints,
@@ -63,13 +62,4 @@ export function getArrowBlockers(level: ArrowPuzzleLevel, arrowId: number, remov
   if (!arrow || removed.has(arrowId)) return [];
   const remaining = level.arrows.filter(item => !removed.has(item.id));
   return getArrowExitDecision(arrow, remaining, level.boardWidth, level.boardHeight).blockingArrowIds;
-}
-
-export function isArrowAvailable(level: ArrowPuzzleLevel, arrowId: number, removedArrowIds: Iterable<number>): boolean {
-  const removed = new Set(removedArrowIds);
-  return !removed.has(arrowId) && getArrowBlockers(level, arrowId, removed).length === 0;
-}
-
-export function translatePath(points: Point2D[], delta: Point2D): Point2D[] {
-  return points.map(point => ({ x: point.x + delta.x, y: point.y + delta.y }));
 }

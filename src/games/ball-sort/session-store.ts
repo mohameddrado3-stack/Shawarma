@@ -60,6 +60,7 @@ export function normalizeBallSortSession(value: unknown, level: BallSortLevel): 
       .filter(item =>
         item &&
         isValidBallSortBoard(item.tubes, level) &&
+        (item.tubes.length === level.tubes.length || extraTubeRemaining === 0) &&
         Number.isSafeInteger(item.movesCount) &&
         item.movesCount >= 0
       )

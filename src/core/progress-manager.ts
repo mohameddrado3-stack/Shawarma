@@ -54,11 +54,15 @@ function normalizeProgress(value: unknown): ProgressState {
     }
 
     const maximum = MAX_GAME_STAGES[id];
-    const completedStages = [...new Set(
+    const candidateCompletedStages = [...new Set(
       game.completedStages.filter((n): n is number =>
         Number.isSafeInteger(n) && n > 0 && n <= maximum
       )
     )].sort((a, b) => a - b);
+    // A later completion cannot remain visible beyond the first unfinished stage.
+    // This prevents corrupt or stale records from showing a locked stage as completed.
+    const unlockedStage = getNextContiguousStage(candidateCompletedStages, maximum);
+    const completedStages = candidateCompletedStages.filter(stage => stage < unlockedStage);
     const bestStars: Record<string, number> = {};
     if (game.bestStars && typeof game.bestStars === 'object' && !Array.isArray(game.bestStars)) {
       for (const [stage, stars] of Object.entries(game.bestStars)) {
@@ -82,7 +86,7 @@ function normalizeProgress(value: unknown): ProgressState {
       visited: Boolean(game.visited) || completedStages.length > 0,
       // The contiguous completion record is authoritative; never trust a saved unlock
       // pointer that skips unfinished levels or points beyond the actual game content.
-      unlockedStage: getNextContiguousStage(completedStages, maximum),
+      unlockedStage,
       completedStages,
       bestStars
     };

@@ -43,6 +43,17 @@ describe('Ball Sort session validation', () => {
     expect(normalizeBallSortSession({ ...initial, tubes: extraTube, extraTubeRemaining: 1 }, level)).toEqual(initial);
   });
 
+  it('rejects undo snapshots containing an extra tube before its resource was consumed', () => {
+    const initial = createBallSortSession(level);
+    const expandedSnapshot = [...cloneTubeState(level.tubes), []];
+    const restored = normalizeBallSortSession({
+      ...initial,
+      history: [{ tubes: expandedSnapshot, movesCount: 1 }]
+    }, level);
+    expect(restored.history).toEqual([]);
+    expect(restored.extraTubeRemaining).toBe(1);
+  });
+
   it('filters corrupt undo snapshots while preserving a valid current board', () => {
     const initial = createBallSortSession(level);
     const invalidSnapshot = cloneTubeState(level.tubes);

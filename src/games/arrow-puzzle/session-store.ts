@@ -31,15 +31,14 @@ export function normalizeArrowSession(value: unknown, level: ArrowPuzzleLevel): 
           typeof id === 'number' && Number.isSafeInteger(id) && validIds.has(id))
       : []
   );
-  const candidateHistory = Array.isArray(saved.history)
-    ? saved.history.filter((id): id is number =>
-        typeof id === 'number' && Number.isSafeInteger(id) && validIds.has(id))
-    : [];
+  const candidateHistory: unknown[] = Array.isArray(saved.history) ? saved.history : [];
 
   // History order is authoritative: each arrow must have been available when it left.
-  // Stop at the first impossible transition rather than restoring a stuck or forged board.
+  // Stop at the first malformed or impossible entry. Never skip corruption and replay later items.
   const history: number[] = [];
-  for (const id of candidateHistory) {
+  for (const candidateId of candidateHistory) {
+    if (typeof candidateId !== 'number' || !Number.isSafeInteger(candidateId) || !validIds.has(candidateId)) break;
+    const id = candidateId;
     if (!savedRemovedIds.has(id) || history.includes(id)) break;
     if (!getAvailableArrowIds(level, history).includes(id)) break;
     history.push(id);

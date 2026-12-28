@@ -115,6 +115,17 @@ describe('Arrow Puzzle sessions and tools', () => {
     expect(restored.complete).toBe(false);
   });
 
+  it('stops at a malformed history entry instead of skipping it', () => {
+    const { level, id } = firstLegalArrow();
+    const restored = normalizeArrowSession({
+      ...createArrowSession(level),
+      removedArrowIds: [id],
+      history: [999, id]
+    }, level);
+    expect(restored.history).toEqual([]);
+    expect(restored.removedArrowIds).toEqual([]);
+  });
+
   it('does not restore removed-arrow ids that are absent from the saved history', () => {
     const { level, id } = firstLegalArrow();
     const restored = normalizeArrowSession({

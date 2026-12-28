@@ -139,6 +139,29 @@ describe('ProgressManager', () => {
     });
   });
 
+  it('prunes completed stages and stars beyond the first unfinished stage', () => {
+    const store = new SafeStorage(createMemoryStorage());
+    store.set('progress', {
+      schemaVersion: 1,
+      games: {
+        'arrow-puzzle': {
+          visited: true,
+          unlockedStage: 4,
+          completedStages: [1, 3],
+          bestStars: { '1': 2, '3': 3 }
+        }
+      }
+    });
+
+    const manager = new ProgressManager(store);
+    expect(manager.getGame('arrow-puzzle')).toEqual({
+      visited: true,
+      unlockedStage: 2,
+      completedStages: [1],
+      bestStars: { '1': 2 }
+    });
+  });
+
   it('ignores invalid stage numbers', () => {
     const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
     manager.completeStage('memory-garden', 0, 3);

@@ -2,6 +2,7 @@ import { games } from '../../data/games';
 import { progress } from '../../core/progress-manager';
 
 export function homePage(): string {
+  const assetBase = import.meta.env.BASE_URL;
   const completed = progress.getCompletedCount();
   const baseCompleted = progress.getBaseCompletedCount();
   const baseTarget = progress.getBaseStageTargetCount();
@@ -20,7 +21,7 @@ export function homePage(): string {
   }).join('');
 
   return '<main class="app-shell home-screen winter-home">' +
-    '<div class="winter-world" aria-hidden="true"><img src="/assets/images/winter-world.svg" alt="" fetchpriority="high"><span class="winter-world-glow"></span></div>' +
+    '<div class="winter-world" aria-hidden="true"><img src="' + assetBase + 'assets/images/winter-world.svg" alt="" fetchpriority="high"><span class="winter-world-glow"></span></div>' +
     '<canvas class="winter-snow" data-winter-snow aria-hidden="true"></canvas>' +
     '<div class="winter-content">' +
       '<header class="topbar winter-topbar">' +

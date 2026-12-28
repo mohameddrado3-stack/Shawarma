@@ -1,13 +1,13 @@
 # دليل ملفات الألعاب ومستوياتها
 
-الألعاب الأربع موجودة تحت `src/games/`. بيانات مستويات كل لعبة بقت في مجلد `levels/` داخل مجلد اللعبة نفسه:
+الألعاب الأربع موجودة تحت `src/games/`. بيانات كل مستوى منفصلة، ومراحل Arrow Puzzle محفوظة في ملف مستقل لكل لوحة:
 
 | اللعبة | مجلد البيانات | المحتوى |
 |---|---|---|
 | Art Studio | `art-studio/levels/challenges.ts` | 20 تحدي رسم متدرج + رسم حر؛ أدوات الرسم في ملفات `art-studio/` |
 | Ball Sort | `ball-sort/levels/levels.json` | 100 مرحلة ثابتة مع حلول محفوظة |
 | Memory Garden | `memory-garden/levels/levels.ts` | توليد حتمي للبطاقات وتدرج 18 مرحلة أساسية |
-| Arrow Puzzle | `arrow-puzzle/levels/levels.ts` | 20 مرحلة في خمس عائلات × أربع تدويرات |
+| Arrow Puzzle | `../data/levels/arrow-puzzle/level-01.ts` … `level-20.ts` | 20 لوحة مستقلة مرسومة يدويًا، ولكل مرحلة بياناتها الخاصة |
 
 ## ملفات تشغيل الألعاب
 - `art-studio/art-studio.ts` — الواجهة، استيراد الصور، النص، والربط بين الأدوات.

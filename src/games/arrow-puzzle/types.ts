@@ -1,6 +1,7 @@
 import type { Point2D } from '../../shared/math/geometry';
 
 export type ArrowDirection = 'up' | 'right' | 'down' | 'left';
+export type ArrowPuzzleDifficulty = 'easy' | 'medium' | 'hard' | 'expert';
 
 export interface ArrowEntity {
   id: number;
@@ -16,6 +17,10 @@ export interface ArrowPuzzleLevel {
   boardHeight: number;
   arrows: ArrowEntity[];
   layoutVariant: number;
+  chapter?: string;
+  title?: string;
+  difficulty?: ArrowPuzzleDifficulty;
+  accent?: string;
 }
 
 export interface ArrowSession {

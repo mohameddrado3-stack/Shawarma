@@ -10,7 +10,7 @@ import { loadArrowSession, saveArrowSession, createArrowSession } from './sessio
 import { resetArrowBoard, undoLastArrow } from './undo-system';
 import { ArrowCameraControls, normalizeArrowViewBox } from './camera-controls';
 import { ARROW_HINT_PREVIEW_MS, ARROW_MOVE_ANIMATION_MS } from './tool-config';
-import type { ArrowPuzzleLevel, ArrowSession } from './types';
+import type { ArrowPuzzleLevel, ArrowPuzzleDifficulty, ArrowSession } from './types';
 
 export interface ArrowPuzzleActions {
   onHome:()=>void;
@@ -26,6 +26,8 @@ const ZOOM_IN_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5
 const ZOOM_OUT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21m-14.5-10h7"/></svg>';
 const CAMERA_RESET_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.7-6.4L3 8m0-5v5h5"/></svg>';
 const STAR_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8L2.2 9.2l6.8-1Z"/></svg>';
+
+const DIFFICULTY_LABELS: Record<ArrowPuzzleDifficulty, string> = { easy: 'سهل', medium: 'متوسط', hard: 'صعب', expert: 'خبير' };
 
 export class ArrowPuzzleGame {
   private readonly level:ArrowPuzzleLevel;
@@ -84,10 +86,14 @@ export class ArrowPuzzleGame {
     const guide=this.hintArrowId===null?'':this.level.arrows.find(arrow=>arrow.id===this.hintArrowId)
       ?renderArrowHintGuide(this.level.arrows.find(arrow=>arrow.id===this.hintArrowId)!,this.level):'';
     const overlay=this.session.hearts===0?this.renderLossOverlay():this.session.complete?this.renderWinOverlay():'';
-    this.root.innerHTML=`<main class="game-screen arrow-puzzle-screen">
+    const difficulty=this.level.difficulty??'medium';
+    const difficultyLabel=DIFFICULTY_LABELS[difficulty];
+    const chapter=this.level.chapter??'لغز الأسهم';
+    const title=this.level.title??`المرحلة ${this.level.id}`;
+    this.root.innerHTML=`<main class="game-screen arrow-puzzle-screen" style="--arrow-accent:${this.level.accent??'#f5c77f'}">
       <header class="game-topbar arrow-topbar">
         <button class="icon-button home-button" data-arrow-home aria-label="الرئيسية">${HOME_ICON}</button>
-        <div class="level-title"><span class="eyebrow">لغز الأسهم</span><strong>المرحلة ${this.level.id}</strong></div>
+        <div class="level-title arrow-level-heading"><span class="eyebrow">${chapter} · ${difficultyLabel}</span><strong>المرحلة ${this.level.id}</strong><small class="arrow-level-name">${title}</small></div>
         <button class="arrow-stage-button" data-arrow-stages>المراحل</button>
       </header>
       <section class="arrow-status-row">

@@ -88,6 +88,9 @@ export class ProjectManager {
     if (!layerIds.has(project.activeLayerId)) {
       throw new Error('الطبقة النشطة مش موجودة في المشروع');
     }
+    if (!this.isValidProjectRecord(project)) {
+      throw new Error('حجم أو بيانات مشروع الرسم خارج الحدود الآمنة.');
+    }
     const transaction = database.transaction(STORE_NAME, 'readwrite');
     transaction.objectStore(STORE_NAME).put(project);
     await transactionDone(transaction);
@@ -101,6 +104,7 @@ export class ProjectManager {
     const records = await requestResult<SavedArtProject[]>(transaction.objectStore(STORE_NAME).getAll());
     await completed;
     return records
+      .filter(record => this.isValidProjectRecord(record))
       .map(({ id, name, width, height, thumbnail, createdAt, updatedAt }) => ({
         id, name, width, height, thumbnail, createdAt, updatedAt
       }))
@@ -116,8 +120,8 @@ export class ProjectManager {
     );
     await completed;
     if (!record) return null;
-    if (record.schemaVersion !== 1 || !Array.isArray(record.layers)) {
-      throw new Error('إصدار ملف الرسمة غير مدعوم');
+    if (!this.isValidProjectRecord(record)) {
+      throw new Error('ملف الرسمة تالف أو غير متوافق مع حدود التخزين الآمن.');
     }
     return record;
   }
@@ -213,6 +217,38 @@ export class ProjectManager {
       };
     });
     return this.database;
+  }
+
+  private isValidProjectRecord(value: unknown): value is SavedArtProject {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const record = value as Partial<SavedArtProject>;
+    if (
+      record.schemaVersion !== 1 ||
+      typeof record.id !== 'string' || !record.id.trim() ||
+      typeof record.name !== 'string' || !record.name.trim() || record.name.length > 48 ||
+      !Number.isInteger(record.width) || record.width! < 256 || record.width! > 2048 ||
+      !Number.isInteger(record.height) || record.height! < 256 || record.height! > 2048 ||
+      typeof record.activeLayerId !== 'string' ||
+      !Array.isArray(record.layers) || record.layers.length < 1 || record.layers.length > 12 ||
+      !(record.thumbnail instanceof Blob) || record.thumbnail.size <= 0 || record.thumbnail.size > 2 * 1024 * 1024 ||
+      !Number.isFinite(record.createdAt) || !Number.isFinite(record.updatedAt)
+    ) return false;
+
+    const ids = new Set<string>();
+    let totalBytes = 0;
+    for (const layer of record.layers) {
+      if (
+        !layer || typeof layer.id !== 'string' || !layer.id.trim() || ids.has(layer.id) ||
+        typeof layer.name !== 'string' || !layer.name.trim() || layer.name.length > 32 ||
+        typeof layer.visible !== 'boolean' || !Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1 ||
+        (layer.blendMode !== undefined && !['source-over', 'multiply', 'screen', 'overlay'].includes(layer.blendMode)) ||
+        !(layer.bitmap instanceof Blob) || layer.bitmap.size <= 0 || layer.bitmap.size > 32 * 1024 * 1024
+      ) return false;
+      ids.add(layer.id);
+      totalBytes += layer.bitmap.size;
+      if (totalBytes > 96 * 1024 * 1024) return false;
+    }
+    return ids.has(record.activeLayerId);
   }
 
   private validateDimension(value: number): number {

@@ -39,10 +39,6 @@ export function stateKey(tubes: TubeState): string {
   return tubes.map(tube => tube.join(',')).join('|');
 }
 
-export function canonicalStateKey(tubes: TubeState): string {
-  return tubes.map(tube => tube.join(',')).sort().join('|');
-}
-
 export function countBallsByColor(tubes: TubeState, colors: number): number[] {
   const counts = Array(colors).fill(0) as number[];
   for (const tube of tubes) {

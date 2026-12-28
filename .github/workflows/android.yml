@@ -2,6 +2,8 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
+    branches: [main, 'feature/ball-sort-levels']
+  pull_request:
     branches: [main]
 jobs:
   build:
@@ -16,7 +18,10 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm install
-      - run: npm run build
+      - name: Run automated game and level tests
+        run: npm test
+      - name: Type-check and build web app
+        run: npm run build
       - run: npx cap add android
         continue-on-error: true
       - run: npx cap sync android

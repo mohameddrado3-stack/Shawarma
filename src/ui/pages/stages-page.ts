@@ -1,9 +1,10 @@
 import type { GameInfo } from '../../data/games';
+import { GAME_STAGE_LIMITS } from '../../data/game-limits';
+import { getMemoryBestStarsByMode } from '../../games/memory-garden/record-store';
 import { progress } from '../../core/progress-manager';
 import type { MemoryMode } from '../../games/memory-garden/types';
 
 export const STAGE_PAGE_SIZE = 100;
-const MEMORY_GARDEN_STAGE_LIMIT = 10_000;
 
 export interface StagePageBounds {
   page: number;
@@ -25,7 +26,7 @@ export function getStagePageBounds(totalStages: number, requestedPage: number): 
 
 function getGameStageCount(game: GameInfo, unlockedStage: number): number {
   if (game.id === 'memory-garden') {
-    return Math.min(MEMORY_GARDEN_STAGE_LIMIT, Math.max(18, unlockedStage));
+    return Math.min(GAME_STAGE_LIMITS['memory-garden'], Math.max(18, unlockedStage));
   }
   return game.plannedStages ?? 0;
 }
@@ -34,12 +35,15 @@ export function stagesPage(game: GameInfo, mode: MemoryMode = 'normal', requeste
   const state = progress.getGame(game.id);
   const stageCount = getGameStageCount(game, state.unlockedStage);
   const bounds = getStagePageBounds(stageCount, requestedPage);
+  const memoryBestStars = game.id === 'memory-garden' ? getMemoryBestStarsByMode(mode) : null;
   const tiles = stageCount
     ? Array.from({ length: bounds.endStage - bounds.startStage + 1 }, (_, index) => {
         const n = bounds.startStage + index;
         const complete = state.completedStages.includes(n);
         const unlocked = n <= state.unlockedStage;
-        const stars = state.bestStars[String(n)] ?? 0;
+        const stars = game.id === 'memory-garden'
+          ? memoryBestStars?.[String(n)] ?? 0
+          : state.bestStars[String(n)] ?? 0;
         const classes = `stage-tile ${complete ? 'is-complete' : ''} ${unlocked ? 'is-open' : 'is-locked'}`;
         if (game.id === 'ball-sort') {
           return `<button type="button" class="${classes}" data-play-stage="${n}" ${unlocked ? '' : 'disabled'} aria-label="${unlocked ? 'ابدئي' : 'مقفولة'} مرحلة ${n}">

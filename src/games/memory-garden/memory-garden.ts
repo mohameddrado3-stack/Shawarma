@@ -232,6 +232,7 @@ export class MemoryGardenGame {
     });
     this.root.querySelector('[data-memory-retry]')?.addEventListener('click', () => this.retryStage());
     this.root.querySelector('[data-memory-next]')?.addEventListener('click', () => {
+      if (this.paused || this.disposed) return;
       audio.play('open');
       if (this.level.id >= MEMORY_MAX_STAGE) this.actions.onStages(this.mode);
       else this.actions.onNext(this.level.id + 1, this.mode);
@@ -398,7 +399,7 @@ export class MemoryGardenGame {
   }
 
   private isInputLocked(): boolean {
-    return this.mismatchTimer !== null || this.previewTimer !== null;
+    return this.paused || this.disposed || this.mismatchTimer !== null || this.previewTimer !== null;
   }
 
   private finishStage(): void {
@@ -471,7 +472,7 @@ export class MemoryGardenGame {
   }
 
   private retryStage(): void {
-    if (!this.session.failed) return;
+    if (this.paused || this.disposed || !this.session.failed) return;
     this.stopClock();
     this.clearMismatchTimer();
     this.clearPreview();

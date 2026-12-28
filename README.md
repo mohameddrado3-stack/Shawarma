@@ -45,6 +45,7 @@ npm run build
 ## المراجعة
 - الهندسة: `docs/architecture.md`.
 - تصميم الألعاب: `docs/game-design.md`.
+- دليل ملفات الألعاب: `src/games/README.md`.
 - حالة التنفيذ: `docs/implementation-status.md`.
 - قائمة الاختبارات: `docs/testing-checklist.md`.
 - البناء: `docs/android-build.md`.

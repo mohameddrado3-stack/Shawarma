@@ -77,6 +77,21 @@ export class CanvasControls {
     this.detachHandler = null;
   }
 
+  cancelActivePointers(): void {
+    const activePointerIds = [...this.pointers.keys()];
+    this.pointers.clear();
+    this.lastDistance = 0;
+    this.lastCenter = null;
+    this.setGestureActive(false);
+    for (const pointerId of activePointerIds) {
+      try {
+        this.viewport.releasePointerCapture?.(pointerId);
+      } catch {
+        // The browser may already have released this pointer during suspension.
+      }
+    }
+  }
+
   reset(): void {
     this.scale = 1;
     this.x = 0;

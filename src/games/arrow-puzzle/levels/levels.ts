@@ -13,148 +13,229 @@ interface ArrowBlueprint {
 
 const PALETTE = ['#f5c77f', '#ef9db8', '#82d5cf', '#b9a3e8', '#b9d8f0', '#e7a77b', '#9acb9d', '#e6d28b'];
 
-function horizontal(startX: number, endX: number, y: number, phase: number): ArrowBlueprint {
-  const span = endX - startX;
-  const style = ((phase % 5) + 5) % 5;
-  const points = style === 0
-    ? [{ x: startX, y }, { x: endX, y }]
-    : style === 1
-      ? [
-          { x: startX, y },
-          { x: startX + span * .2, y: y - 2.4 },
-          { x: endX - span * .2, y: y + 2.4 },
-          { x: endX, y }
-        ]
-      : style === 2
-        ? [
-            { x: startX, y },
-            { x: startX + span * .2, y: y + 2.5 },
-            { x: startX + span * .43, y: y - 2.5 },
-            { x: startX + span * .7, y: y + 2.5 },
-            { x: endX, y }
-          ]
-        : style === 3
-          ? [
-              { x: startX, y },
-              { x: startX + span * .28, y: y - 3 },
-              { x: startX + span * .72, y: y - 3 },
-              { x: endX, y }
-            ]
-          : [
-              { x: startX, y },
-              { x: startX + span * .22, y: y + 2.6 },
-              { x: startX + span * .5, y: y + 3 },
-              { x: startX + span * .78, y: y - 2.6 },
-              { x: endX, y }
-            ];
-  return { direction: 'right', points };
+type Coordinate = readonly [number, number];
+
+function route(direction: ArrowDirection, coordinates: readonly Coordinate[]): ArrowBlueprint {
+  return {
+    direction,
+    points: coordinates.map(([x, y]) => ({ x, y }))
+  };
 }
 
-function vertical(x: number, startY: number, endY: number, phase: number): ArrowBlueprint {
-  const span = endY - startY;
-  const style = ((phase % 5) + 5) % 5;
-  const points = style === 0
-    ? [{ x, y: startY }, { x, y: endY }]
-    : style === 1
-      ? [
-          { x, y: startY },
-          { x: x - 2.4, y: startY + span * .2 },
-          { x: x + 2.4, y: endY - span * .2 },
-          { x, y: endY }
-        ]
-      : style === 2
-        ? [
-            { x, y: startY },
-            { x: x + 2.5, y: startY + span * .2 },
-            { x: x - 2.5, y: startY + span * .43 },
-            { x: x + 2.5, y: startY + span * .7 },
-            { x, y: endY }
-          ]
-        : style === 3
-          ? [
-              { x, y: startY },
-              { x: x - 3, y: startY + span * .28 },
-              { x: x - 3, y: startY + span * .72 },
-              { x, y: endY }
-            ]
-          : [
-              { x, y: startY },
-              { x: x + 2.6, y: startY + span * .22 },
-              { x: x + 3, y: startY + span * .5 },
-              { x: x - 2.6, y: startY + span * .78 },
-              { x, y: endY }
-            ];
-  return { direction: 'down', points };
-}
+/**
+ * The 20 boards below are authored individually.
+ * Coordinates, route silhouettes, exit directions and blocker relationships
+ * are level data, not transformed copies of a shared template.
+ */
+const AUTHORED_LEVELS: ArrowBlueprint[][] = [
+  // 01 — Two crossing lanes and a curved escape route.
+  [
+    route('right', [[5, 16], [22, 16]]),
+    route('up', [[31, 43], [31, 8]]),
+    route('left', [[95, 81], [76, 81]]),
+    route('down', [[65, 54], [65, 93]]),
+    route('right', [[8, 52], [12, 49], [18, 55], [25, 52]])
+  ],
+  // 02 — Offset lanes with two different curved routes.
+  [
+    route('right', [[8, 22], [26, 22]]),
+    route('up', [[36, 50], [36, 9]]),
+    route('left', [[92, 86], [73, 86]]),
+    route('down', [[62, 56], [62, 96]]),
+    route('up', [[50, 94], [47, 86], [53, 78], [50, 70]]),
+    route('left', [[95, 48], [88, 51], [82, 45], [75, 48]])
+  ],
+  // 03 — A vertical drop and a raised right-side pocket.
+  [
+    route('down', [[16, 8], [16, 27]]),
+    route('left', [[50, 40], [7, 40]]),
+    route('up', [[86, 94], [86, 69]]),
+    route('right', [[49, 58], [94, 58]]),
+    route('left', [[95, 18], [89, 21], [82, 15], [75, 18]])
+  ],
+  // 04 — A tighter upper-left barrier and a lower-right curve.
+  [
+    route('down', [[21, 7], [21, 29]]),
+    route('left', [[57, 43], [10, 43]]),
+    route('up', [[82, 96], [82, 72]]),
+    route('right', [[45, 62], [96, 62]]),
+    route('down', [[48, 8], [51, 15], [45, 23], [49, 34]])
+  ],
+  // 05 — A shallow top lane and a long lower escape.
+  [
+    route('right', [[7, 14], [24, 14]]),
+    route('up', [[33, 45], [33, 7]]),
+    route('left', [[96, 87], [75, 87]]),
+    route('down', [[64, 55], [64, 96]]),
+    route('left', [[95, 35], [88, 38], [82, 32], [76, 35]]),
+    route('up', [[46, 95], [43, 87], [49, 78], [46, 70]])
+  ],
+  // 06 — A left-to-right lower gate beneath the opening lane.
+  [
+    route('right', [[6, 22], [25, 22]]),
+    route('up', [[36, 51], [36, 9]]),
+    route('up', [[87, 96], [87, 70]]),
+    route('right', [[52, 60], [95, 60]]),
+    route('left', [[95, 35], [89, 38], [82, 32], [76, 35]]),
+    route('down', [[50, 8], [53, 16], [47, 25], [50, 34]])
+  ],
+  // 07 — Three distinct horizontal bands with a curved middle route.
+  [
+    route('down', [[15, 8], [15, 26]]),
+    route('left', [[49, 39], [7, 39]]),
+    route('left', [[95, 82], [75, 82]]),
+    route('down', [[64, 55], [64, 94]]),
+    route('right', [[8, 55], [12, 52], [18, 58], [24, 55]]),
+    route('up', [[48, 94], [45, 87], [51, 78], [48, 70]])
+  ],
+  // 08 — A curved vertical escape between two wide lanes.
+  [
+    route('down', [[19, 6], [19, 28]]),
+    route('left', [[55, 42], [8, 42]]),
+    route('up', [[84, 95], [84, 71]]),
+    route('right', [[47, 59], [96, 59]]),
+    route('up', [[48, 94], [45, 87], [51, 81], [48, 75]]),
+    route('right', [[72, 18], [78, 15], [86, 21], [94, 18]])
+  ],
+  // 09 — Two compact blockers and a central downstroke.
+  [
+    route('right', [[8, 13], [25, 13]]),
+    route('up', [[36, 44], [36, 7]]),
+    route('up', [[88, 96], [88, 73]]),
+    route('right', [[54, 62], [96, 62]]),
+    route('left', [[95, 34], [89, 37], [82, 31], [76, 34]]),
+    route('down', [[50, 8], [53, 16], [47, 25], [50, 34]])
+  ],
+  // 10 — A three-step blocker chain on the left and a lower lane on the right.
+  [
+    route('right', [[6, 17], [22, 17]]),
+    route('up', [[31, 44], [31, 7]]),
+    route('left', [[95, 82], [76, 82]]),
+    route('down', [[65, 55], [65, 94]]),
+    route('down', [[49, 6], [49, 26]]),
+    route('left', [[80, 39], [39, 39]]),
+    route('right', [[8, 56], [12, 53], [18, 59], [25, 56]])
+  ],
+  // 11 — Three independent blocker pairs in staggered rows.
+  [
+    route('down', [[15, 7], [15, 26]]),
+    route('left', [[50, 39], [7, 39]]),
+    route('up', [[86, 95], [86, 70]]),
+    route('right', [[52, 59], [95, 59]]),
+    route('right', [[5, 81], [25, 81]]),
+    route('up', [[36, 97], [36, 65]]),
+    route('left', [[95, 18], [89, 21], [82, 15], [76, 18]])
+  ],
+  // 12 — A central chain nested between two long side lanes.
+  [
+    route('right', [[8, 22], [24, 22]]),
+    route('up', [[31, 50], [31, 9]]),
+    route('left', [[95, 88], [74, 88]]),
+    route('down', [[63, 58], [63, 97]]),
+    route('down', [[50, 7], [50, 26]]),
+    route('left', [[82, 38], [40, 38]]),
+    route('up', [[51, 95], [48, 87], [54, 79], [51, 71]])
+  ],
+  // 13 — A low exit lane and a curved blocker near the center.
+  [
+    route('right', [[5, 15], [23, 15]]),
+    route('up', [[32, 44], [32, 7]]),
+    route('left', [[95, 86], [74, 86]]),
+    route('down', [[64, 56], [64, 96]]),
+    route('down', [[49, 7], [52, 14], [46, 21], [49, 26]]),
+    route('left', [[80, 38], [40, 38]]),
+    route('left', [[95, 57], [89, 60], [82, 54], [76, 57]])
+  ],
+  // 14 — Three blocker pairs with a wide open middle corridor.
+  [
+    route('down', [[18, 8], [18, 27]]),
+    route('left', [[53, 40], [7, 40]]),
+    route('up', [[83, 96], [83, 72]]),
+    route('right', [[49, 61], [95, 61]]),
+    route('right', [[5, 82], [24, 82]]),
+    route('up', [[35, 97], [35, 66]]),
+    route('right', [[8, 55], [12, 52], [18, 58], [24, 55]])
+  ],
+  // 15 — Two outer lanes linked by a central three-arrow sequence.
+  [
+    route('right', [[5, 18], [23, 18]]),
+    route('up', [[34, 46], [34, 8]]),
+    route('left', [[95, 84], [75, 84]]),
+    route('down', [[65, 54], [65, 95]]),
+    route('down', [[50, 7], [50, 27]]),
+    route('left', [[83, 39], [42, 39]]),
+    route('up', [[51, 96], [48, 88], [54, 80], [51, 72]])
+  ],
+  // 16 — A curved lower chain with a separate top-right exit.
+  [
+    route('down', [[20, 7], [20, 28]]),
+    route('left', [[55, 42], [8, 42]]),
+    route('up', [[87, 96], [87, 73]]),
+    route('right', [[52, 60], [96, 60]]),
+    route('right', [[6, 83], [26, 83]]),
+    route('up', [[37, 97], [37, 65]]),
+    route('down', [[74, 8], [77, 15], [71, 23], [74, 31]])
+  ],
+  // 17 — A narrow upper corridor feeding a nested lower chain.
+  [
+    route('right', [[7, 12], [25, 12]]),
+    route('up', [[33, 42], [33, 7]]),
+    route('left', [[95, 89], [76, 89]]),
+    route('down', [[64, 57], [64, 96]]),
+    route('down', [[50, 6], [50, 25]]),
+    route('left', [[83, 37], [40, 37]]),
+    route('left', [[95, 20], [89, 23], [82, 17], [75, 20]])
+  ],
+  // 18 — A split vertical route and a low left-hand escape.
+  [
+    route('down', [[16, 6], [16, 25]]),
+    route('left', [[49, 38], [7, 38]]),
+    route('up', [[85, 95], [85, 70]]),
+    route('right', [[50, 58], [95, 58]]),
+    route('right', [[6, 80], [25, 80]]),
+    route('up', [[36, 96], [36, 65]]),
+    route('left', [[95, 50], [89, 53], [82, 47], [75, 50]])
+  ],
+  // 19 — Three chained exits and a separate downstroke.
+  [
+    route('right', [[8, 20], [24, 20]]),
+    route('up', [[37, 48], [37, 8]]),
+    route('left', [[95, 85], [74, 85]]),
+    route('down', [[62, 55], [62, 95]]),
+    route('down', [[50, 6], [50, 26]]),
+    route('left', [[85, 36], [43, 36]]),
+    route('down', [[51, 95], [54, 87], [48, 79], [51, 73]])
+  ],
+  // 20 — Final board: three separated blocker groups and a hooked route.
+  [
+    route('down', [[17, 8], [17, 26]]),
+    route('left', [[52, 39], [7, 39]]),
+    route('up', [[86, 95], [86, 72]]),
+    route('right', [[50, 60], [95, 60]]),
+    route('right', [[5, 82], [25, 82]]),
+    route('up', [[36, 97], [36, 66]]),
+    route('right', [[73, 18], [80, 15], [88, 21], [95, 18]])
+  ]
+];
 
-function rotatePoint(point: { x: number; y: number }, rotation: number): { x: number; y: number } {
-  switch (rotation) {
-    case 1: return { x: ARROW_BOARD_SIZE - point.y, y: point.x };
-    case 2: return { x: ARROW_BOARD_SIZE - point.x, y: ARROW_BOARD_SIZE - point.y };
-    case 3: return { x: point.y, y: ARROW_BOARD_SIZE - point.x };
-    default: return { ...point };
-  }
-}
-
-function transformDirection(direction: ArrowDirection, rotation: number, mirrored: boolean): ArrowDirection {
-  const order: ArrowDirection[] = ['up', 'right', 'down', 'left'];
-  const reflected: ArrowDirection = mirrored
-    ? direction === 'right' ? 'left' : direction === 'left' ? 'right' : direction
-    : direction;
-  return order[(order.indexOf(reflected) + rotation) % 4]!;
-}
-
-function createBlueprints(stage: number): ArrowBlueprint[] {
-  const yA = 12 + (stage % 3);
-  const xB = 42 + (stage % 3);
-  const yC = 46 + (stage % 3);
-  const yD = 67 + (stage % 3);
-  const xAEnd = 26 + (stage % 4);
-  const xCEnd = 55 + (stage % 4);
-  const xDEnd = 27 + (stage % 3);
-  const yEEnd = yD + 18;
-  const phase = stage;
-
-  // The board contains two interlocking routes and, in the hardest set,
-  // a third blocker chain. The first five arrows already have two valid choices.
-  const blueprints: ArrowBlueprint[] = [
-    horizontal(6 + (stage % 3), xAEnd, yA, phase),
-    vertical(xB, yA - 6, yA + 19, phase + 1),
-    horizontal(27 + (stage % 3), xCEnd, yC, phase + 2),
-    horizontal(7 + (stage % 4), xDEnd, yD, phase + 3),
-    vertical(xB, yD - 7, yEEnd, phase + 4),
-    horizontal(28 + (stage % 3), xCEnd, 94, phase + 5),
-    vertical(74 + (stage % 3), 36 + (stage % 3), 57 + (stage % 3), phase + 6)
-  ];
-
-  const arrowCount = stage <= 4 ? 5 : stage <= 9 ? 6 : 7;
-  return blueprints.slice(0, arrowCount);
-}
-
-function makeArrow(id: number, blueprint: ArrowBlueprint, stage: number, rotation: number, mirrored: boolean): ArrowEntity {
+function makeArrow(id: number, blueprint: ArrowBlueprint, stage: number): ArrowEntity {
   return {
     id,
-    points: blueprint.points.map(point => {
-      const reflected = mirrored ? { x: ARROW_BOARD_SIZE - point.x, y: point.y } : point;
-      return rotatePoint(reflected, rotation);
-    }),
-    direction: transformDirection(blueprint.direction, rotation, mirrored),
+    points: blueprint.points.map(point => ({ ...point })),
+    direction: blueprint.direction,
     color: PALETTE[(stage + id * 3) % PALETTE.length]!,
     width: 3.2
   };
 }
 
 function createArrowStage(stage: number): ArrowPuzzleLevel {
-  const rotation = (stage - 1) % 4;
-  const mirrored = Math.floor((stage - 1) / 4) % 2 === 1;
-  const arrows = createBlueprints(stage).map((item, index) =>
-    makeArrow(index + 1, item, stage, rotation, mirrored)
-  );
+  const blueprints = AUTHORED_LEVELS[stage - 1];
+  if (!blueprints) throw new RangeError('تصميم المرحلة المستقلة مش موجود.');
   return {
     id: stage,
     boardWidth: ARROW_BOARD_SIZE,
     boardHeight: ARROW_BOARD_SIZE,
-    arrows,
+    arrows: blueprints.map((item, index) => makeArrow(index + 1, item, stage)),
     layoutVariant: stage - 1
   };
 }

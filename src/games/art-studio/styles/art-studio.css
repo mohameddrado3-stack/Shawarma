@@ -164,3 +164,6 @@
 .art-shape-fill-toggle{display:flex;align-items:center;gap:7px;min-height:28px;color:#c4c5d5;font-size:9px}
 .art-shape-fill-toggle input{width:15px;height:15px;margin:0;accent-color:var(--rose)}
 .art-shape-fill-toggle.is-disabled{opacity:.4}
+
+.art-layer-heading-actions{display:flex;align-items:center;gap:6px}
+.art-duplicate-layer{width:31px;height:31px;border:1px solid #82d5cf55;border-radius:10px;background:#82d5cf12;color:var(--aqua);font-size:16px;display:grid;place-items:center}

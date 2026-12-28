@@ -151,7 +151,7 @@ export class ArtStudio {
         </section>
 
         <aside class="art-layers-panel">
-          <div class="art-panel-heading"><div><span class="art-eyebrow">طبقاتك</span><h2>الطبقات</h2></div><button type="button" class="art-add-layer" id="art-add-layer" aria-label="طبقة جديدة">+</button></div>
+          <div class="art-panel-heading"><div><span class="art-eyebrow">طبقاتك</span><h2>الطبقات</h2></div><div class="art-layer-heading-actions"><button type="button" class="art-duplicate-layer" id="art-duplicate-layer" aria-label="نسخ الطبقة الحالية" title="نسخ الطبقة">⧉</button><button type="button" class="art-add-layer" id="art-add-layer" aria-label="طبقة جديدة">+</button></div></div>
           <div class="art-layer-list" id="art-layer-list"></div>
           <div class="art-layer-actions">
             <button type="button" id="art-remove-layer">حذف الطبقة</button>
@@ -412,6 +412,7 @@ export class ArtStudio {
     this.root.querySelector('#art-redo')?.addEventListener('click', () => void this.runHistory('redo'));
     this.root.querySelector('#art-clear-layer')?.addEventListener('click', () => void this.clearLayer());
     this.root.querySelector('#art-add-layer')?.addEventListener('click', () => this.addLayer());
+    this.root.querySelector('#art-duplicate-layer')?.addEventListener('click', () => this.duplicateLayer());
     this.root.querySelector('#art-remove-layer')?.addEventListener('click', () => this.removeLayer());
     this.root.querySelector('#art-rename-layer')?.addEventListener('click', () => this.renameLayer());
     this.root.querySelector('#art-merge-layer')?.addEventListener('click', () => this.mergeLayer());
@@ -616,6 +617,21 @@ export class ArtStudio {
     const slider = this.root.querySelector<HTMLInputElement>('#art-layer-opacity');
     if (slider) slider.value = String(Math.round(active.opacity * 100));
     this.setOutput('#art-layer-opacity-output', `${Math.round(active.opacity * 100)}%`);
+  }
+
+  private duplicateLayer(): void {
+    try {
+      this.layers.duplicateLayer();
+      this.engine?.render();
+      this.renderLayers();
+      this.syncLayerOpacity();
+      this.updateHistoryButtons();
+      this.markDirty();
+      audio.play('open');
+      showToast('اتعملت نسخة من الطبقة الحالية.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'تعذر نسخ الطبقة.');
+    }
   }
 
   private addLayer(): void {

@@ -92,6 +92,22 @@ export class LayersManager {
     return layer;
   }
 
+  duplicateLayer(id = this.activeId): CanvasLayer {
+    if (this.layers.length >= 12) throw new Error('وصلنا للحد الأقصى للطبقات: 12');
+    const sourceIndex = this.layers.findIndex(layer => layer.id === id);
+    const source = this.layers[sourceIndex];
+    if (!source) throw new Error('الطبقة المطلوب نسخها مش موجودة');
+    const duplicate = this.createLayerRecord(`${source.name} - نسخة`);
+    duplicate.visible = source.visible;
+    duplicate.opacity = source.opacity;
+    const context = duplicate.canvas.getContext('2d');
+    if (!context) throw new Error('تعذر نسخ محتوى الطبقة');
+    context.drawImage(source.canvas, 0, 0);
+    this.layers.splice(sourceIndex + 1, 0, duplicate);
+    this.activeId = duplicate.id;
+    return duplicate;
+  }
+
   removeLayer(id = this.activeId): boolean {
     if (this.layers.length <= 1) return false;
     const index = this.layers.findIndex(layer => layer.id === id);

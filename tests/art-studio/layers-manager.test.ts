@@ -8,7 +8,7 @@ function installFakeCanvasDocument(): void {
       return {
         width: 0,
         height: 0,
-        getContext: () => null
+        getContext: () => ({ drawImage: vi.fn() })
       };
     }
   });
@@ -37,6 +37,35 @@ describe('Art Studio layers manager', () => {
     expect(manager.count).toBe(2);
     expect(manager.activeLayer.id).toBe(added.id);
     expect(manager.getLayers().map(layer => layer.name)).toEqual(['الطبقة 1', 'تفاصيل']);
+  });
+
+  it('duplicates the active layer above it and copies visibility and opacity', () => {
+    const manager = new LayersManager(800, 600);
+    const source = manager.activeLayer;
+    manager.renameLayer(source.id, 'لون السماء');
+    manager.setVisibility(source.id, false);
+    manager.setOpacity(source.id, 0.35);
+
+    const duplicate = manager.duplicateLayer();
+    expect(manager.count).toBe(2);
+    expect(duplicate.id).not.toBe(source.id);
+    expect(duplicate.canvas).not.toBe(source.canvas);
+    expect(manager.activeLayer.id).toBe(duplicate.id);
+    expect(manager.getLayers().map(layer => layer.name)).toEqual([
+      'لون السماء',
+      'لون السماء - نسخة'
+    ]);
+    expect(manager.getLayers()[1]).toMatchObject({
+      visible: false,
+      opacity: 0.35,
+      active: true
+    });
+  });
+
+  it('does not duplicate beyond the 12-layer limit', () => {
+    const manager = new LayersManager(800, 600);
+    for (let index = 1; index < 12; index++) manager.addLayer();
+    expect(() => manager.duplicateLayer()).toThrow('وصلنا للحد الأقصى للطبقات: 12');
   });
 
   it('enforces the 12-layer limit', () => {

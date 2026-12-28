@@ -1,6 +1,8 @@
 # قائمة فحص القبول — شاورما
 
 ## اختبارات آلية
+- [x] إنشاء `package-lock.json` بصيغة npm lockfile v3 والتحقق من شجرة الحزم.
+- [x] تحويل Workflows الويب وAndroid إلى `npm ci` بدل `npm install`.
 - [x] Web/Test: 36 ملف اختبار و170 اختبارًا ناجحًا على commit `3cfea070`.
 - [x] TypeScript check وVite production build على نفس commit.
 - [x] Android Debug APK للـcommit `3cfea070` نجح وتم رفع Artifact باسم `shawarma-debug-apk`.

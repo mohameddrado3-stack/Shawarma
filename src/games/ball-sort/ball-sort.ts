@@ -1,7 +1,7 @@
 import { audio } from '../../core/audio-manager';
 import { progress } from '../../core/progress-manager';
 import { storage } from '../../core/storage';
-import { ballMarkup } from './ball-system';
+import { ballMarkup, getBallArrivalTranslation } from './ball-system';
 import { findHintMove } from './hint-system';
 import { getBallSortLevel } from './level-generator';
 import { validateBallMove } from './move-validator';
@@ -27,6 +27,7 @@ export class BallSortGame {
   private moveAnimationTimer: number | null = null;
   private activeBallAnimation: Animation | null = null;
   private flightBall: HTMLElement | null = null;
+  private arrivalTarget: { tubeIndex: number; position: number } | null = null;
   private feedbackMessage = 'اختاري أنبوبة فيها كرة، وبعدها اختاري المكان اللي هتنقلي له الكرة.';
 
   constructor(
@@ -121,7 +122,13 @@ export class BallSortGame {
   private renderTube(tube: number[], index: number): string {
     const selected = this.selectedTube === index;
     const complete = isCompleteTube(tube, this.level.capacity);
-    const balls = tube.map((color, position) => ballMarkup(color, position)).join('');
+    const balls = tube.map((color, position) => ballMarkup(
+      color,
+      position,
+      this.isAnimating &&
+        this.arrivalTarget?.tubeIndex === index &&
+        this.arrivalTarget.position === position
+    )).join('');
     const colorName = tube.length ? `لون ${tube[tube.length - 1]! + 1}` : 'فاضية';
     return `<button type="button" class="ball-tube ${selected ? 'is-selected' : ''} ${complete ? 'is-complete' : ''} ${tube.length ? '' : 'is-empty'}" data-tube-index="${index}" aria-label="أنبوبة ${index + 1}، ${colorName}" ${this.isAnimating ? 'disabled' : ''}>
       <span class="tube-neck"></span>
@@ -300,7 +307,10 @@ export class BallSortGame {
     }
     const reducedMotion = typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.isAnimating = Boolean(flight && !this.session.complete && !reducedMotion);
+    this.arrivalTarget = flight && !this.session.complete && !reducedMotion
+      ? { tubeIndex: targetTube, position: targetPosition }
+      : null;
+    this.isAnimating = this.arrivalTarget !== null;
     this.persist();
     this.render();
     if (!flight) return;
@@ -346,8 +356,7 @@ export class BallSortGame {
       return;
     }
     const targetRect = destination.getBoundingClientRect();
-    const deltaX = targetRect.left - flight.rect.left;
-    const deltaY = targetRect.top - flight.rect.top;
+    const { x: deltaX, y: deltaY } = getBallArrivalTranslation(flight.rect, targetRect);
     if (typeof flight.element.animate === 'function') {
       this.activeBallAnimation = flight.element.animate(
         [
@@ -375,6 +384,7 @@ export class BallSortGame {
     this.activeBallAnimation = null;
     this.flightBall?.remove();
     this.flightBall = null;
+    this.arrivalTarget = null;
     this.isAnimating = false;
     if (!this.disposed) this.render();
   }
@@ -386,6 +396,7 @@ export class BallSortGame {
     this.activeBallAnimation = null;
     this.flightBall?.remove();
     this.flightBall = null;
+    this.arrivalTarget = null;
     this.isAnimating = false;
   }
 

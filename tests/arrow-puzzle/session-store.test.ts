@@ -2,7 +2,7 @@ import {describe,expect,it} from 'vitest';
 import {SafeStorage} from '../../src/core/storage';
 import {getArrowPuzzleLevel} from '../../src/games/arrow-puzzle/level-data';
 import {createArrowSession,normalizeArrowSession,saveArrowSession,loadArrowSession} from '../../src/games/arrow-puzzle/session-store';
-import {resetArrowBoard,restartAfterHeartLoss,undoLastArrow} from '../../src/games/arrow-puzzle/undo-system';
+import {resetArrowBoard,undoLastArrow} from '../../src/games/arrow-puzzle/undo-system';
 
 function memoryStorage():Storage{
   const data=new Map<string,string>();
@@ -36,14 +36,17 @@ describe('Arrow Puzzle sessions and tools',()=>{
     expect(reset.hintsRemaining).toBe(0);
     expect(reset.undosRemaining).toBe(1);
   });
-  it('replenishes everything only after all hearts are lost',()=>{
+  it('preserves zero hearts until an explicit retry creates a fresh session',()=>{
     const level=getArrowPuzzleLevel(1);
     const changed={...createArrowSession(level),removedArrowIds:[3],history:[3],hearts:0,hintsRemaining:0,undosRemaining:0};
-    const reset=restartAfterHeartLoss(changed);
-    expect(reset.hearts).toBe(3);
-    expect(reset.hintsRemaining).toBe(2);
-    expect(reset.undosRemaining).toBe(2);
-    expect(reset.removedArrowIds).toEqual([]);
+    const restored=normalizeArrowSession(changed,level);
+    expect(restored.hearts).toBe(0);
+    expect(restored.removedArrowIds).toEqual([3]);
+    const retry=createArrowSession(level);
+    expect(retry.hearts).toBe(3);
+    expect(retry.hintsRemaining).toBe(2);
+    expect(retry.undosRemaining).toBe(2);
+    expect(retry.removedArrowIds).toEqual([]);
   });
   it('validates saved inventory, removed arrows and session completion',()=>{
     const level=getArrowPuzzleLevel(1),base=createArrowSession(level);

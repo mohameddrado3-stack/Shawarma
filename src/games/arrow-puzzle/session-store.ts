@@ -16,7 +16,6 @@ export function normalizeArrowSession(value:unknown,level:ArrowPuzzleLevel):Arro
   const removedArrowIds=[...new Set(Array.isArray(saved.removedArrowIds)
     ?saved.removedArrowIds.filter((id):id is number=>typeof id==='number'&&Number.isSafeInteger(id)&&validIds.has(id)):[])];
   const hearts=typeof saved.hearts==='number'&&Number.isInteger(saved.hearts)?Math.max(0,Math.min(3,saved.hearts)):3;
-  if(hearts===0)return fresh;
   const removed=new Set(removedArrowIds);
   const history=Array.isArray(saved.history)?[...new Set(saved.history.filter((id):id is number=>
     typeof id==='number'&&Number.isSafeInteger(id)&&validIds.has(id)&&removed.has(id)))].slice(-level.arrows.length):[];

@@ -1,3 +1,6 @@
+import { findArrowAtPoint } from './hit-testing';
+import type { ArrowEntity } from './types';
+
 interface ViewBox { x:number; y:number; width:number; height:number; }
 interface PointerPoint { x:number; y:number; startX:number; startY:number; arrowId:number|null; }
 
@@ -11,7 +14,7 @@ export class ArrowCameraControls {
   private suppressTap=false;
   private disposed=false;
 
-  constructor(private readonly svg:SVGSVGElement,private readonly onTap:(arrowId:number|null)=>void){
+  constructor(private readonly svg:SVGSVGElement,private readonly onTap:(arrowId:number|null)=>void,private readonly arrows:ArrowEntity[]=[]){
     svg.addEventListener('pointerdown',this.onPointerDown);
     svg.addEventListener('pointermove',this.onPointerMove);
     svg.addEventListener('pointerup',this.onPointerUp);
@@ -37,9 +40,7 @@ export class ArrowCameraControls {
 
   private readonly onPointerDown=(event:PointerEvent):void=>{
     if(this.disposed)return;
-    const target=event.target instanceof Element?event.target.closest<HTMLElement>('[data-arrow-id]'):null;
-    const parsed=target?.dataset.arrowId;
-    const arrowId=parsed&&Number.isSafeInteger(Number(parsed))?Number(parsed):null;
+    const arrowId=this.getArrowAtPointer(event);
     this.pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,arrowId});
     try{this.svg.setPointerCapture(event.pointerId);}catch{/* Some embedded browsers do not expose capture. */}
     if(this.pointers.size===1){
@@ -56,6 +57,20 @@ export class ArrowCameraControls {
       this.startMidpoint=this.midpoint(pair[0]!,pair[1]!);
     }
   };
+
+  private getArrowAtPointer(event:PointerEvent):number|null{
+    try{
+      const matrix=this.svg.getScreenCTM();
+      if(matrix){
+        const point=this.svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
+        const local=point.matrixTransform(matrix.inverse());
+        return findArrowAtPoint(this.arrows,{x:local.x,y:local.y});
+      }
+    }catch{/* Fall back to the SVG event target when matrix conversion is unavailable. */}
+    const target=event.target instanceof Element?event.target.closest<HTMLElement>('[data-arrow-id]'):null;
+    const parsed=target?.dataset.arrowId;
+    return parsed&&Number.isSafeInteger(Number(parsed))?Number(parsed):null;
+  }
 
   private readonly onPointerMove=(event:PointerEvent):void=>{
     const pointer=this.pointers.get(event.pointerId);

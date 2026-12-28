@@ -7,12 +7,13 @@ function pointList(points:Array<{x:number;y:number}>):string{
 function pathData(points:Array<{x:number;y:number}>):string{
   return points.map((point,index)=>(index===0?'M':'L')+' '+point.x.toFixed(2)+' '+point.y.toFixed(2)).join(' ');
 }
-export function renderArrowSvg(arrow:ArrowEntity,hinted=false):string{
+export function renderArrowSvg(arrow:ArrowEntity,hinted=false,blocked=false):string{
   const sampled=sampleArrowPath(arrow.points);
   const path=pathData(sampled);
   const head=pointList(arrowHeadPoints(arrow));
   const hintClass=hinted?' is-hinted':'';
-  return `<g class="arrow-piece${hintClass}" data-arrow-id="${arrow.id}" aria-label="السهم رقم ${arrow.id}">
+  const blockedClass=blocked?' is-blocked':'';
+  return `<g class="arrow-piece${hintClass}${blockedClass}" data-arrow-id="${arrow.id}" aria-label="السهم رقم ${arrow.id}">
     <path class="arrow-hit-target" data-arrow-id="${arrow.id}" d="${path}" fill="none" stroke="transparent" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" pointer-events="stroke"/>
     <polygon class="arrow-head-hit-target" data-arrow-id="${arrow.id}" points="${head}" fill="transparent" pointer-events="all"/>
     <path class="arrow-visible-path" d="${path}" fill="none" stroke="${arrow.color}" stroke-width="${arrow.width}" stroke-linecap="round" stroke-linejoin="round"/>

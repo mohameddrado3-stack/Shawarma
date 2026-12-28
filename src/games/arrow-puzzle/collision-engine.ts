@@ -63,3 +63,12 @@ export function getArrowBlockers(level: ArrowPuzzleLevel, arrowId: number, remov
   const remaining = level.arrows.filter(item => !removed.has(item.id));
   return getArrowExitDecision(arrow, remaining, level.boardWidth, level.boardHeight).blockingArrowIds;
 }
+
+export function isArrowAvailable(level: ArrowPuzzleLevel, arrowId: number, removedArrowIds: Iterable<number>): boolean {
+  const removed = new Set(removedArrowIds);
+  if (removed.has(arrowId)) return false;
+  const arrow = level.arrows.find(item => item.id === arrowId);
+  if (!arrow) return false;
+  const remaining = level.arrows.filter(item => !removed.has(item.id));
+  return getArrowExitDecision(arrow, remaining, level.boardWidth, level.boardHeight).canExit;
+}

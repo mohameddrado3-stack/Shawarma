@@ -24,7 +24,7 @@ const LEVEL_BLUEPRINTS: ArrowBlueprint[][] = [
   // Family 2: a five-arrow curved chain that crosses three exit lanes.
   [
     { direction: 'right', points: [{x:10,y:30},{x:16,y:26},{x:23,y:34},{x:30,y:30}] },
-    { direction: 'up', points: [{x:50,y:46},{x:54,y:39},{x:46,y:32},{x:50,y:25}] },
+    { direction: 'up', points: [{x:50,y:40},{x:54,y:34},{x:46,y:27},{x:50,y:20}] },
     { direction: 'left', points: [{x:72,y:10},{x:64,y:13},{x:57,y:7},{x:50,y:10}] },
     { direction: 'down', points: [{x:30,y:8},{x:33,y:14},{x:27,y:20},{x:30,y:25}] },
     { direction: 'right', points: [{x:8,y:50},{x:19,y:54},{x:30,y:46},{x:40,y:50}] }

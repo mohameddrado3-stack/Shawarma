@@ -51,6 +51,7 @@ export class App {
       if (event === 'resume') {
         audio.resume();
         this.winterEffects?.resume();
+        this.ballSort?.resume();
         this.memoryGarden?.resume();
         this.arrowPuzzle?.resume();
       }

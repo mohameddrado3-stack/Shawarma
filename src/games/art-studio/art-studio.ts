@@ -769,7 +769,14 @@ export class ArtStudio {
   private mergeLayer(): void {
     const upperId = this.layers.activeLayer.id;
     const activeIndex = this.layers.getLayers().findIndex(layer => layer.id === upperId);
-    const lowerId = activeIndex > 0 ? this.layers.getLayers()[activeIndex - 1]?.id : undefined;
+    const layerViews = this.layers.getLayers();
+    const lower = activeIndex > 0 ? this.layers.getLayer(layerViews[activeIndex - 1]!.id) : null;
+    const upper = this.layers.getLayer(upperId);
+    if (lower && upper && (lower.opacity !== 1 || lower.blendMode !== 'source-over' || upper.blendMode !== 'source-over')) {
+      showToast('عشان نحافظ على شكل الرسمة، خلي الطبقتين بوضع عادي والطبقة السفلية بشفافية 100% قبل الدمج.');
+      return;
+    }
+    const lowerId = lower?.id;
     if (!this.layers.mergeActiveDown()) {
       showToast('اختاري طبقة فوق طبقة تانية عشان ندمجها.');
       return;

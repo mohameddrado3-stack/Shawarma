@@ -57,6 +57,81 @@ jobs:
       - name: Synchronize web assets and native plugins
         run: npx cap sync android
 
+      - name: Install SVG renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends librsvg2-bin
+
+      - name: Apply Shawarma native icon and splash
+        shell: bash
+        run: |
+          set -euo pipefail
+          RES="android/app/src/main/res"
+          ICON="public/assets/icons/app-icon.svg"
+          test -s "$ICON"
+          mkdir -p "$RES/drawable" "$RES/values" "$RES/mipmap-anydpi-v26"
+
+          declare -A DENSITY_SIZES=(
+            [mdpi]=48
+            [hdpi]=72
+            [xhdpi]=96
+            [xxhdpi]=144
+            [xxxhdpi]=192
+          )
+
+          for density in "${!DENSITY_SIZES[@]}"; do
+            size="${DENSITY_SIZES[$density]}"
+            target="$RES/mipmap-$density"
+            mkdir -p "$target"
+            rsvg-convert --width "$size" --height "$size" "$ICON" > "$target/ic_launcher.png"
+            cp "$target/ic_launcher.png" "$target/ic_launcher_round.png"
+          done
+
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          XML
+
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+
+          cat > "$RES/drawable/ic_launcher_foreground.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="512"
+              android:viewportHeight="512">
+              <path
+                  android:fillColor="#F5C77F"
+                  android:pathData="M238,129 C297.65,129 346,177.35 346,237 C346,296.65 297.65,345 238,345 C178.35,345 130,296.65 130,237 C130,177.35 178.35,129 238,129 Z" />
+              <path
+                  android:fillColor="#11152C"
+                  android:pathData="M282,99 C335.02,99 378,141.98 378,195 C378,248.02 335.02,291 282,291 C228.98,291 186,248.02 186,195 C186,141.98 228.98,99 282,99 Z" />
+              <path
+                  android:fillColor="#FFF0C9"
+                  android:pathData="M354,112 L367,146 L402,159 L367,172 L354,207 L341,172 L306,159 L341,146 Z" />
+          </vector>
+          XML
+
+          cat > "$RES/values/launcher-colors.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="launcher_background">#11152C</color>
+          </resources>
+          XML
+
+          rsvg-convert --width 512 --height 512 "$ICON" > "$RES/drawable/splash.png"
+          while IFS= read -r -d '' splash; do
+            cp "$RES/drawable/splash.png" "$splash"
+          done < <(find "$RES" -type f -name 'splash.png' -print0)
+
+          test -s "$RES/mipmap-xxxhdpi/ic_launcher.png"
+          test -s "$RES/drawable/splash.png"
+          echo "Applied Shawarma app icon, adaptive icon, and splash assets."
+
       - name: Set up Java 21 for Gradle
         uses: actions/setup-java@v6.1.0
         with:

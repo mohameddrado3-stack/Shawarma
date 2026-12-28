@@ -161,14 +161,33 @@ export function validateArrowPuzzleLevel(level: ArrowPuzzleLevel): string[] {
   return errors;
 }
 
+const validatedLevelCache = new Map<number, ArrowPuzzleLevel>();
+
+function cloneArrowPuzzleLevel(level: ArrowPuzzleLevel): ArrowPuzzleLevel {
+  return {
+    ...level,
+    arrows: level.arrows.map(arrow => ({
+      ...arrow,
+      points: arrow.points.map(point => ({ ...point }))
+    }))
+  };
+}
+
 export function getArrowPuzzleLevel(stage: number): ArrowPuzzleLevel {
   if (!Number.isSafeInteger(stage) || stage < 1 || stage > ARROW_LEVEL_COUNT) {
     throw new RangeError('رقم المرحلة لازم يكون من 1 لـ 20.');
   }
-  const level = createArrowStage(stage);
-  const errors = validateArrowPuzzleLevel(level);
-  if (errors.length) throw new Error(`مرحلة الأسهم ${stage} غير صالحة: ${errors.join(' ')}`);
-  return level;
+
+  let level = validatedLevelCache.get(stage);
+  if (!level) {
+    level = createArrowStage(stage);
+    const errors = validateArrowPuzzleLevel(level);
+    if (errors.length) throw new Error(`مرحلة الأسهم ${stage} غير صالحة: ${errors.join(' ')}`);
+    validatedLevelCache.set(stage, level);
+  }
+
+  // Callers receive a fresh copy so gameplay state cannot corrupt cached level data.
+  return cloneArrowPuzzleLevel(level);
 }
 
 export function getAllArrowPuzzleLevels(): ArrowPuzzleLevel[] {

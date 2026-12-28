@@ -48,6 +48,17 @@ describe('Arrow Puzzle level set', () => {
     }
   }, 15000);
 
+
+  it('uses multiple route silhouettes rather than only straight or four-point paths', () => {
+    const levels = getAllArrowPuzzleLevels();
+    const pointCounts = new Set(levels.flatMap(level => level.arrows.map(arrow => arrow.points.length)));
+    const allArrows = levels.flatMap(level => level.arrows);
+    const curvedRoutes = allArrows.filter(arrow => arrow.points.length > 2);
+
+    expect(pointCounts.size).toBeGreaterThanOrEqual(3);
+    expect(curvedRoutes.length).toBeGreaterThan(allArrows.length / 2);
+  }, 15000);
+
   it('rejects stage numbers outside the fixed 20 stages', () => {
     expect(() => getArrowPuzzleLevel(0)).toThrow();
     expect(() => getArrowPuzzleLevel(21)).toThrow();

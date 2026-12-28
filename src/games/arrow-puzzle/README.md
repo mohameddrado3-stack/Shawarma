@@ -39,7 +39,7 @@
 - `collision-engine.ts`: فحص مسار الخروج والأسهم الحاجبة والمتاحة.
 - `arrow-engine.ts`: محرك حالة اللوحة.
 - `solver.ts`: البحث عن تسلسل حل صالح.
-- `level-data.ts`: توليد والتحقق من 20 مرحلة.
+- `levels/levels.ts`: توليد والتحقق من 20 مرحلة.
 - `session-store.ts`: حفظ الحالة والقلوب والأدوات محليًا.
 - `hint-system.ts`, `undo-system.ts`, `movement-system.ts`: الأدوات والحركة.
 - `path-renderer.ts`: رسم المسارات ورؤوس الأسهم وإرشاد التلميح.

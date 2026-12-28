@@ -9,6 +9,3 @@ export function undoLastArrow(session:ArrowSession):ArrowSession{
 export function resetArrowBoard(session:ArrowSession):ArrowSession{
   return {...session,removedArrowIds:[],history:[],complete:false};
 }
-export function restartAfterHeartLoss(session:ArrowSession):ArrowSession{
-  return {...session,removedArrowIds:[],hearts:3,hintsRemaining:2,undosRemaining:2,history:[],complete:false};
-}

@@ -6,7 +6,7 @@ interface PointerPoint { x:number; y:number; startX:number; startY:number; arrow
 
 export function normalizeArrowViewBox(value:string|null):string{
   if(!value)return '0 0 100 100';
-  const parts=value.trim().split(/[\\s,]+/).map(Number);
+  const parts=value.trim().replaceAll(',', ' ').split(' ').filter(Boolean).map(Number);
   if(parts.length!==4||parts.some(part=>!Number.isFinite(part))||parts[2]!<=0||parts[3]!<=0){
     return '0 0 100 100';
   }

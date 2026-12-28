@@ -51,7 +51,7 @@ export class App {
     });
     lifecycle.start();
     if (Capacitor.isNativePlatform()) {
-      void CapacitorApp.addListener('backButton', () => this.handleAndroidBack())
+      void CapacitorApp.addListener('backButton', () => { void this.handleAndroidBack(); })
         .catch(() => showToast('تعذر تفعيل زر الرجوع في الجهاز.'));
     }
 
@@ -61,7 +61,7 @@ export class App {
     }, 1050);
   }
 
-  private handleAndroidBack(): void {
+  private async handleAndroidBack(): Promise<void> {
     const challengeOverlay = this.root.querySelector<HTMLElement>('[data-art-challenge-overlay]');
     if (challengeOverlay) {
       challengeOverlay.querySelector<HTMLButtonElement>('[data-art-challenge-close]')?.click();
@@ -72,6 +72,15 @@ export class App {
     if (galleryBack) {
       galleryBack.click();
       return;
+    }
+
+    if (this.artStudio) {
+      try {
+        await this.artStudio.flushAutosave();
+      } catch {
+        showToast('مش قادرين نحفظ الرسمة؛ فضّلي في الاستوديو وجربي تحفظيها.');
+        return;
+      }
     }
 
     if (this.router.back()) {

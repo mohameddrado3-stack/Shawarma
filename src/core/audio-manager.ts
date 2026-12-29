@@ -88,38 +88,29 @@ class AudioManager {
 
   playScene(scene: MusicScene): void {
     this.currentScene = scene;
-    const previous = this.music;
-    this.music = null;
-    if (previous) {
-      this.fadeVolume(previous, 0, 260, () => {
-        previous.pause();
-        previous.currentTime = 0;
-      });
-    }
-    if (this.pausedByApp) {
-      this.sequencer.stop();
-      return;
-    }
-    const context = this.getContext();
-    if (!context) return;
-    this.sequencer.play(scene, context, this.settings.muted ? 0 : this.settings.musicVolume);
+    this.sequencer.stop();
+    const source = `${import.meta.env.BASE_URL}assets/audio/${scene}.wav`;
+    this.playMusic(source, scene);
   }
 
-  playMusic(source: string): void {
+  playMusic(source: string, scene: MusicScene | null = null): void {
     if (!source.trim()) return;
-    this.currentScene = null;
+    this.currentScene = scene;
     this.sequencer.stop();
-    if (this.music?.src.endsWith(source)) {
+    const resolvedSource = new URL(source, document.baseURI).href;
+    if (this.music?.src === resolvedSource) {
       if (!this.settings.muted && this.music.paused && !this.pausedByApp) {
-        void this.music.play().catch(() => undefined);
+        void this.music.play().then(() => this.sequencer.stop()).catch(() => {
+          if (scene) this.startSequencerFallback(scene);
+        });
       }
       return;
     }
 
     const previous = this.music;
-    const next = new Audio(source);
+    const next = new Audio(resolvedSource);
     next.loop = true;
-    next.preload = 'none';
+    next.preload = 'metadata';
     next.volume = 0;
     this.music = next;
 
@@ -128,16 +119,27 @@ class AudioManager {
         next.pause();
         return;
       }
-      this.fadeVolume(next, this.settings.muted ? 0 : this.settings.musicVolume, 420);
+      this.fadeVolume(next, this.settings.muted ? 0 : this.settings.musicVolume, 650);
       if (previous) {
-        this.fadeVolume(previous, 0, 320, () => {
+        this.fadeVolume(previous, 0, 520, () => {
           previous.pause();
           previous.currentTime = 0;
         });
       }
     }).catch(() => {
-      if (this.music === next) this.music = previous;
+      if (this.music !== next) return;
+      this.music = null;
+      if (previous) {
+        previous.pause();
+        previous.currentTime = 0;
+      }
+      if (scene && !this.pausedByApp) this.startSequencerFallback(scene);
     });
+  }
+
+  private startSequencerFallback(scene: MusicScene): void {
+    const context = this.getContext();
+    if (context) this.sequencer.play(scene, context, this.settings.muted ? 0 : this.settings.musicVolume);
   }
 
   stopMusic(): void {
@@ -162,7 +164,12 @@ class AudioManager {
   resume(): void {
     this.pausedByApp = false;
     if (!this.settings.muted && this.music?.paused) {
-      void this.music.play().catch(() => undefined);
+      const current = this.music;
+      void current.play().then(() => this.sequencer.stop()).catch(() => {
+        if (this.music === current) this.music = null;
+        if (this.currentScene) this.startSequencerFallback(this.currentScene);
+      });
+      return;
     }
     if (this.context?.state === 'suspended') {
       void this.context.resume().then(() => this.resumeScene()).catch(() => undefined);
@@ -173,16 +180,19 @@ class AudioManager {
 
   private resumeScene(): void {
     if (this.currentScene) {
-      const context = this.context ?? this.getContext();
-      if (context && this.sequencer.currentScene !== this.currentScene) {
-        this.sequencer.play(
-          this.currentScene,
-          context,
-          this.settings.muted ? 0 : this.settings.musicVolume
-        );
-      } else {
-        this.sequencer.resume();
+      if (this.music) {
+        if (!this.music.paused) {
+          this.sequencer.stop();
+        } else if (!this.settings.muted) {
+          const current = this.music;
+          void current.play().then(() => this.sequencer.stop()).catch(() => {
+            if (this.music === current) this.music = null;
+            this.startSequencerFallback(this.currentScene!);
+          });
+        }
+        return;
       }
+      this.startSequencerFallback(this.currentScene);
       return;
     }
     this.sequencer.resume();

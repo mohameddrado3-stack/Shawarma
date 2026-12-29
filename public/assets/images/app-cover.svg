@@ -1,7 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-<title id="title">شاورما — خمس تجارب</title><desc id="desc">هوية داكنة هندسية لعالم ألعاب يضم خمس تجارب مستقلة.</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263C55"/><stop offset="1" stop-color="#0D1423"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE09A"/><stop offset="1" stop-color="#E7AE55"/></linearGradient></defs>
-<rect width="1200" height="630" fill="url(#bg)"/><circle cx="1030" cy="80" r="260" fill="#80D9C5" opacity=".08"/><circle cx="170" cy="580" r="250" fill="#B3A0F0" opacity=".08"/>
-<g transform="translate(125 130)"><path d="M190 0 355 95v190L190 380 25 285V95Z" fill="url(#gold)"/><path d="M190 54 307 122v136l-117 68-117-68V122Z" fill="#142238"/><path d="m108 190 55 55 112-128" fill="none" stroke="#80D9C5" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></g>
-<g font-family="Tahoma,Arial,sans-serif" text-anchor="end"><text x="1080" y="190" fill="#80D9C5" font-size="30" font-weight="700">خمس تجارب في مكان واحد</text><text x="1080" y="310" fill="#F8F2E8" font-size="112" font-weight="900">شاورما</text><text x="1080" y="385" fill="#C3D0DF" font-size="30">ارسم · ركّز · فكّر · واكتشف</text><text x="1080" y="455" fill="#91A5BC" font-size="22">ألعاب مستقلة، تقدم محفوظ، وتجربة أوفلاين</text></g>
+  <title id="title">شاورما — خمس تجارب</title>
+  <desc id="desc">عالم ليلي مزين بهلال ذهبي ومدارات وخمس شارات تمثل ألعاب شاورما.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#253B55"/><stop offset="1" stop-color="#0B1322"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#786A9C" stop-opacity=".5"/><stop offset="1" stop-color="#786A9C" stop-opacity="0"/></radialGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE9B7"/><stop offset="1" stop-color="#D99B56"/></linearGradient>
+    <filter id="soft-glow"><feGaussianBlur stdDeviation="15"/></filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <ellipse cx="280" cy="310" rx="390" ry="360" fill="url(#halo)"/>
+  <g fill="#FFF0C9"><circle cx="94" cy="95" r="2.5"/><circle cx="500" cy="100" r="2"/><circle cx="548" cy="445" r="2.4"/><circle cx="98" cy="500" r="2"/><circle cx="590" cy="255" r="2"/></g>
+  <g transform="translate(285 300)">
+    <ellipse rx="165" ry="245" fill="none" stroke="#F3C66B" stroke-opacity=".43" stroke-width="3" transform="rotate(26)"/>
+    <ellipse rx="138" ry="210" fill="none" stroke="#80D9C5" stroke-opacity=".35" stroke-width="3" transform="rotate(-26)"/>
+    <circle r="120" fill="#F3C66B" opacity=".26" filter="url(#soft-glow)"/>
+    <circle cx="-18" cy="10" r="114" fill="url(#moon)"/><circle cx="28" cy="-34" r="103" fill="#17273D"/>
+    <path d="m125-142 16 41 42 16-42 16-16 42-16-42-42-16 42-16Z" fill="#FFF0C9"/>
+    <circle cx="-124" cy="130" r="8" fill="#F08D86"/><circle cx="143" cy="112" r="6" fill="#80D9C5"/>
+  </g>
+  <g transform="translate(705 505)" stroke-width="3">
+    <g transform="translate(0 0)"><rect x="-27" y="-27" width="54" height="54" rx="17" fill="#F08D86" fill-opacity=".14" stroke="#F08D86"/><path d="M-13 11c-6-19 12-29 26-14l-11 22Z" fill="none" stroke="#FFE2D8"/><path d="m3-4 13-12 8 9" fill="none" stroke="#FFE2D8"/></g>
+    <g transform="translate(95 0)"><rect x="-27" y="-27" width="54" height="54" rx="17" fill="#80D9C5" fill-opacity=".14" stroke="#80D9C5"/><rect x="-12" y="-17" width="24" height="34" rx="5" fill="none" stroke="#BFF6E9"/><path d="M0-7c-8-8-13 4 0 12 13-8 8-20 0-12Z" fill="#BFF6E9"/></g>
+    <g transform="translate(190 0)"><rect x="-27" y="-27" width="54" height="54" rx="17" fill="#F3C66B" fill-opacity=".14" stroke="#F3C66B"/><circle r="12" fill="none" stroke="#FFE9B7"/><path d="M0-19v8m0 22v8m-19-19h8m22 0h8" stroke="#FFE9B7"/></g>
+    <g transform="translate(285 0)"><rect x="-27" y="-27" width="54" height="54" rx="17" fill="#9BC8EB" fill-opacity=".14" stroke="#9BC8EB"/><circle cx="-5" cy="-6" r="8" fill="none" stroke="#DCEEFF"/><circle cx="8" cy="8" r="8" fill="none" stroke="#DCEEFF"/><path d="m14 14 8 8" stroke="#DCEEFF"/></g>
+    <g transform="translate(380 0)"><rect x="-27" y="-27" width="54" height="54" rx="17" fill="#B3A0F0" fill-opacity=".14" stroke="#B3A0F0"/><path d="M-11-11h22v22h-22Z" fill="none" stroke="#E7DEFF"/><path d="M-5 0h10m-5-5 5 5-5 5" fill="none" stroke="#E7DEFF"/></g>
+  </g>
+  <g font-family="Noto Sans Arabic,Tahoma,sans-serif" text-anchor="end">
+    <text x="1110" y="205" fill="#80D9C5" font-size="31" font-weight="700">مساحتك للعب والاكتشاف</text>
+    <text x="1110" y="325" fill="#FFF0D5" font-size="105" font-weight="900">شاورما</text>
+    <text x="1110" y="390" fill="#F3C66B" font-size="31">خمس ألعاب · وعالم واحد</text>
+    <text x="1110" y="444" fill="#B9C8D8" font-size="21">ارسم، ركّز، فكّر، واكتشف… من غير إنترنت</text>
+  </g>
 </svg>

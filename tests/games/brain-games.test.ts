@@ -3,6 +3,7 @@ import {
   createCodeBreakerLevel,
   createSpotDifferenceLevel,
   getWordScrambleLevel,
+  isSpotDifferenceTarget,
   scoreCodeGuess,
   validateSpotDifferenceLevel,
   validateWordScrambleContent
@@ -38,6 +39,9 @@ describe('Spot the Difference level content', () => {
       expect(validateSpotDifferenceLevel(level)).toEqual([]);
       expect(level.differentObjects).toHaveLength(5);
       expect(new Set(level.differentObjects).size).toBe(5);
+      expect(level.variations).toHaveLength(6);
+      expect(isSpotDifferenceTarget(level, level.differentObjects[0]!)).toBe(true);
+      expect(isSpotDifferenceTarget(level, [0, 1, 2, 3, 4, 5].find(index => !level.differentObjects.includes(index)!)).toBe(false);
     }
   });
 

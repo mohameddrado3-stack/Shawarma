@@ -14,7 +14,7 @@ function createMemoryStorage(): Storage {
   } as Storage;
 }
 
-describe('ProgressManager for the two active games', () => {
+describe('ProgressManager for the five active games', () => {
   it('marks an active game as visited and persists that state', () => {
     const manager = new ProgressManager(new SafeStorage(createMemoryStorage()));
     manager.markVisited('art-studio');
@@ -102,7 +102,7 @@ describe('ProgressManager for the two active games', () => {
     for (let stage = 1; stage <= 25; stage++) manager.completeStage('memory-garden', stage);
     expect(manager.getCompletedCount()).toBe(45);
     expect(manager.getBaseCompletedCount()).toBe(38);
-    expect(manager.getBaseStageTargetCount()).toBe(38);
+    expect(manager.getBaseStageTargetCount()).toBe(298);
   });
 
   it('rejects skipped and out-of-range stages for the fixed Art Studio challenge set', () => {

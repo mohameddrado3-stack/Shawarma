@@ -1,5 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263C55"/><stop offset="1" stop-color="#0D1423"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE09A"/><stop offset="1" stop-color="#E7AE55"/></linearGradient></defs>
-<rect width="1920" height="1080" fill="url(#bg)"/><circle cx="1650" cy="160" r="320" fill="#80D9C5" opacity=".07"/><circle cx="170" cy="950" r="290" fill="#B3A0F0" opacity=".08"/>
-<g transform="translate(220 260)"><path d="M250 0 450 115v230L250 460 50 345V115Z" fill="url(#gold)"/><path d="M250 70 382 146v168l-132 76-132-76V146Z" fill="#142238"/><path d="m150 230 68 68 140-160" fill="none" stroke="#80D9C5" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></g>
-<g font-family="Tahoma,Arial,sans-serif" text-anchor="end"><text x="1600" y="360" fill="#80D9C5" font-size="44" font-weight="700">خمس تجارب في مكان واحد</text><text x="1600" y="530" fill="#F8F2E8" font-size="140" font-weight="900">شاورما</text><text x="1600" y="630" fill="#C3D0DF" font-size="42">ارسم · ركّز · فكّر · واكتشف</text></g></svg>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#253B55"/><stop offset="1" stop-color="#0B1322"/></linearGradient><linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE9B7"/><stop offset="1" stop-color="#D99B56"/></linearGradient><radialGradient id="glow"><stop stop-color="#F3C66B" stop-opacity=".24"/><stop offset="1" stop-color="#F3C66B" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/><circle cx="520" cy="520" r="520" fill="url(#glow)"/>
+  <g fill="#FFF0C9" opacity=".7"><circle cx="155" cy="160" r="3"/><circle cx="890" cy="180" r="2"/><circle cx="920" cy="820" r="2.5"/><circle cx="190" cy="850" r="2"/></g>
+  <g transform="translate(520 510)">
+    <ellipse rx="240" ry="360" fill="none" stroke="#F3C66B" stroke-opacity=".4" stroke-width="4" transform="rotate(26)"/>
+    <ellipse rx="194" ry="305" fill="none" stroke="#80D9C5" stroke-opacity=".35" stroke-width="3" transform="rotate(-26)"/>
+    <circle cx="-26" cy="26" r="184" fill="url(#moon)"/><circle cx="42" cy="-40" r="160" fill="#17273D"/>
+    <path d="m220-214 24 60 61 23-61 23-24 61-23-61-61-23 61-23Z" fill="#FFF0C9"/>
+    <circle cx="-210" cy="212" r="11" fill="#F08D86"/><circle cx="245" cy="176" r="8" fill="#80D9C5"/>
+  </g>
+  <g font-family="Noto Sans Arabic,Tahoma,sans-serif" text-anchor="end"><text x="1735" y="330" fill="#80D9C5" font-size="48" font-weight="700">خمس تجارب في مكان واحد</text><text x="1735" y="505" fill="#FFF0D5" font-size="156" font-weight="900">شاورما</text><text x="1735" y="610" fill="#F3C66B" font-size="54">خمس ألعاب · وعالم واحد</text><text x="1735" y="700" fill="#B9C8D8" font-size="34">ارسم · ركّز · فكّر · واكتشف</text></g>
+  <g transform="translate(1450 865)" stroke-width="4" fill="none">
+    <g transform="translate(-310 0)"><circle r="52" stroke="#F08D86" fill="#F08D86" fill-opacity=".12"/><path d="M-20 20c-10-30 15-44 39-20L-1 20Z" stroke="#FFE2D8"/><path d="m2-4 23-20 13 13" stroke="#FFE2D8"/></g>
+    <g transform="translate(-155 0)"><circle r="52" stroke="#80D9C5" fill="#80D9C5" fill-opacity=".12"/><rect x="-20" y="-28" width="40" height="56" rx="8" stroke="#BFF6E9"/><path d="M0-11c-13-13-22 7 0 21 22-14 13-34 0-21Z" fill="#BFF6E9" stroke="none"/></g>
+    <g transform="translate(0 0)"><circle r="52" stroke="#F3C66B" fill="#F3C66B" fill-opacity=".12"/><circle r="23" stroke="#FFE9B7"/><path d="M0-37v14m0 46v14m-37-37h14m46 0h14" stroke="#FFE9B7"/></g>
+    <g transform="translate(155 0)"><circle r="52" stroke="#9BC8EB" fill="#9BC8EB" fill-opacity=".12"/><circle cx="-10" cy="-8" r="14" stroke="#DCEEFF"/><circle cx="11" cy="11" r="14" stroke="#DCEEFF"/><path d="m22 22 18 18" stroke="#DCEEFF"/></g>
+    <g transform="translate(310 0)"><circle r="52" stroke="#B3A0F0" fill="#B3A0F0" fill-opacity=".12"/><path d="M-22-23h44v46h-44Z" stroke="#E7DEFF"/><path d="M-13 0h26m-13-13 13 13-13 13" stroke="#E7DEFF"/></g>
+  </g>
+</svg>

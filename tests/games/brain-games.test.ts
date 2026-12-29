@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createCodeBreakerLevel,
+  createSpotDifferenceLevel,
+  getWordScrambleLevel,
+  scoreCodeGuess,
+  validateSpotDifferenceLevel,
+  validateWordScrambleContent
+} from '../../src/games/brain-games/brain-games';
+
+describe('Code Breaker content and scoring', () => {
+  it('generates a valid deterministic secret for all 100 stages', () => {
+    for (let stage = 1; stage <= 100; stage++) {
+      const level = createCodeBreakerLevel(stage);
+      expect(level.secret).toHaveLength(level.slots);
+      expect(new Set(level.secret).size).toBe(level.slots);
+      expect(level.secret.every(color => color >= 0 && color < level.palette)).toBe(true);
+      expect(createCodeBreakerLevel(stage)).toEqual(level);
+    }
+  });
+
+  it('counts exact and misplaced colors without double counting', () => {
+    expect(scoreCodeGuess([0, 1, 2, 3], [0, 2, 3, 1])).toEqual({ exact: 1, misplaced: 3 });
+    expect(scoreCodeGuess([1, 2, 3, 4], [1, 1, 2, 3])).toEqual({ exact: 1, misplaced: 2 });
+    expect(scoreCodeGuess([0, 1, 2, 3], [0, 1, 2, 3])).toEqual({ exact: 4, misplaced: 0 });
+  });
+
+  it('rejects incomplete guesses', () => {
+    expect(() => scoreCodeGuess([0, 1], [0])).toThrow(RangeError);
+    expect(() => scoreCodeGuess([0, 1], [0, -1])).toThrow(RangeError);
+  });
+});
+
+describe('Spot the Difference level content', () => {
+  it('provides five distinct tappable difference targets in every stage', () => {
+    for (let stage = 1; stage <= 60; stage++) {
+      const level = createSpotDifferenceLevel(stage);
+      expect(validateSpotDifferenceLevel(level)).toEqual([]);
+      expect(level.differentObjects).toHaveLength(5);
+      expect(new Set(level.differentObjects).size).toBe(5);
+    }
+  });
+
+  it('rejects an invalid or duplicated difference target', () => {
+    const level = createSpotDifferenceLevel(1);
+    expect(validateSpotDifferenceLevel({ ...level, differentObjects: [0, 0, 1, 2, 3] }).length).toBeGreaterThan(0);
+  });
+});
+
+describe('Word Scramble content', () => {
+  it('contains 100 unique words with clues and categories', () => {
+    expect(validateWordScrambleContent()).toEqual([]);
+    const words = Array.from({ length: 100 }, (_, index) => getWordScrambleLevel(index + 1).word);
+    expect(new Set(words).size).toBe(100);
+  });
+
+  it('preserves every letter and returns a repeatable scramble for each stage', () => {
+    for (let stage = 1; stage <= 100; stage++) {
+      const level = getWordScrambleLevel(stage);
+      expect([...level.letters].sort()).toEqual([...Array.from(level.word)].sort());
+      expect(getWordScrambleLevel(stage)).toEqual(level);
+    }
+  });
+
+  it('rejects stage numbers outside the content set', () => {
+    expect(() => getWordScrambleLevel(0)).toThrow(RangeError);
+    expect(() => getWordScrambleLevel(101)).toThrow(RangeError);
+  });
+});

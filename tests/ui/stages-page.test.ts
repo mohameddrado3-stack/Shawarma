@@ -21,3 +21,18 @@ describe('Stage list pagination', () => {
     expect(getStagePageBounds(250, -5).startStage).toBe(1);
   });
 });
+
+import { games } from '../../src/data/games';
+import { stagesPage } from '../../src/ui/pages/stages-page';
+
+describe('Five-game stage routing', () => {
+  it('renders playable stage tiles for each new puzzle', () => {
+    for (const id of ['code-breaker', 'spot-difference', 'word-scramble'] as const) {
+      const game = games.find(item => item.id === id);
+      expect(game).toBeDefined();
+      const markup = stagesPage(game!);
+      expect(markup).toContain('data-play-game-stage="1"');
+      expect(markup).toContain('مرحلة 1');
+    }
+  });
+});

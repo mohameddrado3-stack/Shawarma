@@ -30,7 +30,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-apk-clean-theme-${{ github.ref }}
+  group: android-apk-five-game-rebuild-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -116,21 +116,23 @@ jobs:
               android:height="108dp"
               android:viewportWidth="512"
               android:viewportHeight="512">
-              <path android:fillColor="#EE929B"
-              android:pathData="M188,170 H246 C265,170 280,185 280,204 V308 C280,327 265,342 246,342 H188 C169,342 154,327 154,308 V204 C154,185 169,170 188,170 Z" />
-          <path android:fillColor="#A78DE0"
-              android:pathData="M266,170 H324 C343,170 358,185 358,204 V308 C358,327 343,342 324,342 H266 C247,342 232,327 232,308 V204 C232,185 247,170 266,170 Z" />
-          <path android:fillColor="#FFFFFF"
-              android:pathData="M256,228 C271.46,228 284,240.54 284,256 C284,271.46 271.46,284 256,284 C240.54,284 228,271.46 228,256 C228,240.54 240.54,228 256,228 Z" />
-          <path android:fillColor="#17283B"
-              android:pathData="M256,246 C261.52,246 266,250.48 266,256 C266,261.52 261.52,266 256,266 C250.48,266 246,261.52 246,256 C246,250.48 250.48,246 256,246 Z" />
+              <path android:fillColor="#F3C66B"
+              android:pathData="M256,75 L420,170 L420,342 L256,437 L92,342 L92,170 Z" />
+          <path android:fillColor="#142238"
+              android:pathData="M256,126 L373,194 L373,318 L256,386 L139,318 L139,194 Z" />
+          <path android:fillColor="#00000000"
+              android:strokeColor="#80D9C5"
+              android:strokeWidth="28"
+              android:strokeLineCap="round"
+              android:strokeLineJoin="round"
+              android:pathData="M174,260 L229,315 L341,187" />
           </vector>
           XML
 
           cat > "$RES/values/launcher-colors.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="launcher_background">#FFFFFF</color>
+              <color name="launcher_background">#0D1423</color>
           </resources>
           XML
 

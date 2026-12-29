@@ -52,15 +52,15 @@ describe('Router', () => {
 
   it('keeps a back stack for game stages and settings', () => {
     const router = new Router();
-    router.navigate({ name: 'game', gameId: 'ball-sort' });
-    router.navigate({ name: 'stages', gameId: 'ball-sort' });
-    router.navigate({ name: 'game', gameId: 'ball-sort', stage: 12 });
+    router.navigate({ name: 'game', gameId: 'memory-garden' });
+    router.navigate({ name: 'stages', gameId: 'memory-garden' });
+    router.navigate({ name: 'game', gameId: 'memory-garden', stage: 12 });
 
     expect(router.canGoBack()).toBe(true);
     expect(router.back()).toBe(true);
-    expect(router.getRoute()).toEqual({ name: 'stages', gameId: 'ball-sort' });
+    expect(router.getRoute()).toEqual({ name: 'stages', gameId: 'memory-garden' });
     expect(router.back()).toBe(true);
-    expect(router.getRoute()).toEqual({ name: 'game', gameId: 'ball-sort' });
+    expect(router.getRoute()).toEqual({ name: 'game', gameId: 'memory-garden' });
     expect(router.back()).toBe(true);
     expect(router.getRoute()).toEqual({ name: 'home' });
     expect(router.back()).toBe(false);
@@ -101,7 +101,7 @@ describe('Router', () => {
 
   it('resets all route parameters when returning home', () => {
     const router = new Router();
-    router.navigate({ name: 'game', gameId: 'arrow-puzzle', stage: 20 });
+    router.navigate({ name: 'game', gameId: 'memory-garden', stage: 20 });
     router.home();
 
     expect(router.getRoute()).toEqual({ name: 'home' });

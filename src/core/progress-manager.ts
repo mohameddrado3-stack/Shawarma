@@ -12,12 +12,10 @@ export interface ProgressState {
   schemaVersion: 1;
   games: Record<GameId, GameProgress>;
 }
-const GAME_IDS: GameId[] = ['art-studio', 'ball-sort', 'memory-garden', 'arrow-puzzle'];
+const GAME_IDS: GameId[] = ['art-studio', 'memory-garden'];
 const BASE_STAGE_TARGETS: Partial<Record<GameId, number>> = {
   'art-studio': 20,
-  'ball-sort': 100,
-  'memory-garden': 18,
-  'arrow-puzzle': 20
+  'memory-garden': 18
 };
 const BASE_STAGE_TARGET_COUNT = Object.values(BASE_STAGE_TARGETS).reduce((sum, count) => sum + (count ?? 0), 0);
 const freshGameProgress = (): GameProgress => ({ visited: false, unlockedStage: 1, completedStages: [], bestStars: {} });

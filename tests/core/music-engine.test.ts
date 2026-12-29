@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { MUSIC_LIBRARY, type MusicScene } from '../../src/core/music-engine';
 
-const scenes: MusicScene[] = ['home', 'art-studio', 'ball-sort', 'memory-garden', 'arrow-puzzle'];
+const scenes: MusicScene[] = ['home', 'art-studio', 'memory-garden'];
 
 describe('Original offline music patterns', () => {
-  it('provides an individual pattern for every app area', () => {
+  it('provides an individual pattern for every active app area', () => {
     expect(Object.keys(MUSIC_LIBRARY).sort()).toEqual([...scenes].sort());
   });
 

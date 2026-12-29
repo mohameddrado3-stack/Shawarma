@@ -109,9 +109,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #35b8ad; outline-
 }
 .modern-home .game-card:active { transform: translateY(1px) scale(.985); border-color: color-mix(in srgb, var(--glow), #fff 35%); box-shadow: 0 4px 12px rgba(34,57,83,.06); }
 .modern-home .theme-rose { --glow: #e98d9b; }
-.modern-home .theme-aqua { --glow: #35b8ad; }
 .modern-home .theme-lilac { --glow: #a78de0; }
-.modern-home .theme-gold { --glow: #edbb64; }
 .modern-home .card-art {
   position: relative; align-self: center; display: grid; place-items: center; width: 78px; height: 78px;
   border: 1px solid color-mix(in srgb, var(--glow), white 70%); border-radius: 23px;

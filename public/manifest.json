@@ -1,22 +1,17 @@
 {
   "id": "./",
-  "name": "شاورما — عالم ألعابك",
+  "name": "شاورما — خمس تجارب",
   "short_name": "شاورما",
-  "description": "لعبتين مختلفتين في عالم واحد، مع حفظ محلي.",
+  "description": "خمس ألعاب مستقلة بتقدم محفوظ وتجربة تعمل من غير إنترنت.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#0D1423",
+  "theme_color": "#0D1423",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
-    {
-      "src": "./assets/icons/app-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "./assets/icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

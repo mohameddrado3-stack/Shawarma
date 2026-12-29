@@ -1,6 +1,14 @@
 import { games } from '../../data/games';
 import { progress } from '../../core/progress-manager';
 
+const BRAND_MARK = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+  '<defs><linearGradient id="brand-moon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE7AE"/><stop offset="1" stop-color="#D99D57"/></linearGradient></defs>' +
+  '<ellipse cx="32" cy="32" rx="22" ry="29" fill="none" stroke="#80D9C5" stroke-opacity=".55" stroke-width="1.5" transform="rotate(28 32 32)"/>' +
+  '<circle cx="29" cy="31" r="17" fill="url(#brand-moon)"/><circle cx="37" cy="24" r="15" fill="#1A2A40"/>' +
+  '<path d="m46 8 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#F3C66B"/>' +
+  '<circle cx="14" cy="48" r="2.5" fill="#80D9C5"/><circle cx="52" cy="44" r="2" fill="#F08D86"/>' +
+  '</svg>';
+
 export function homePage(): string {
   const completed = progress.getCompletedCount();
   const baseCompleted = progress.getBaseCompletedCount();
@@ -24,7 +32,7 @@ export function homePage(): string {
     '<div class="home-glow home-glow-a" aria-hidden="true"></div><div class="home-glow home-glow-b" aria-hidden="true"></div>' +
     '<div class="home-content">' +
       '<header class="topbar home-topbar">' +
-        '<div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 5 55 18v28L32 59 9 46V18L32 5Z" fill="#F3C66B"/><path d="M32 15 46 23v18l-14 8-14-8V23l14-8Z" fill="#182338"/><path d="m22 33 7 7 14-17" fill="none" stroke="#8BE0CB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+        '<div class="brand-mark" aria-hidden="true">' + BRAND_MARK + '</div>' +
         '<div class="brand-copy"><p class="eyebrow">مكان واحد.. خمس تجارب</p><h1>شاورما</h1></div>' +
         '<span class="home-pill"><i></i> شغال أوفلاين</span>' +
         '<button class="icon-button settings-trigger" data-go-settings aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6v2m0 15v2m10-9h-2m-16 0H2m17.1-7.1-1.4 1.4M6.3 17.7l-1.4 1.4m14.2 0-1.4-1.4M6.3 6.3 4.9 4.9"/></svg></button>' +

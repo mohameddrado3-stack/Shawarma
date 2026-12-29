@@ -76,6 +76,7 @@ export function scoreCodeGuess(secret: readonly number[], guess: readonly number
 export interface SpotDifferenceLevel {
   stage: number;
   theme: number;
+  palette: number;
   differentObjects: number[];
   variations: number[];
 }
@@ -84,11 +85,13 @@ export function createSpotDifferenceLevel(stage: number): SpotDifferenceLevel {
   if (!Number.isSafeInteger(stage) || stage < 1 || stage > GAME_STAGE_LIMITS['spot-difference']) {
     throw new RangeError('رقم مرحلة الاختلافات خارج الحدود.');
   }
+  const unchangedObject = (stage - 1) % 6;
   return {
     stage,
-    theme: Math.floor((stage - 1) / 10) % 6,
-    differentObjects: [0, 1, 2, 3, 4],
-    variations: Array.from({ length: 5 }, (_, index) => (stage + index) % 5)
+    theme: (stage - 1) % 6,
+    palette: Math.floor((stage - 1) / 6) % 10,
+    differentObjects: Array.from({ length: 6 }, (_, index) => index).filter(index => index !== unchangedObject),
+    variations: Array.from({ length: 6 }, (_, index) => (stage + index) % 5)
   };
 }
 
@@ -96,8 +99,12 @@ export function validateSpotDifferenceLevel(level: SpotDifferenceLevel): string[
   const errors: string[] = [];
   if (!Number.isSafeInteger(level.stage) || level.stage < 1 || level.stage > GAME_STAGE_LIMITS['spot-difference']) errors.push('رقم المرحلة غير صحيح.');
   if (level.differentObjects.length !== 5 || new Set(level.differentObjects).size !== 5 || level.differentObjects.some(n => n < 0 || n > 5)) errors.push('لازم يبقى فيه 5 اختلافات مميزة.');
-  if (level.variations.length !== 5 || level.variations.some(n => !Number.isInteger(n) || n < 0 || n > 4)) errors.push('نوع اختلاف غير معروف.');
+  if (level.variations.length !== 6 || level.variations.some(n => !Number.isInteger(n) || n < 0 || n > 4)) errors.push('نوع اختلاف غير معروف.');
   return errors;
+}
+
+export function isSpotDifferenceTarget(level: SpotDifferenceLevel, objectIndex: number): boolean {
+  return level.differentObjects.includes(objectIndex);
 }
 
 const WORDS: Array<{ word: string; hint: string; group: string }> = [
@@ -236,6 +243,19 @@ const SCENES = [
   { sky: '#CFE9EF', ground: '#C3B38F', accent: '#F19A9A', objects: ['fish', 'flower', 'cloud', 'bird', 'sun', 'tree'] }
 ] as const;
 
+const SCENE_PALETTES = [
+  { sky: '#D9EFF0', ground: '#91C8A0', accent: '#F0C76E' },
+  { sky: '#D8E5FA', ground: '#8DB7D0', accent: '#F4B7A2' },
+  { sky: '#F4E4C9', ground: '#B4C99B', accent: '#C98E6B' },
+  { sky: '#D7E9E5', ground: '#9EB6D2', accent: '#B79EE6' },
+  { sky: '#E8E0F2', ground: '#B0C6A0', accent: '#F2C66B' },
+  { sky: '#CFE9EF', ground: '#C3B38F', accent: '#F19A9A' },
+  { sky: '#F3DED5', ground: '#A6BFA8', accent: '#E5A85E' },
+  { sky: '#D6E8E8', ground: '#9CB8A9', accent: '#E6A2A2' },
+  { sky: '#E7E0D5', ground: '#9AAFC3', accent: '#DAAD69' },
+  { sky: '#DDE1F4', ground: '#A7B995', accent: '#B494D1' }
+] as const;
+
 const OBJECT_POSITIONS = [[58, 82], [150, 76], [250, 88], [355, 78], [112, 185], [292, 184]] as const;
 
 function objectDrawing(kind: string, color: string): string {
@@ -261,12 +281,13 @@ function objectDrawing(kind: string, color: string): string {
 
 function renderSpotPanel(level: SpotDifferenceLevel, right: boolean, found: Set<number>, hintTarget: number | null): string {
   const scene = SCENES[level.theme]!;
-  const background = '<rect width="420" height="250" rx="22" fill="' + scene.sky + '"/><circle cx="345" cy="42" r="25" fill="#FFFFFF" opacity=".35"/><path d="M0 170Q90 132 170 170T340 160T420 164V250H0Z" fill="' + scene.ground + '"/><path d="M0 207Q100 190 205 212T420 205V250H0Z" fill="#FFFFFF" opacity=".13"/>';
+  const palette = SCENE_PALETTES[level.palette]!;
+  const background = '<rect width="420" height="250" rx="22" fill="' + palette.sky + '"/><circle cx="345" cy="42" r="25" fill="#FFFFFF" opacity=".35"/><path d="M0 170Q90 132 170 170T340 160T420 164V250H0Z" fill="' + palette.ground + '"/><path d="M0 207Q100 190 205 212T420 205V250H0Z" fill="#FFFFFF" opacity=".13"/>';
   const items = scene.objects.map((kind, index) => {
     const [x, y] = OBJECT_POSITIONS[index]!;
-    const differs = right && index < 5;
+    const differs = right && isSpotDifferenceTarget(level, index);
     const variation = level.variations[index] ?? 0;
-    const fill = differs && variation === 0 ? '#ED786F' : differs && variation === 1 ? '#F1CE63' : differs && variation === 2 ? '#6CA9D9' : differs && variation === 3 ? '#A18ADB' : scene.accent;
+    const fill = differs && variation === 0 ? '#ED786F' : differs && variation === 1 ? '#F1CE63' : differs && variation === 2 ? '#6CA9D9' : differs && variation === 3 ? '#A18ADB' : palette.accent;
     const scale = differs && variation === 1 ? 1.33 : 1;
     const rotate = differs && variation === 2 ? 34 : 0;
     const missing = differs && variation === 3;
@@ -342,7 +363,22 @@ export class BrainGame {
       case 'home': this.callbacks.onHome(); return;
       case 'stages': this.callbacks.onStages(); return;
       case 'next': this.callbacks.onNext(this.stage + 1); return;
-      case 'code-slot': this.activeSlot = index; this.codeGuess[index] = this.activeColor; this.codeMessage = 'اختار اللون المناسب لكل خانة.'; audio.play('tap'); this.render(); return;
+      case 'code-slot': {
+        if (!Number.isInteger(index) || index < 0 || index >= this.codeGuess.length) return;
+        const duplicateAt = this.codeGuess.findIndex((color, slot) => slot !== index && color === this.activeColor);
+        if (duplicateAt !== -1) {
+          this.codeMessage = 'اللون ده موجود في خانة تانية؛ اختار لون مختلف.';
+          audio.play('blocked');
+          this.render();
+          return;
+        }
+        this.activeSlot = index;
+        this.codeGuess[index] = this.activeColor;
+        this.codeMessage = 'اختار اللون المناسب لكل خانة.';
+        audio.play('tap');
+        this.render();
+        return;
+      }
       case 'code-color': this.activeColor = index; audio.play('tap'); this.render(); return;
       case 'code-submit': this.submitCode(); return;
       case 'code-hint': this.hintCode(); return;
@@ -457,8 +493,17 @@ export class BrainGame {
   }
 
   private selectSpot(index: number): void {
-    if (!Number.isInteger(index) || index < 0 || index >= 5 || this.spotFound.size === 5) return;
+    if (!Number.isInteger(index) || index < 0 || index >= 6 || this.spotFound.size === 5) return;
     if (this.spotFound.has(index)) return;
+    const level = createSpotDifferenceLevel(this.stage);
+    if (!isSpotDifferenceTarget(level, index)) {
+      this.spotMisses += 1;
+      this.spotHintTarget = null;
+      this.spotMessage = 'قريب، بس التفصيلة دي زي بعض في الصورتين. جرّب عنصر تاني.';
+      audio.play('blocked');
+      this.render();
+      return;
+    }
     this.spotHintTarget = null;
     this.spotFound.add(index);
     this.spotMessage = 'صح! لقيت اختلاف كمان.';
@@ -472,7 +517,8 @@ export class BrainGame {
 
   private hintSpot(): void {
     if (this.spotHintUsed || this.spotFound.size === 5) return;
-    this.spotHintTarget = [0, 1, 2, 3, 4].find(index => !this.spotFound.has(index)) ?? null;
+    const level = createSpotDifferenceLevel(this.stage);
+    this.spotHintTarget = level.differentObjects.find(index => !this.spotFound.has(index)) ?? null;
     this.spotHintUsed = true;
     this.spotMessage = 'بص على الدايرة المنقطة، فيها اختلاف مستخبي.';
     audio.play('open');
@@ -512,13 +558,17 @@ export class BrainGame {
   private hintWord(): void {
     if (this.wordHintUsed) return;
     const level = getWordScrambleLevel(this.stage);
-    const current = this.wordSelected.map(index => level.letters[index] ?? '');
-    const targetPosition = current.length;
-    const targetLetter = Array.from(level.word)[targetPosition];
+    const expected = Array.from(level.word);
+    const selectedIsCorrectPrefix = this.wordSelected.every((letterIndex, position) =>
+      level.letters[letterIndex] === expected[position]
+    );
+    if (!selectedIsCorrectPrefix) this.wordSelected = [];
+    const targetPosition = this.wordSelected.length;
+    const targetLetter = expected[targetPosition];
     const available = level.letters.findIndex((letter, index) => letter === targetLetter && !this.wordSelected.includes(index));
     if (available >= 0) this.wordSelected.push(available);
     this.wordHintUsed = true;
-    this.wordMessage = 'كشفنالك حرف من أول الكلمة.';
+    this.wordMessage = targetPosition === 0 ? 'كشفنالك أول حرف. كمّل عليه.' : 'كشفنالك الحرف اللي بعده.';
     audio.play('open');
     this.render();
   }

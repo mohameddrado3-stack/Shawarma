@@ -1,8 +1,8 @@
 import { GAME_STAGE_LIMITS } from '../../data/game-limits';
 import { seededRandom, shuffle } from '../shared/random';
 
-export const const CODE_COLORS = ['#F06F68', '#F2C45D', '#62C5A7', '#65A9E8', '#A98BE8', '#F09BC3', '#5A657A', '#E7E8EA'];
-const CODE_COLOR_NAMES = ['أحمر', 'أصفر', 'أخضر', 'أزرق', 'موف', 'وردي', 'كحلي', 'فضي'];
+export const CODE_COLORS = ['#F06F68', '#F2C45D', '#62C5A7', '#65A9E8', '#A98BE8', '#F09BC3', '#5A657A', '#E7E8EA'];
+export const CODE_COLOR_NAMES = ['أحمر', 'أصفر', 'أخضر', 'أزرق', 'موف', 'وردي', 'كحلي', 'فضي'];
 
 export interface CodeBreakerLevel {
   stage: number;

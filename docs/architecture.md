@@ -25,7 +25,11 @@ src/
   games/
     art-studio/
     memory-garden/
-    brain-games/       # code breaker, spot difference, word scramble
+    code-breaker/      # deterministic code generation and scoring
+    spot-difference/   # 60 local illustrated difference boards
+    word-scramble/     # 100 Arabic word puzzles
+    brain-games/       # shared puzzle screen controller
+    shared/            # deterministic random helpers
   shared/
   styles/
   ui/

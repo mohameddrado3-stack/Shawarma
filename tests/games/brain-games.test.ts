@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createCodeBreakerLevel,
-  createSpotDifferenceLevel,
-  getWordScrambleLevel,
-  isSpotDifferenceTarget,
-  scoreCodeGuess,
-  validateSpotDifferenceLevel,
-  validateWordScrambleContent
-} from '../../src/games/brain-games/brain-games';
+import { createCodeBreakerLevel, scoreCodeGuess } from '../../src/games/code-breaker/logic';
+import { createSpotDifferenceLevel, isSpotDifferenceTarget, validateSpotDifferenceLevel } from '../../src/games/spot-difference/logic';
+import { getWordScrambleLevel, validateWordScrambleContent } from '../../src/games/word-scramble/logic';
 
 describe('Code Breaker content and scoring', () => {
   it('generates a valid deterministic secret for all 100 stages', () => {

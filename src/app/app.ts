@@ -83,6 +83,11 @@ export class App {
       challengeOverlay.querySelector<HTMLButtonElement>('[data-art-challenge-close]')?.click();
       return;
     }
+    const challengeCancel = this.root.querySelector<HTMLButtonElement>('[data-art-cancel-challenge]');
+    if (challengeCancel) {
+      challengeCancel.click();
+      return;
+    }
 
     const galleryBack = this.root.querySelector<HTMLButtonElement>('[data-gallery-back]');
     if (galleryBack) {

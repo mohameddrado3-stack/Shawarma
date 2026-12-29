@@ -12,10 +12,13 @@ export interface ProgressState {
   schemaVersion: 1;
   games: Record<GameId, GameProgress>;
 }
-const GAME_IDS: GameId[] = ['art-studio', 'memory-garden'];
+const GAME_IDS: GameId[] = ['art-studio', 'memory-garden', 'code-breaker', 'spot-difference', 'word-scramble'];
 const BASE_STAGE_TARGETS: Partial<Record<GameId, number>> = {
   'art-studio': 20,
-  'memory-garden': 18
+  'memory-garden': 18,
+  'code-breaker': 100,
+  'spot-difference': 60,
+  'word-scramble': 100
 };
 const BASE_STAGE_TARGET_COUNT = Object.values(BASE_STAGE_TARGETS).reduce((sum, count) => sum + (count ?? 0), 0);
 const freshGameProgress = (): GameProgress => ({ visited: false, unlockedStage: 1, completedStages: [], bestStars: {} });
@@ -43,15 +46,12 @@ function normalizeProgress(value: unknown): ProgressState {
       fallback.games[id] = freshGameProgress();
       continue;
     }
-
     const maximum = GAME_STAGE_LIMITS[id];
     const candidateCompletedStages = [...new Set(
       game.completedStages.filter((n): n is number =>
         Number.isSafeInteger(n) && n > 0 && n <= maximum
       )
     )].sort((a, b) => a - b);
-    // A later completion cannot remain visible beyond the first unfinished stage.
-    // This prevents corrupt or stale records from showing a locked stage as completed.
     const unlockedStage = getNextContiguousStage(candidateCompletedStages, maximum);
     const completedStages = candidateCompletedStages.filter(stage => stage < unlockedStage);
     const bestStars: Record<string, number> = {};
@@ -59,24 +59,14 @@ function normalizeProgress(value: unknown): ProgressState {
       for (const [stage, stars] of Object.entries(game.bestStars)) {
         const stageNumber = Number(stage);
         if (
-          Number.isSafeInteger(stageNumber) &&
-          stageNumber > 0 &&
-          stageNumber <= maximum &&
-          completedStages.includes(stageNumber) &&
-          Number.isInteger(stars) &&
-          typeof stars === 'number' &&
-          stars >= 1 &&
-          stars <= 3
-        ) {
-          bestStars[stage] = stars;
-        }
+          Number.isSafeInteger(stageNumber) && stageNumber > 0 && stageNumber <= maximum &&
+          completedStages.includes(stageNumber) && Number.isInteger(stars) &&
+          typeof stars === 'number' && stars >= 1 && stars <= 3
+        ) bestStars[stage] = stars;
       }
     }
-
     fallback.games[id] = {
       visited: Boolean(game.visited) || completedStages.length > 0,
-      // The contiguous completion record is authoritative; never trust a saved unlock
-      // pointer that skips unfinished levels or points beyond the actual game content.
       unlockedStage,
       completedStages,
       bestStars
@@ -131,12 +121,9 @@ export class ProgressManager {
   completeStage(id: GameId, stage: number, stars?: number): void {
     const game = this.state.games[id];
     if (
-      !Number.isSafeInteger(stage) ||
-      stage < 1 ||
-      stage > GAME_STAGE_LIMITS[id] ||
-      stage > game.unlockedStage
+      !Number.isSafeInteger(stage) || stage < 1 ||
+      stage > GAME_STAGE_LIMITS[id] || stage > game.unlockedStage
     ) return;
-
     game.visited = true;
     if (!game.completedStages.includes(stage)) game.completedStages.push(stage);
     game.completedStages.sort((a, b) => a - b);

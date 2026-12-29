@@ -1,5 +1,6 @@
 import { storage, type SafeStorage } from './storage';
 import type { GameId } from '../data/games';
+import { GAME_STAGE_LIMITS } from '../data/game-limits';
 
 export interface GameProgress {
   visited: boolean;
@@ -11,20 +12,10 @@ export interface ProgressState {
   schemaVersion: 1;
   games: Record<GameId, GameProgress>;
 }
-const GAME_IDS: GameId[] = ['art-studio', 'ball-sort', 'memory-garden', 'arrow-puzzle'];
-const MAX_GAME_STAGES: Record<GameId, number> = {
-  'art-studio': 20,
-  'ball-sort': 100,
-  // Memory Garden creates deterministic bonus levels after its first 18 stages.
-  // Keep a generous upper bound so damaged local records cannot request unsafe integers.
-  'memory-garden': 10_000,
-  'arrow-puzzle': 20
-};
+const GAME_IDS: GameId[] = ['art-studio', 'memory-garden'];
 const BASE_STAGE_TARGETS: Partial<Record<GameId, number>> = {
   'art-studio': 20,
-  'ball-sort': 100,
-  'memory-garden': 18,
-  'arrow-puzzle': 20
+  'memory-garden': 18
 };
 const BASE_STAGE_TARGET_COUNT = Object.values(BASE_STAGE_TARGETS).reduce((sum, count) => sum + (count ?? 0), 0);
 const freshGameProgress = (): GameProgress => ({ visited: false, unlockedStage: 1, completedStages: [], bestStars: {} });
@@ -53,7 +44,7 @@ function normalizeProgress(value: unknown): ProgressState {
       continue;
     }
 
-    const maximum = MAX_GAME_STAGES[id];
+    const maximum = GAME_STAGE_LIMITS[id];
     const candidateCompletedStages = [...new Set(
       game.completedStages.filter((n): n is number =>
         Number.isSafeInteger(n) && n > 0 && n <= maximum
@@ -142,14 +133,14 @@ export class ProgressManager {
     if (
       !Number.isSafeInteger(stage) ||
       stage < 1 ||
-      stage > MAX_GAME_STAGES[id] ||
+      stage > GAME_STAGE_LIMITS[id] ||
       stage > game.unlockedStage
     ) return;
 
     game.visited = true;
     if (!game.completedStages.includes(stage)) game.completedStages.push(stage);
     game.completedStages.sort((a, b) => a - b);
-    game.unlockedStage = getNextContiguousStage(game.completedStages, MAX_GAME_STAGES[id]);
+    game.unlockedStage = getNextContiguousStage(game.completedStages, GAME_STAGE_LIMITS[id]);
     if (stars !== undefined && Number.isFinite(stars)) {
       const key = String(stage);
       const award = Math.min(3, Math.max(1, Math.trunc(stars)));

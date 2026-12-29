@@ -1,6 +1,18 @@
 name: Build Android APK
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'android/**'
+      - 'README.md'
+      - 'docs/android-build.md'
+      - '.github/workflows/build-android.yml'
   push:
     branches: [develop]
     paths:
@@ -18,7 +30,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-apk-${{ github.ref }}
+  group: android-apk-clean-theme-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -35,7 +47,7 @@ jobs:
           node-version: '24'
 
       - name: Install JavaScript dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Type-check and build web assets
         run: npm run build
@@ -104,22 +116,21 @@ jobs:
               android:height="108dp"
               android:viewportWidth="512"
               android:viewportHeight="512">
-              <path
-                  android:fillColor="#F5C77F"
-                  android:pathData="M238,129 C297.65,129 346,177.35 346,237 C346,296.65 297.65,345 238,345 C178.35,345 130,296.65 130,237 C130,177.35 178.35,129 238,129 Z" />
-              <path
-                  android:fillColor="#11152C"
-                  android:pathData="M282,99 C335.02,99 378,141.98 378,195 C378,248.02 335.02,291 282,291 C228.98,291 186,248.02 186,195 C186,141.98 228.98,99 282,99 Z" />
-              <path
-                  android:fillColor="#FFF0C9"
-                  android:pathData="M354,112 L367,146 L402,159 L367,172 L354,207 L341,172 L306,159 L341,146 Z" />
+              <path android:fillColor="#EE929B"
+              android:pathData="M188,170 H246 C265,170 280,185 280,204 V308 C280,327 265,342 246,342 H188 C169,342 154,327 154,308 V204 C154,185 169,170 188,170 Z" />
+          <path android:fillColor="#A78DE0"
+              android:pathData="M266,170 H324 C343,170 358,185 358,204 V308 C358,327 343,342 324,342 H266 C247,342 232,327 232,308 V204 C232,185 247,170 266,170 Z" />
+          <path android:fillColor="#FFFFFF"
+              android:pathData="M256,228 C271.46,228 284,240.54 284,256 C284,271.46 271.46,284 256,284 C240.54,284 228,271.46 228,256 C228,240.54 240.54,228 256,228 Z" />
+          <path android:fillColor="#17283B"
+              android:pathData="M256,246 C261.52,246 266,250.48 266,256 C266,261.52 261.52,266 256,266 C250.48,266 246,261.52 246,256 C246,250.48 250.48,246 256,246 Z" />
           </vector>
           XML
 
           cat > "$RES/values/launcher-colors.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="launcher_background">#11152C</color>
+              <color name="launcher_background">#FFFFFF</color>
           </resources>
           XML
 

@@ -1,3 +1,4 @@
+import { MAX_ART_STUDIO_MEMORY_BYTES, MAX_CANVAS_DIMENSION, MAX_HISTORY_BYTES, MAX_LAYERS, MAX_LAYER_IMAGE_BYTES, MAX_LAYER_PIXEL_BYTES, MAX_PROJECT_IMAGE_BYTES, MIN_CANVAS_DIMENSION } from './types';
 import type { LayerBlendMode, LayerView, SavedLayer } from './types';
 
 export interface CanvasLayer extends LayerView {
@@ -23,6 +24,43 @@ function makeCanvas(width: number, height: number): HTMLCanvasElement {
   return canvas;
 }
 
+function assertCanvasDimensions(width: number, height: number): void {
+  if (!Number.isInteger(width) || !Number.isInteger(height) ||
+    width < MIN_CANVAS_DIMENSION || height < MIN_CANVAS_DIMENSION ||
+    width > MAX_CANVAS_DIMENSION || height > MAX_CANVAS_DIMENSION) {
+    throw new Error('مقاس لوحة الرسم المحفوظة غير صالح.');
+  }
+}
+
+function assertLayerMemoryBudget(width: number, height: number, layerCount: number): void {
+  const pixelsPerLayer = width * height * 4;
+  const layerBytes = pixelsPerLayer * layerCount;
+  const requiredBytes = pixelsPerLayer * (layerCount + 2) + MAX_HISTORY_BYTES;
+  if (!Number.isSafeInteger(requiredBytes) || layerBytes > MAX_LAYER_PIXEL_BYTES || requiredBytes > MAX_ART_STUDIO_MEMORY_BYTES) {
+    throw new Error('حجم الذاكرة المطلوبة تجاوز حد الذاكرة الآمن. قللي عدد الطبقات أو اختاري مقاس لوحة أصغر.');
+  }
+}
+
+async function assertPngMatchesCanvas(bitmap: Blob, width: number, height: number): Promise<void> {
+  const header = new Uint8Array(await bitmap.slice(0, 24).arrayBuffer());
+  const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+  const hasSignature = signature.every((byte, index) => header[index] === byte);
+  const isHeaderChunk = header[12] === 73 && header[13] === 72 && header[14] === 68 && header[15] === 82;
+  if (
+    header.length < 24 ||
+    !hasSignature ||
+    !isHeaderChunk ||
+    new DataView(header.buffer, header.byteOffset, header.byteLength).getUint32(8, false) !== 13 ||
+    (bitmap.type && bitmap.type.toLowerCase() !== 'image/png')
+  ) {
+    throw new Error('ملف صورة إحدى الطبقات المحفوظة مش بصيغة PNG صالحة.');
+  }
+  const dimensions = new DataView(header.buffer, header.byteOffset, header.byteLength);
+  if (dimensions.getUint32(16, false) !== width || dimensions.getUint32(20, false) !== height) {
+    throw new Error('أبعاد صورة إحدى الطبقات مش مطابقة لمقاس لوحة الرسم.');
+  }
+}
+
 export function canvasToBlob(canvas: HTMLCanvasElement, type = 'image/png', quality = 0.92): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => {
@@ -37,26 +75,59 @@ export class LayersManager {
   private activeId: string;
 
   constructor(readonly width: number, readonly height: number) {
+    assertCanvasDimensions(width, height);
+    assertLayerMemoryBudget(width, height, 1);
     const first = this.createLayerRecord('الطبقة 1');
     this.layers = [first];
     this.activeId = first.id;
   }
 
   static async restore(width: number, height: number, saved: SavedLayer[], activeLayerId?: string): Promise<LayersManager> {
-    if (saved.length === 0) throw new Error('مشروع الرسم لازم يحتوي على طبقة واحدة على الأقل');
+    assertCanvasDimensions(width, height);
+    if (!Array.isArray(saved) || saved.length === 0 || saved.length > MAX_LAYERS) {
+      throw new Error('عدد طبقات المشروع المحفوظ غير صالح.');
+    }
+    const rawLayerBytes = width * height * 4 * saved.length;
+    if (!Number.isSafeInteger(rawLayerBytes) || rawLayerBytes > MAX_LAYER_PIXEL_BYTES) {
+      throw new Error('حجم طبقات المشروع أكبر من حد الذاكرة الآمن.');
+    }
+    assertLayerMemoryBudget(width, height, saved.length);
+    const ids = new Set<string>();
+    let totalBytes = 0;
+    for (const item of saved) {
+      if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id) ||
+        typeof item.name !== 'string' || !item.name.trim() || item.name.length > 32 ||
+        typeof item.visible !== 'boolean' || !Number.isFinite(item.opacity) || item.opacity < 0 || item.opacity > 1 ||
+        (item.blendMode !== undefined && !BLEND_MODES.includes(item.blendMode)) || !(item.bitmap instanceof Blob) || item.bitmap.size <= 0 || item.bitmap.size > MAX_LAYER_IMAGE_BYTES) {
+        throw new Error('بيانات إحدى طبقات الرسمة المحفوظة غير صالحة.');
+      }
+      ids.add(item.id);
+      totalBytes += item.bitmap.size;
+      if (totalBytes > MAX_PROJECT_IMAGE_BYTES) throw new Error('حجم مشروع الرسم أكبر من الحد الآمن للتحميل.');
+      await assertPngMatchesCanvas(item.bitmap, width, height);
+    }
     const manager = new LayersManager(width, height);
+    const firstLayer = manager.layers[0]!;
     manager.layers = [];
 
-    for (const item of saved) {
-      const layer = manager.createLayerRecord(item.name, item.id);
+    for (const [index, item] of saved.entries()) {
+      const layer = index === 0 ? firstLayer : manager.createLayerRecord(item.name, item.id);
+      layer.id = item.id;
+      layer.name = item.name;
       layer.visible = item.visible;
       layer.opacity = Math.min(1, Math.max(0, item.opacity));
       layer.blendMode = normalizeLayerBlendMode(item.blendMode);
       const bitmap = await createImageBitmap(item.bitmap);
-      const context = layer.canvas.getContext('2d');
-      if (!context) throw new Error('المتصفح مش قادر يفتح مساحة الرسم');
-      context.drawImage(bitmap, 0, 0, width, height);
-      bitmap.close();
+      try {
+        if (bitmap.width !== width || bitmap.height !== height) {
+          throw new Error('أبعاد صورة إحدى الطبقات مش مطابقة لمقاس لوحة الرسم.');
+        }
+        const context = layer.canvas.getContext('2d');
+        if (!context) throw new Error('المتصفح مش قادر يفتح مساحة الرسم');
+        context.drawImage(bitmap, 0, 0, width, height);
+      } finally {
+        bitmap.close();
+      }
       manager.layers.push(layer);
     }
 
@@ -93,7 +164,8 @@ export class LayersManager {
   }
 
   addLayer(name?: string): CanvasLayer {
-    if (this.layers.length >= 12) throw new Error('وصلنا للحد الأقصى للطبقات: 12');
+    if (this.layers.length >= MAX_LAYERS) throw new Error(`وصلنا للحد الأقصى للطبقات: ${MAX_LAYERS}`);
+    assertLayerMemoryBudget(this.width, this.height, this.layers.length + 1);
     const layer = this.createLayerRecord(name?.trim() || `الطبقة ${this.layers.length + 1}`);
     const activeIndex = this.layers.findIndex(item => item.id === this.activeId);
     this.layers.splice(activeIndex + 1, 0, layer);
@@ -102,7 +174,8 @@ export class LayersManager {
   }
 
   duplicateLayer(id = this.activeId): CanvasLayer {
-    if (this.layers.length >= 12) throw new Error('وصلنا للحد الأقصى للطبقات: 12');
+    if (this.layers.length >= MAX_LAYERS) throw new Error(`وصلنا للحد الأقصى للطبقات: ${MAX_LAYERS}`);
+    assertLayerMemoryBudget(this.width, this.height, this.layers.length + 1);
     const sourceIndex = this.layers.findIndex(layer => layer.id === id);
     const source = this.layers[sourceIndex];
     if (!source) throw new Error('الطبقة المطلوب نسخها مش موجودة');
@@ -173,22 +246,19 @@ export class LayersManager {
     if (upperIndex <= 0) return false;
     const lower = this.layers[upperIndex - 1]!;
     const upper = this.layers[upperIndex]!;
-    const merged = makeCanvas(this.width, this.height);
-    const context = merged.getContext('2d');
+    // Flattening blended or translucent lower layers changes how pixels composite with layers beneath.
+    if (lower.opacity !== 1 || lower.blendMode !== 'source-over' || upper.blendMode !== 'source-over') return false;
+    const context = lower.canvas.getContext('2d');
     if (!context) throw new Error('تعذر دمج الطبقات');
 
-    if (lower.visible) {
-      context.globalAlpha = lower.opacity;
-      context.drawImage(lower.canvas, 0, 0);
-    }
+    if (!lower.visible) context.clearRect(0, 0, this.width, this.height);
     if (upper.visible) {
+      context.save();
       context.globalAlpha = upper.opacity;
-      context.globalCompositeOperation = upper.blendMode;
+      context.globalCompositeOperation = 'source-over';
       context.drawImage(upper.canvas, 0, 0);
+      context.restore();
     }
-    context.globalAlpha = 1;
-
-    lower.canvas = merged;
     lower.visible = lower.visible || upper.visible;
     lower.opacity = 1;
     lower.name = (lower.name + ' + ' + upper.name).slice(0, 32);

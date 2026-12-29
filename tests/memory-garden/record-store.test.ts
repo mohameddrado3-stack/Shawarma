@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SafeStorage } from '../../src/core/storage';
-import { getMemoryBestRecord, saveMemoryBestRecord } from '../../src/games/memory-garden/record-store';
+import { getMemoryBestRecord, getMemoryBestStarsByMode, saveMemoryBestRecord } from '../../src/games/memory-garden/record-store';
 import type { MemoryBestRecord } from '../../src/games/memory-garden/types';
 
 function createMemoryStorage(): Storage {
@@ -43,6 +43,14 @@ describe('Memory Garden best records', () => {
 
     const faster = saveMemoryBestRecord({ ...first, stars: 3, attempts: 7 }, store);
     expect(faster.record.attempts).toBe(7);
+  });
+
+  it('keeps normal and timed stage stars separate for their own stage maps', () => {
+    const store = new SafeStorage(createMemoryStorage());
+    saveMemoryBestRecord({ stage: 4, mode: 'normal', stars: 3, attempts: 5, elapsedMs: 0 }, store);
+    saveMemoryBestRecord({ stage: 4, mode: 'timed', stars: 1, attempts: 8, elapsedMs: 90_000 }, store);
+    expect(getMemoryBestStarsByMode('normal', store)).toEqual({ '4': 3 });
+    expect(getMemoryBestStarsByMode('timed', store)).toEqual({ '4': 1 });
   });
 
   it('keeps the fastest timed run when star ratings are equal', () => {

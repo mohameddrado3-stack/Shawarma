@@ -1,55 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-  <title id="title">شاورما — عالم الألعاب</title>
-  <desc id="desc">غلاف ليلي بألوان الكحلي والذهبي والوردي والفيروزي مع قمر ومدارات وأربع رموز للألعاب.</desc>
-  <defs>
-    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#202143"/><stop offset="1" stop-color="#10142a"/>
-    </linearGradient>
-    <radialGradient id="halo"><stop stop-color="#71608e" stop-opacity=".48"/><stop offset="1" stop-color="#71608e" stop-opacity="0"/></radialGradient>
-    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe3a8"/><stop offset="1" stop-color="#d59b58"/></linearGradient>
-    <filter id="softGlow"><feGaussianBlur stdDeviation="16"/></filter>
-  </defs>
-  <rect width="1200" height="630" fill="url(#background)"/>
-  <ellipse cx="300" cy="300" rx="380" ry="330" fill="url(#halo)"/>
-  <g fill="#fff0c9">
-    <circle cx="105" cy="113" r="2.5"/><circle cx="463" cy="99" r="2"/><circle cx="510" cy="466" r="2.4"/>
-    <circle cx="170" cy="503" r="1.8"/><circle cx="586" cy="246" r="2"/><circle cx="75" cy="346" r="1.6"/>
-  </g>
-  <g transform="translate(300 300)">
-    <ellipse rx="166" ry="244" fill="none" stroke="#f5c77f" stroke-opacity=".35" stroke-width="3" transform="rotate(26)"/>
-    <ellipse rx="138" ry="210" fill="none" stroke="#ef9db8" stroke-opacity=".26" stroke-width="2.5" transform="rotate(-26)"/>
-    <circle r="118" fill="#f5c77f" opacity=".24" filter="url(#softGlow)"/>
-    <circle cx="-18" cy="12" r="112" fill="url(#moon)"/>
-    <circle cx="29" cy="-31" r="100" fill="#222541"/>
-    <path d="m125-139 16 40 41 15-41 15-16 41-15-41-41-15 41-15Z" fill="#fff0c9"/>
-    <circle cx="-121" cy="129" r="8" fill="#ef9db8"/>
-    <circle cx="138" cy="111" r="6" fill="#82d5cf"/>
-  </g>
-  <g font-family="Noto Sans Arabic, Tahoma, sans-serif" text-anchor="end">
-    <text x="1090" y="252" fill="#f6e4c7" font-size="34" opacity=".84">مساحتك للعب والاكتشاف</text>
-    <text x="1090" y="354" fill="#fff0d5" font-size="96" font-weight="800">شاورما</text>
-    <text x="1090" y="410" fill="#efb1c5" font-size="27">أربع ألعاب، وعالم واحد</text>
-    <text x="1090" y="463" fill="#9fa5c2" font-size="19">تجربة هادية، تفاصيلها معمولة بحب</text>
-  </g>
-  <g transform="translate(700 530)">
-    <g transform="translate(0 0)">
-      <rect x="-30" y="-30" width="60" height="60" rx="18" fill="#ef9db8" fill-opacity=".12" stroke="#ef9db8" stroke-opacity=".7"/>
-      <path d="M-12 12 8-12l11 11-20 20-12 3Z" fill="none" stroke="#ef9db8" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="10" cy="-10" r="3" fill="#ef9db8"/>
-    </g>
-    <g transform="translate(100 0)">
-      <rect x="-30" y="-30" width="60" height="60" rx="18" fill="#82d5cf" fill-opacity=".12" stroke="#82d5cf" stroke-opacity=".7"/>
-      <path d="M-12-13h24v28a5 5 0 0 1-5 5h-14a5 5 0 0 1-5-5Z" fill="none" stroke="#82d5cf" stroke-width="3"/>
-      <circle cx="-5" cy="4" r="5" fill="#82d5cf"/><circle cx="6" cy="10" r="5" fill="#ef9db8"/>
-    </g>
-    <g transform="translate(200 0)">
-      <rect x="-30" y="-30" width="60" height="60" rx="18" fill="#b9a3e8" fill-opacity=".12" stroke="#b9a3e8" stroke-opacity=".7"/>
-      <rect x="-14" y="-15" width="22" height="29" rx="4" fill="none" stroke="#b9a3e8" stroke-width="3"/>
-      <rect x="-3" y="-8" width="22" height="29" rx="4" fill="#242846" stroke="#f5c77f" stroke-width="3"/>
-    </g>
-    <g transform="translate(300 0)">
-      <rect x="-30" y="-30" width="60" height="60" rx="18" fill="#f5c77f" fill-opacity=".12" stroke="#f5c77f" stroke-opacity=".7"/>
-      <path d="M-15-10h22m-7-8 8 8-8 8M15 10H-7m7-8-8 8 8 8" fill="none" stroke="#f5c77f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
-  </g>
-</svg>
+<title id="title">شاورما — عالم ألعابك</title><desc id="desc">تجربتان للألعاب داخل عالم واحد بتصميم أبيض بسيط.</desc>
+<defs><linearGradient id="wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F7FCFB"/><stop offset="1" stop-color="#F7F8FD"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#wash)"/>
+<circle cx="105" cy="80" r="160" fill="#FCE8EC" opacity=".72"/><circle cx="1080" cy="570" r="210" fill="#EEE7FA" opacity=".72"/>
+<g transform="translate(120 150)"><rect x="0" y="0" width="205" height="275" rx="56" fill="#EE929B" transform="rotate(-8 102 137)"/><rect x="155" y="0" width="205" height="275" rx="56" fill="#A78DE0" transform="rotate(8 257 137)"/><circle cx="180" cy="137" r="34" fill="#FFFFFF"/><circle cx="180" cy="137" r="13" fill="#17283B"/></g>
+<g font-family="Tahoma,Arial,sans-serif" text-anchor="end">
+<text x="1055" y="218" fill="#8D72C7" font-size="28" font-weight="700">عالم ألعابك</text>
+<text x="1055" y="322" fill="#17283B" font-size="104" font-weight="800">شاورما</text>
+<text x="1055" y="385" fill="#6F7D8D" font-size="30">لعبتين مختلفتين في مكان واحد</text>
+<text x="1055" y="444" fill="#8794A2" font-size="22">ارسم، طابق البطاقات، وارجع لتقدمك في أي وقت</text>
+</g></svg>

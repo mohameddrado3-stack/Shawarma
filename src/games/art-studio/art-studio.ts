@@ -3,7 +3,7 @@ import { audio } from '../../core/audio-manager';
 import { storage } from '../../core/storage';
 import { progress } from '../../core/progress-manager';
 import { showToast } from '../../ui/notifications/toast';
-import { BRUSH_PRESETS, defaultBrushSettings, restoreBrushSettings } from './brush-tools';
+import { defaultBrushSettings, restoreBrushSettings } from './brush-tools';
 import { CanvasControls } from './canvas-controls';
 import { ART_PALETTE, pointToColorWheel } from './color-picker';
 import { ArtChallenges, hasCompleteChallengeChecklist, type ArtChallenge } from './challenges';
@@ -61,6 +61,8 @@ export class ArtStudio {
   private brushSettingsTimer = 0;
   private savePromise: Promise<void> | null = null;
   private destroyed = false;
+  private paused = false;
+  private viewVersion = 0;
   private readonly challenges = new ArtChallenges();
   private activeChallenge: ArtChallenge | null = null;
   private drawingRevision = 0;
@@ -81,6 +83,49 @@ export class ArtStudio {
     this.renderChallengeList();
   }
 
+  async pause(): Promise<void> {
+    if (this.paused || this.destroyed) return;
+    this.paused = true;
+    this.suppressDrawing = true;
+    this.controls?.cancelActivePointers();
+    this.activePointerId = null;
+    const gesture = this.activeGesture;
+    this.activeGesture = null;
+
+    try {
+      if (gesture === 'stroke' && this.engine) {
+        const changed = await this.engine.finishStroke();
+        if (changed) {
+          this.drawingRevision += 1;
+          this.updateChallengeChecklistUi();
+          this.updateHistoryButtons();
+          this.markDirty();
+        }
+      } else if (gesture === 'shape' && this.engine) {
+        const changed = await this.engine.finishShape();
+        if (changed) {
+          this.drawingRevision += 1;
+          this.updateChallengeChecklistUi();
+          this.updateHistoryButtons();
+          this.markDirty();
+        }
+      } else {
+        this.engine?.cancelPendingWork();
+      }
+    } catch {
+      this.engine?.cancelPendingWork();
+    }
+
+    await this.flushAutosave();
+  }
+
+  resume(): void {
+    if (!this.paused || this.destroyed) return;
+    this.paused = false;
+    this.suppressDrawing = false;
+    this.updateHistoryButtons();
+  }
+
   async flushAutosave(): Promise<void> {
     window.clearTimeout(this.saveTimer);
     if (this.savePromise) await this.savePromise;
@@ -90,6 +135,7 @@ export class ArtStudio {
 
   destroy(): void {
     this.destroyed = true;
+    this.viewVersion += 1;
     window.clearTimeout(this.saveTimer);
     window.clearTimeout(this.brushSettingsTimer);
     this.persistBrushSettings();
@@ -178,8 +224,14 @@ export class ArtStudio {
 
   private renderEditor(): void {
     if (this.destroyed) return;
+    this.viewVersion += 1;
     this.controls?.detach();
     this.controls = null;
+    this.engine?.destroy();
+    this.engine = null;
+    this.activePointerId = null;
+    this.activeGesture = null;
+    this.suppressDrawing = false;
     this.root.innerHTML = this.editorMarkup();
     this.mountCanvas();
     this.bindControls();
@@ -481,6 +533,7 @@ export class ArtStudio {
   }
 
   private readonly onPointerDown = (event: PointerEvent): void => {
+    if (this.paused || this.destroyed) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (this.suppressDrawing || !this.controls || this.controls.pointerCount !== 1 || !this.engine) return;
     const point = this.canvasPoint(event);
@@ -533,7 +586,7 @@ export class ArtStudio {
   };
 
   private readonly onPointerMove = (event: PointerEvent): void => {
-    if (this.activePointerId !== event.pointerId || this.suppressDrawing || !this.engine || this.controls?.pointerCount !== 1) return;
+    if (this.paused || this.destroyed || this.activePointerId !== event.pointerId || this.suppressDrawing || !this.engine || this.controls?.pointerCount !== 1) return;
     const samples = event.getCoalescedEvents?.() ?? [];
     const events = samples.length ? samples : [event];
     if (this.activeGesture === 'shape') {
@@ -544,6 +597,11 @@ export class ArtStudio {
   };
 
   private readonly onPointerUp = (event: PointerEvent): void => {
+    if (this.paused || this.destroyed) {
+      this.activePointerId = null;
+      this.activeGesture = null;
+      return;
+    }
     if (this.suppressDrawing) {
       if (this.controls?.pointerCount === 0) this.suppressDrawing = false;
       this.activePointerId = null;
@@ -571,6 +629,11 @@ export class ArtStudio {
   };
 
   private readonly onPointerCancel = (event: PointerEvent): void => {
+    if (this.paused || this.destroyed) {
+      this.activePointerId = null;
+      this.activeGesture = null;
+      return;
+    }
     if (this.controls?.pointerCount === 0) this.suppressDrawing = false;
     if (this.activePointerId === event.pointerId) {
       this.activePointerId = null;
@@ -728,8 +791,8 @@ export class ArtStudio {
       this.updateHistoryButtons();
       this.markDirty();
       audio.play('tap');
-    } catch {
-      showToast('وصلنا للحد الأقصى للطبقات.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'تعذر إضافة طبقة جديدة.');
     }
   }
 
@@ -761,7 +824,14 @@ export class ArtStudio {
   private mergeLayer(): void {
     const upperId = this.layers.activeLayer.id;
     const activeIndex = this.layers.getLayers().findIndex(layer => layer.id === upperId);
-    const lowerId = activeIndex > 0 ? this.layers.getLayers()[activeIndex - 1]?.id : undefined;
+    const layerViews = this.layers.getLayers();
+    const lower = activeIndex > 0 ? this.layers.getLayer(layerViews[activeIndex - 1]!.id) : null;
+    const upper = this.layers.getLayer(upperId);
+    if (lower && upper && (lower.opacity !== 1 || lower.blendMode !== 'source-over' || upper.blendMode !== 'source-over')) {
+      showToast('عشان نحافظ على شكل الرسمة، خلي الطبقتين بوضع عادي والطبقة السفلية بشفافية 100% قبل الدمج.');
+      return;
+    }
+    const lowerId = lower?.id;
     if (!this.layers.mergeActiveDown()) {
       showToast('اختاري طبقة فوق طبقة تانية عشان ندمجها.');
       return;
@@ -813,6 +883,7 @@ export class ArtStudio {
   }
 
   private async resizeCanvas(width: number, height: number): Promise<void> {
+    const viewVersion = ++this.viewVersion;
     if (!Number.isInteger(width) || !Number.isInteger(height) ||
       width < MIN_CANVAS_DIMENSION || height < MIN_CANVAS_DIMENSION ||
       width > MAX_CANVAS_DIMENSION || height > MAX_CANVAS_DIMENSION) {
@@ -827,6 +898,7 @@ export class ArtStudio {
         return;
       }
     }
+    if (this.destroyed || viewVersion !== this.viewVersion) return;
     this.layers = new LayersManager(width, height);
     this.projectId = undefined;
     this.createdAt = Date.now();
@@ -945,47 +1017,59 @@ export class ArtStudio {
   }
 
   private async openGallery(): Promise<void> {
+    const viewVersion = ++this.viewVersion;
     try {
       if (this.dirty) await this.saveProject(false);
     } catch {
       return;
     }
+    if (this.destroyed || viewVersion !== this.viewVersion) return;
     this.controls?.detach();
     this.controls = null;
+    this.engine?.destroy();
+    this.engine = null;
     await renderGallery(this.root, {
       onOpen: id => void this.openProject(id),
       onBack: () => this.renderEditor(),
-      onNew: () => this.startNewProject()
+      onNew: () => void this.startNewProject(),
+      isCurrent: () => !this.destroyed && viewVersion === this.viewVersion
     });
   }
 
   private async openProject(id: string): Promise<void> {
+    const viewVersion = ++this.viewVersion;
     try {
       const record = await projects.loadProject(id);
+      if (this.destroyed || viewVersion !== this.viewVersion) return;
       if (!record) {
         showToast('مش لاقيين الرسمة دي في المعرض.');
         await this.openGallery();
         return;
       }
+      const restoredLayers = await LayersManager.restore(record.width, record.height, record.layers, record.activeLayerId);
+      if (this.destroyed || viewVersion !== this.viewVersion) return;
+      this.layers = restoredLayers;
       this.projectName = record.name;
       this.projectId = record.id;
       this.createdAt = record.createdAt;
       this.dirty = false;
-      this.layers = await LayersManager.restore(record.width, record.height, record.layers, record.activeLayerId);
       this.renderEditor();
       showToast('فتحنا الرسمة. كمّلي من آخر مكان وقفتي عنده.');
     } catch (error) {
+      if (this.destroyed || viewVersion !== this.viewVersion) return;
       showToast(error instanceof Error ? error.message : 'تعذر فتح الرسمة.');
     }
   }
 
   private async startNewProject(): Promise<void> {
+    const viewVersion = ++this.viewVersion;
     if (this.dirty) {
       const save = window.confirm('تحفظي الرسمة الحالية قبل ما تبدأي واحدة جديدة؟');
       if (save) {
         try { await this.saveProject(true); } catch { return; }
       }
     }
+    if (this.destroyed || viewVersion !== this.viewVersion) return;
     this.projectId = undefined;
     this.projectName = 'رسمة جديدة';
     this.createdAt = Date.now();
@@ -998,11 +1082,13 @@ export class ArtStudio {
   }
 
   private async leaveStudio(): Promise<void> {
+    const viewVersion = ++this.viewVersion;
     try {
       if (this.dirty) await this.saveProject(false);
     } catch {
       return;
     }
+    if (this.destroyed || viewVersion !== this.viewVersion) return;
     window.clearTimeout(this.saveTimer);
     this.destroy();
     this.onHome();

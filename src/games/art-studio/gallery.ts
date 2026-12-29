@@ -11,6 +11,7 @@ export interface GalleryActions {
   onOpen: (id: string) => void;
   onBack: () => void;
   onNew: () => void;
+  isCurrent?: () => boolean;
 }
 
 export async function renderGallery(container: HTMLElement, actions: GalleryActions): Promise<void> {
@@ -37,6 +38,7 @@ export async function renderGallery(container: HTMLElement, actions: GalleryActi
 
   try {
     const records = await projects.listProjects();
+    if (actions.isCurrent && !actions.isCurrent()) return;
     status.textContent = records.length
       ? `عندك ${records.length} رسمة محفوظة`
       : 'لسه مفيش رسومات محفوظة. ابدئي أول رسمة ليكي.';
@@ -68,6 +70,7 @@ export async function renderGallery(container: HTMLElement, actions: GalleryActi
         if (!confirmed) return;
         try {
           await projects.deleteProject(record.id);
+          if (actions.isCurrent && !actions.isCurrent()) return;
           await renderGallery(container, actions);
         } catch {
           if (status) status.textContent = 'حصلت مشكلة وإحنا بنمسح الرسمة. جرّبي تاني.';
@@ -75,6 +78,7 @@ export async function renderGallery(container: HTMLElement, actions: GalleryActi
       });
     });
   } catch {
+    if (actions.isCurrent && !actions.isCurrent()) return;
     status.textContent = 'مش قادرين نفتح المعرض دلوقتي. اتأكدي إن التخزين متاح.';
   }
 }

@@ -1,4 +1,4 @@
-export type MusicScene = 'home' | 'art-studio' | 'ball-sort' | 'memory-garden' | 'arrow-puzzle';
+export type MusicScene = 'home' | 'art-studio' | 'memory-garden';
 export type MusicWave = 'sine' | 'triangle';
 
 export interface MusicPattern {
@@ -10,12 +10,12 @@ export interface MusicPattern {
 
 export const MUSIC_LIBRARY: Record<MusicScene, MusicPattern> = {
   home: {
-    bpm: 76, wave: 'triangle', level: 0.62,
+    bpm: 70, wave: 'sine', level: 0.48,
     steps: [
-      [48, 55, 60, 64, 72], [], [52, 55, 59, 64, 71], [],
-      [53, 57, 60, 65, 72], [], [55, 59, 62, 67, 74], [],
-      [48, 55, 60, 64, 72], [], [50, 57, 60, 65, 72], [],
-      [53, 57, 60, 65, 72], [], [55, 59, 62, 67, 74], []
+      [55, 62, 67, 74], [], [58, 65, 70, 77], [],
+      [60, 67, 72, 79], [], [58, 65, 70, 77], [],
+      [53, 60, 65, 72], [], [55, 62, 67, 74], [],
+      [58, 65, 70, 77], [], [60, 67, 72, 79], []
     ]
   },
   'art-studio': {
@@ -27,15 +27,6 @@ export const MUSIC_LIBRARY: Record<MusicScene, MusicPattern> = {
       [57, 60, 64, 72], [], [55, 59, 62, 71], []
     ]
   },
-  'ball-sort': {
-    bpm: 92, wave: 'triangle', level: 0.48,
-    steps: [
-      [60, 67, 72], [64, 76], [67, 79], [72, 84],
-      [69, 81], [67, 79], [64, 76], [60, 72],
-      [62, 74], [65, 77], [69, 81], [74, 86],
-      [72, 84], [69, 81], [65, 77], [62, 74]
-    ]
-  },
   'memory-garden': {
     bpm: 78, wave: 'sine', level: 0.52,
     steps: [
@@ -45,15 +36,6 @@ export const MUSIC_LIBRARY: Record<MusicScene, MusicPattern> = {
       [62, 69, 74, 81], [], [59, 67, 74, 79], []
     ]
   },
-  'arrow-puzzle': {
-    bpm: 66, wave: 'triangle', level: 0.42,
-    steps: [
-      [43, 50, 55, 62], [], [46, 53, 58, 65], [],
-      [41, 48, 53, 60], [], [43, 50, 55, 62], [],
-      [38, 45, 50, 57], [], [41, 48, 53, 60], [],
-      [43, 50, 55, 62], [], [46, 53, 58, 65], []
-    ]
-  }
 };
 
 const midiToFrequency = (note: number): number => 440 * Math.pow(2, (note - 69) / 12);

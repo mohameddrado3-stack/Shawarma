@@ -84,7 +84,7 @@ jobs:
           if "noCompress += ['wav']" not in source:
               source = source.replace(
                   marker,
-                  marker + "\\n    androidResources { noCompress += ['wav'] }",
+                  marker + "\n    androidResources { noCompress += ['wav'] }",
                   1
               )
               gradle.write_text(source)

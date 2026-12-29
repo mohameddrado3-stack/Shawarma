@@ -71,26 +71,6 @@ jobs:
       - name: Synchronize web assets and native plugins
         run: npx cap sync android
 
-      - name: Keep original WAV soundtracks uncompressed in APK
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          gradle = Path("android/app/build.gradle")
-          source = gradle.read_text()
-          marker = "android {"
-          if marker not in source:
-              raise SystemExit("Android Gradle android block was not found.")
-          if "noCompress += ['wav']" not in source:
-              source = source.replace(
-                  marker,
-                  marker + "\n    androidResources { noCompress += ['wav'] }",
-                  1
-              )
-              gradle.write_text(source)
-          print("WAV soundtrack files are stored without APK ZIP compression.")
-          PY
-
       - name: Install SVG renderer
         run: |
           sudo apt-get update

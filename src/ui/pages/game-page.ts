@@ -1,5 +1,7 @@
 import type { GameInfo } from '../../data/games';
 import { progress } from '../../core/progress-manager';
+import { storage } from '../../core/storage';
+import { GAME_STAGE_LIMITS } from '../../data/game-limits';
 
 export function gamePage(game: GameInfo): string {
   const state = progress.getGame(game.id);
@@ -10,8 +12,16 @@ export function gamePage(game: GameInfo): string {
     actions = '<button class="primary-button" data-art-open>ابدأ الرسم الحر</button><button class="secondary-button" data-art-challenges-open>تحديات الرسم (20)</button><button class="secondary-button" data-art-gallery>معرض الرسومات</button>';
     footer = 'احفظ رسوماتك وافتحها وكمّل عليها وقت ما تحب.';
   } else if (game.id === 'memory-garden') {
-    actions = '<button class="primary-button" data-memory-mode-select="normal">العب بهدوء</button><button class="secondary-button" data-memory-mode-select="timed">تحدي الوقت</button>';
-    footer = 'اختار الوضع اللي يناسبك: من غير وقت أو بتحدي أسرع.';
+    const savedMode = storage.get<unknown>('memory-garden:last-mode', 'normal');
+    const continueMode = savedMode === 'timed' ? 'timed' : 'normal';
+    const continueStage = Math.min(state.unlockedStage, GAME_STAGE_LIMITS['memory-garden']);
+    const continueLabel = state.unlockedStage > GAME_STAGE_LIMITS['memory-garden']
+      ? 'راجع المراحل'
+      : 'كمّل من المرحلة ' + continueStage;
+    actions = '<button class="primary-button" data-memory-mode-select="normal">العب بهدوء</button>' +
+      '<button class="secondary-button" data-memory-mode-select="timed">تحدي الوقت</button>' +
+      '<button class="secondary-button memory-continue-button" data-memory-continue-stage="' + continueStage + '" data-memory-continue-mode="' + continueMode + '">' + continueLabel + '</button>';
+    footer = 'اختار اللعب الهادي أو تحدي الوقت، وتقدر تكمل من آخر مرحلة وصلت لها.';
   } else {
     actions = '<button class="primary-button" data-open-stages>اختار مرحلة</button><button class="secondary-button" data-play-game-stage="' + state.unlockedStage + '">كمّل من المرحلة ' + state.unlockedStage + '</button>';
   }

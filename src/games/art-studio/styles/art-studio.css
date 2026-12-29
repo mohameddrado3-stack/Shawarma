@@ -173,3 +173,9 @@
 .art-layer-blend{display:grid;grid-template-columns:1fr;gap:5px;margin-top:12px;color:#A9B7CA;font-size:9px}
 .art-layer-blend select{width:100%;min-height:36px;padding:0 10px;border:1px solid #ffffff20;border-radius:10px;background:#17283B;color:#fff;font-size:10px}
 .art-layer-blend select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.art-tool-icon{display:grid;place-items:center;width:23px;height:23px;line-height:1}
+.art-tool-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.art-icon-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.art-action-button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.art-action-button svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

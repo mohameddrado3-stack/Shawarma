@@ -4,6 +4,7 @@ import { games, type GameId } from '../data/games';
 import { GAME_STAGE_LIMITS } from '../data/game-limits';
 import { audio } from '../core/audio-manager';
 import { progress } from '../core/progress-manager';
+import { storage } from '../core/storage';
 import { lifecycle } from './lifecycle';
 import { Router, type AppRoute } from './router';
 import { ScreenManager } from '../core/screen-manager';
@@ -280,8 +281,28 @@ export class App {
     this.root.querySelectorAll<HTMLButtonElement>('[data-memory-mode-select]').forEach(button => {
       button.addEventListener('click', () => {
         const mode = button.dataset.memoryModeSelect === 'timed' ? 'timed' : 'normal';
+        storage.set('memory-garden:last-mode', mode);
         audio.play('tap');
         this.router.navigate({ name: 'stages', gameId: 'memory-garden', mode });
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-memory-continue-stage]').forEach(button => {
+      button.addEventListener('click', () => {
+        const stage = Number(button.dataset.memoryContinueStage);
+        const mode = button.dataset.memoryContinueMode === 'timed' ? 'timed' : 'normal';
+        const state = progress.getGame('memory-garden');
+        if (!Number.isSafeInteger(stage) || stage < 1 || stage > GAME_STAGE_LIMITS['memory-garden']) {
+          this.router.navigate({ name: 'stages', gameId: 'memory-garden', mode });
+          return;
+        }
+        storage.set('memory-garden:last-mode', mode);
+        audio.play('open');
+        if (state.unlockedStage > GAME_STAGE_LIMITS['memory-garden']) {
+          this.router.navigate({ name: 'stages', gameId: 'memory-garden', mode });
+        } else {
+          this.router.navigate({ name: 'game', gameId: 'memory-garden', stage: state.unlockedStage, mode });
+        }
       });
     });
 
@@ -291,6 +312,7 @@ export class App {
         if (!Number.isSafeInteger(stage) || stage < 1 || stage > progress.getGame('memory-garden').unlockedStage ||
             stage > GAME_STAGE_LIMITS['memory-garden']) return;
         const mode = button.dataset.memoryMode === 'timed' ? 'timed' : 'normal';
+        storage.set('memory-garden:last-mode', mode);
         audio.play('open');
         this.router.navigate({ name: 'game', gameId: 'memory-garden', stage, mode });
       });

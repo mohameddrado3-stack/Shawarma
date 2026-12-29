@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyCodeHint, calculateCodeBreakerStars, createCodeBreakerLevel, scoreCodeGuess } from '../../src/games/code-breaker/logic';
 import { calculateSpotDifferenceStars, createSpotDifferenceLevel, isSpotDifferenceTarget, renderSpotPanel, validateSpotDifferenceLevel } from '../../src/games/spot-difference/logic';
 import { getWordScrambleLevel, validateWordScrambleContent } from '../../src/games/word-scramble/logic';
+import { BrainGame } from '../../src/games/brain-games/brain-games';
 
 describe('Code Breaker content and scoring', () => {
   it('generates a valid deterministic secret for all 100 stages', () => {
@@ -89,5 +90,53 @@ describe('Word Scramble content', () => {
   it('rejects stage numbers outside the content set', () => {
     expect(() => getWordScrambleLevel(0)).toThrow(RangeError);
     expect(() => getWordScrambleLevel(101)).toThrow(RangeError);
+  });
+});
+
+
+describe('Word Scramble completed-session protection', () => {
+  it('keeps the success result locked after a correct answer', () => {
+    const root = {
+      innerHTML: '',
+      addEventListener: () => undefined,
+      replaceChildren: () => undefined
+    } as unknown as HTMLElement;
+    let completions = 0;
+    const game = new BrainGame(root, 'word-scramble', 1, {
+      onHome: () => undefined,
+      onStages: () => undefined,
+      onNext: () => undefined,
+      onComplete: () => { completions++; }
+    });
+    const state = game as unknown as {
+      wordSelected: number[];
+      wordMessage: string;
+      completedNotified: boolean;
+      checkWord(): void;
+      hintWord(): void;
+    };
+    const level = getWordScrambleLevel(1);
+    const selected: number[] = [];
+    for (const character of Array.from(level.word)) {
+      const index = level.letters.findIndex((letter, candidate) =>
+        letter === character && !selected.includes(candidate)
+      );
+      expect(index).toBeGreaterThanOrEqual(0);
+      selected.push(index);
+    }
+    state.wordSelected = selected;
+    state.checkWord();
+    expect(state.completedNotified).toBe(true);
+    expect(completions).toBe(1);
+    const successMessage = state.wordMessage;
+    const successMarkup = root.innerHTML;
+
+    state.hintWord();
+    state.checkWord();
+
+    expect(state.wordMessage).toBe(successMessage);
+    expect(root.innerHTML).toBe(successMarkup);
+    expect(completions).toBe(1);
+    game.destroy();
   });
 });

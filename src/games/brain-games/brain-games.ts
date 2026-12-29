@@ -111,11 +111,30 @@ export class BrainGame {
       case 'code-retry': this.resetCode(); return;
       case 'spot': this.selectSpot(index); return;
       case 'spot-hint': this.hintSpot(); return;
-      case 'word-letter': this.wordSelected.push(index); this.wordMessage = 'كمّل ترتيب الحروف.'; audio.play('tap'); this.render(); return;
-      case 'word-remove': this.wordSelected.splice(index, 1); this.wordMessage = 'تقدر تغيّر ترتيب الحروف براحتك.'; audio.play('tap'); this.render(); return;
+      case 'word-letter': {
+        const level = getWordScrambleLevel(this.stage);
+        if (this.completedNotified || !Number.isInteger(index) || index < 0 || index >= level.letters.length || this.wordSelected.includes(index)) return;
+        this.wordSelected.push(index);
+        this.wordMessage = 'كمّل ترتيب الحروف.';
+        audio.play('tap');
+        this.render();
+        return;
+      }
+      case 'word-remove':
+        if (this.completedNotified || !Number.isInteger(index) || index < 0 || index >= this.wordSelected.length) return;
+        this.wordSelected.splice(index, 1);
+        this.wordMessage = 'تقدر تغيّر ترتيب الحروف براحتك.';
+        audio.play('tap');
+        this.render();
+        return;
       case 'word-check': this.checkWord(); return;
       case 'word-hint': this.hintWord(); return;
-      case 'word-clear': this.wordSelected = []; this.wordMessage = 'ابدأ ترتيب الحروف من جديد.'; this.render(); return;
+      case 'word-clear':
+        if (this.completedNotified) return;
+        this.wordSelected = [];
+        this.wordMessage = 'ابدأ ترتيب الحروف من جديد.';
+        this.render();
+        return;
     }
   };
 
@@ -269,6 +288,7 @@ export class BrainGame {
   }
 
   private checkWord(): void {
+    if (this.completedNotified) return;
     const level = getWordScrambleLevel(this.stage);
     const answer = this.wordSelected.map(index => level.letters[index] ?? '').join('');
     if (answer === level.word) {
@@ -284,7 +304,7 @@ export class BrainGame {
   }
 
   private hintWord(): void {
-    if (this.wordHintUsed) return;
+    if (this.completedNotified || this.wordHintUsed) return;
     const level = getWordScrambleLevel(this.stage);
     const expected = Array.from(level.word);
     const selectedIsCorrectPrefix = this.wordSelected.every((letterIndex, position) =>

@@ -89,10 +89,6 @@ export function saveMemorySession(session: MemorySession): boolean {
   return storage.set(memorySessionKey(session.stage, session.mode), session);
 }
 
-export function clearMemorySession(stage: number, mode: MemoryMode): void {
-  storage.remove(memorySessionKey(stage, mode));
-}
-
 export function memorySessionKey(stage: number, mode: MemoryMode): string {
   return SESSION_PREFIX + mode + ':' + stage;
 }

@@ -1,30 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#252343"/><stop offset="1" stop-color="#10142a"/></linearGradient>
-    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe3a8"/><stop offset="1" stop-color="#d59b58"/></linearGradient>
-    <radialGradient id="glow"><stop stop-color="#f5c77f" stop-opacity=".25"/><stop offset="1" stop-color="#f5c77f" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect width="1920" height="1080" fill="url(#bg)"/>
-  <circle cx="520" cy="520" r="510" fill="url(#glow)"/>
-  <g fill="#fff0c9" opacity=".65"><circle cx="155" cy="160" r="3"/><circle cx="870" cy="180" r="2"/><circle cx="920" cy="820" r="2.5"/><circle cx="190" cy="850" r="2"/></g>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#253B55"/><stop offset="1" stop-color="#0B1322"/></linearGradient><linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE9B7"/><stop offset="1" stop-color="#D99B56"/></linearGradient><radialGradient id="glow"><stop stop-color="#F3C66B" stop-opacity=".24"/><stop offset="1" stop-color="#F3C66B" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/><circle cx="520" cy="520" r="520" fill="url(#glow)"/>
+  <g fill="#FFF0C9" opacity=".7"><circle cx="155" cy="160" r="3"/><circle cx="890" cy="180" r="2"/><circle cx="920" cy="820" r="2.5"/><circle cx="190" cy="850" r="2"/></g>
   <g transform="translate(520 510)">
-    <ellipse rx="235" ry="350" fill="none" stroke="#f5c77f" stroke-opacity=".32" stroke-width="4" transform="rotate(26)"/>
-    <ellipse rx="192" ry="302" fill="none" stroke="#ef9db8" stroke-opacity=".25" stroke-width="3" transform="rotate(-26)"/>
-    <circle cx="-25" cy="25" r="180" fill="url(#moon)"/>
-    <circle cx="42" cy="-40" r="158" fill="#222541"/>
-    <path d="m220-214 24 60 61 23-61 23-24 61-23-61-61-23 61-23Z" fill="#fff0c9"/>
-    <circle cx="-205" cy="213" r="11" fill="#ef9db8"/><circle cx="245" cy="177" r="8" fill="#82d5cf"/>
+    <ellipse rx="240" ry="360" fill="none" stroke="#F3C66B" stroke-opacity=".4" stroke-width="4" transform="rotate(26)"/>
+    <ellipse rx="194" ry="305" fill="none" stroke="#80D9C5" stroke-opacity=".35" stroke-width="3" transform="rotate(-26)"/>
+    <circle cx="-26" cy="26" r="184" fill="url(#moon)"/><circle cx="42" cy="-40" r="160" fill="#17273D"/>
+    <path d="m220-214 24 60 61 23-61 23-24 61-23-61-61-23 61-23Z" fill="#FFF0C9"/>
+    <circle cx="-210" cy="212" r="11" fill="#F08D86"/><circle cx="245" cy="176" r="8" fill="#80D9C5"/>
   </g>
-  <g font-family="Noto Sans Arabic, Tahoma, sans-serif" text-anchor="end">
-    <text x="1740" y="405" fill="#f5dcae" font-size="45">مساحتك للعب والاكتشاف</text>
-    <text x="1740" y="555" fill="#fff0d5" font-size="150" font-weight="800">شاورما</text>
-    <text x="1740" y="650" fill="#efb1c5" font-size="55">أربع ألعاب، وعالم واحد</text>
-    <text x="1740" y="735" fill="#aeb2ca" font-size="30">لعب وتفكير وإبداع… من غير إنترنت</text>
-  </g>
-  <g transform="translate(1480 870)">
-    <g transform="translate(-270 0)"><circle r="55" fill="#ef9db8" fill-opacity=".12" stroke="#ef9db8" stroke-opacity=".8" stroke-width="3"/><path d="M-21 18 12-17l19 18-33 33-21 3Z" fill="none" stroke="#ef9db8" stroke-width="4"/></g>
-    <g transform="translate(-90 0)"><circle r="55" fill="#82d5cf" fill-opacity=".12" stroke="#82d5cf" stroke-opacity=".8" stroke-width="3"/><path d="M-22-24h44v49h-44Z" fill="none" stroke="#82d5cf" stroke-width="4"/><circle cx="-7" cy="5" r="8" fill="#82d5cf"/><circle cx="14" cy="16" r="8" fill="#ef9db8"/></g>
-    <g transform="translate(90 0)"><circle r="55" fill="#b9a3e8" fill-opacity=".12" stroke="#b9a3e8" stroke-opacity=".8" stroke-width="3"/><rect x="-20" y="-29" width="30" height="45" rx="5" fill="none" stroke="#b9a3e8" stroke-width="4"/><rect x="-5" y="-15" width="30" height="45" rx="5" fill="#242846" stroke="#f5c77f" stroke-width="4"/></g>
-    <g transform="translate(270 0)"><circle r="55" fill="#f5c77f" fill-opacity=".12" stroke="#f5c77f" stroke-opacity=".8" stroke-width="3"/><path d="M-26-15H20m-11-11 12 11L9-3M26 15H-20m11-12-12 12 12 12" fill="none" stroke="#f5c77f" stroke-width="4" stroke-linecap="round"/></g>
+  <g font-family="Noto Sans Arabic,Tahoma,sans-serif" text-anchor="end"><text x="1735" y="330" fill="#80D9C5" font-size="48" font-weight="700">خمس تجارب في مكان واحد</text><text x="1735" y="505" fill="#FFF0D5" font-size="156" font-weight="900">شاورما</text><text x="1735" y="610" fill="#F3C66B" font-size="54">خمس ألعاب · وعالم واحد</text><text x="1735" y="700" fill="#B9C8D8" font-size="34">ارسم · ركّز · فكّر · واكتشف</text></g>
+  <g transform="translate(1450 865)" stroke-width="4" fill="none">
+    <g transform="translate(-310 0)"><circle r="52" stroke="#F08D86" fill="#F08D86" fill-opacity=".12"/><path d="M-20 20c-10-30 15-44 39-20L-1 20Z" stroke="#FFE2D8"/><path d="m2-4 23-20 13 13" stroke="#FFE2D8"/></g>
+    <g transform="translate(-155 0)"><circle r="52" stroke="#80D9C5" fill="#80D9C5" fill-opacity=".12"/><rect x="-20" y="-28" width="40" height="56" rx="8" stroke="#BFF6E9"/><path d="M0-11c-13-13-22 7 0 21 22-14 13-34 0-21Z" fill="#BFF6E9" stroke="none"/></g>
+    <g transform="translate(0 0)"><circle r="52" stroke="#F3C66B" fill="#F3C66B" fill-opacity=".12"/><circle r="23" stroke="#FFE9B7"/><path d="M0-37v14m0 46v14m-37-37h14m46 0h14" stroke="#FFE9B7"/></g>
+    <g transform="translate(155 0)"><circle r="52" stroke="#9BC8EB" fill="#9BC8EB" fill-opacity=".12"/><circle cx="-10" cy="-8" r="14" stroke="#DCEEFF"/><circle cx="11" cy="11" r="14" stroke="#DCEEFF"/><path d="m22 22 18 18" stroke="#DCEEFF"/></g>
+    <g transform="translate(310 0)"><circle r="52" stroke="#B3A0F0" fill="#B3A0F0" fill-opacity=".12"/><path d="M-22-23h44v46h-44Z" stroke="#E7DEFF"/><path d="M-13 0h26m-13-13 13 13-13 13" stroke="#E7DEFF"/></g>
   </g>
 </svg>

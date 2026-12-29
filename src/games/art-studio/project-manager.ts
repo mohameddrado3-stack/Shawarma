@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { MAX_ART_STUDIO_MEMORY_BYTES, MAX_CANVAS_DIMENSION, MAX_HISTORY_BYTES, MAX_LAYER_IMAGE_BYTES, MAX_LAYER_PIXEL_BYTES, MAX_LAYERS, MAX_PROJECT_IMAGE_BYTES, MAX_PROJECT_THUMBNAIL_BYTES, MIN_CANVAS_DIMENSION } from './types';
 import type { SavedArtProject } from './types';
 
 const DATABASE_NAME = 'shawarma-art-studio';
@@ -65,7 +66,7 @@ export class ProjectManager {
       createdAt: input.createdAt ?? now,
       updatedAt: now
     };
-    if (project.layers.length === 0 || project.layers.length > 12) {
+    if (project.layers.length === 0 || project.layers.length > MAX_LAYERS) {
       throw new Error('عدد طبقات المشروع غير صالح');
     }
     const layerIds = new Set<string>();
@@ -88,6 +89,9 @@ export class ProjectManager {
     if (!layerIds.has(project.activeLayerId)) {
       throw new Error('الطبقة النشطة مش موجودة في المشروع');
     }
+    if (!this.isValidProjectRecord(project)) {
+      throw new Error('حجم أو بيانات مشروع الرسم خارج الحدود الآمنة.');
+    }
     const transaction = database.transaction(STORE_NAME, 'readwrite');
     transaction.objectStore(STORE_NAME).put(project);
     await transactionDone(transaction);
@@ -101,6 +105,7 @@ export class ProjectManager {
     const records = await requestResult<SavedArtProject[]>(transaction.objectStore(STORE_NAME).getAll());
     await completed;
     return records
+      .filter(record => this.isValidProjectRecord(record))
       .map(({ id, name, width, height, thumbnail, createdAt, updatedAt }) => ({
         id, name, width, height, thumbnail, createdAt, updatedAt
       }))
@@ -116,8 +121,8 @@ export class ProjectManager {
     );
     await completed;
     if (!record) return null;
-    if (record.schemaVersion !== 1 || !Array.isArray(record.layers)) {
-      throw new Error('إصدار ملف الرسمة غير مدعوم');
+    if (!this.isValidProjectRecord(record)) {
+      throw new Error('ملف الرسمة تالف أو غير متوافق مع حدود التخزين الآمن.');
     }
     return record;
   }
@@ -215,8 +220,42 @@ export class ProjectManager {
     return this.database;
   }
 
+  private isValidProjectRecord(value: unknown): value is SavedArtProject {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const record = value as Partial<SavedArtProject>;
+    if (
+      record.schemaVersion !== 1 ||
+      typeof record.id !== 'string' || !record.id.trim() ||
+      typeof record.name !== 'string' || !record.name.trim() || record.name.length > 48 ||
+      !Number.isInteger(record.width) || record.width! < MIN_CANVAS_DIMENSION || record.width! > MAX_CANVAS_DIMENSION ||
+      !Number.isInteger(record.height) || record.height! < MIN_CANVAS_DIMENSION || record.height! > MAX_CANVAS_DIMENSION ||
+      typeof record.activeLayerId !== 'string' ||
+      !Array.isArray(record.layers) || record.layers.length < 1 || record.layers.length > MAX_LAYERS ||
+      record.width! * record.height! * 4 * record.layers.length > MAX_LAYER_PIXEL_BYTES ||
+      record.width! * record.height! * 4 * (record.layers.length + 2) + MAX_HISTORY_BYTES > MAX_ART_STUDIO_MEMORY_BYTES ||
+      !(record.thumbnail instanceof Blob) || record.thumbnail.size <= 0 || record.thumbnail.size > MAX_PROJECT_THUMBNAIL_BYTES ||
+      !Number.isFinite(record.createdAt) || !Number.isFinite(record.updatedAt)
+    ) return false;
+
+    const ids = new Set<string>();
+    let totalBytes = 0;
+    for (const layer of record.layers) {
+      if (
+        !layer || typeof layer.id !== 'string' || !layer.id.trim() || ids.has(layer.id) ||
+        typeof layer.name !== 'string' || !layer.name.trim() || layer.name.length > 32 ||
+        typeof layer.visible !== 'boolean' || !Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1 ||
+        (layer.blendMode !== undefined && !['source-over', 'multiply', 'screen', 'overlay'].includes(layer.blendMode)) ||
+        !(layer.bitmap instanceof Blob) || layer.bitmap.size <= 0 || layer.bitmap.size > MAX_LAYER_IMAGE_BYTES
+      ) return false;
+      ids.add(layer.id);
+      totalBytes += layer.bitmap.size;
+      if (totalBytes > MAX_PROJECT_IMAGE_BYTES) return false;
+    }
+    return ids.has(record.activeLayerId);
+  }
+
   private validateDimension(value: number): number {
-    if (!Number.isInteger(value) || value < 256 || value > 2048) {
+    if (!Number.isInteger(value) || value < MIN_CANVAS_DIMENSION || value > MAX_CANVAS_DIMENSION) {
       throw new Error('مقاس لوحة الرسم لازم يكون من 256 لحد 2048 بكسل');
     }
     return value;

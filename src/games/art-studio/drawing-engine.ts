@@ -171,13 +171,17 @@ export class DrawingEngine {
     this.clearPreview();
   }
 
-  destroy(): void {
-    this.destroyed = true;
+  cancelPendingWork(): void {
+    this.cancelGesture();
     this.fillAbortController?.abort();
     this.fillAbortController = null;
     this.fillWorker?.terminate();
     this.fillWorker = null;
-    this.cancelGesture();
+  }
+
+  destroy(): void {
+    this.destroyed = true;
+    this.cancelPendingWork();
   }
 
   async fill(point: ArtPoint, color: string, opacity = 1, tolerance = FILL_TOLERANCE): Promise<boolean> {

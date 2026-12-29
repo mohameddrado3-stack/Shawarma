@@ -1,11 +1,5 @@
 import type { MemoryMode } from './types';
 
-export interface MemoryScore {
-  stars: 1 | 2 | 3;
-  attempts: number;
-  elapsedMs: number;
-}
-
 export interface MemoryStarThresholds {
   normalThreeStarAttempts: number;
   normalTwoStarAttempts: number;

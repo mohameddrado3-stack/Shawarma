@@ -1,22 +1,17 @@
 {
-  "id": "/",
-  "name": "شاورما — The Midnight Star",
+  "id": "./",
+  "name": "شاورما — خمس تجارب",
   "short_name": "شاورما",
-  "description": "عالم ألعاب أوفلاين بطابع ليلي ساحر",
+  "description": "خمس ألعاب مستقلة بتقدم محفوظ وتجربة تعمل من غير إنترنت.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#11152c",
-  "theme_color": "#11152c",
+  "background_color": "#0D1423",
+  "theme_color": "#0D1423",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
-    {
-      "src": "/assets/icons/app-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "./assets/icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

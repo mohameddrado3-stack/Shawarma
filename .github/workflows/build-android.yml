@@ -1,10 +1,24 @@
 name: Build Android APK
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches: [develop]
     paths:
       - 'src/**'
+      - 'scripts/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'android/**'
+      - 'README.md'
+      - 'docs/android-build.md'
+      - '.github/workflows/build-android.yml'
+  push:
+    branches: [develop, rebuild/shawarma-five-games-v2]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
       - 'public/**'
       - 'index.html'
       - 'package.json'
@@ -18,7 +32,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-apk-${{ github.ref }}
+  group: android-apk-five-game-rebuild-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -35,7 +49,7 @@ jobs:
           node-version: '24'
 
       - name: Install JavaScript dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Type-check and build web assets
         run: npm run build
@@ -56,6 +70,66 @@ jobs:
 
       - name: Synchronize web assets and native plugins
         run: npx cap sync android
+
+      - name: Configure stable debug signing key
+        id: signing
+        shell: bash
+        env:
+          SHAWARMA_KEYSTORE_BASE64: ${{ secrets.SHAWARMA_KEYSTORE_BASE64 }}
+          SHAWARMA_KEYSTORE_PASSWORD: ${{ secrets.SHAWARMA_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${SHAWARMA_KEYSTORE_BASE64:-}" || -z "${SHAWARMA_KEYSTORE_PASSWORD:-}" ]]; then
+            if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+              echo "::error::Stable signing secrets are required for a downloadable APK. Add SHAWARMA_KEYSTORE_BASE64 and SHAWARMA_KEYSTORE_PASSWORD in repository Actions secrets."
+              exit 1
+            fi
+            echo "stable=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No stable signing key configured. Android compilation will be checked, but no APK artifact will be published because this runner's temporary debug key cannot safely update previous installs."
+            exit 0
+          fi
+          mkdir -p android/app
+          printf '%s' "$SHAWARMA_KEYSTORE_BASE64" | base64 --decode > android/app/shawarma-signing.jks
+          test -s android/app/shawarma-signing.jks
+          keytool -list -keystore android/app/shawarma-signing.jks -storepass "$SHAWARMA_KEYSTORE_PASSWORD" -alias shawarma >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          gradle = Path("android/app/build.gradle")
+          source = gradle.read_text()
+          android_marker = "android {"
+          if android_marker not in source:
+              raise SystemExit("Android Gradle block was not found.")
+          if "stableDebug" not in source:
+              source = source.replace(
+                  android_marker,
+                  android_marker + """
+              signingConfigs {
+                  stableDebug {
+                      storeFile file("shawarma-signing.jks")
+                      storePassword System.getenv("SHAWARMA_KEYSTORE_PASSWORD")
+                      keyAlias "shawarma"
+                      keyPassword System.getenv("SHAWARMA_KEYSTORE_PASSWORD")
+                  }
+              }
+          """,
+                  1
+              )
+          build_types = "    buildTypes {"
+          if build_types not in source:
+              raise SystemExit("Android buildTypes block was not found.")
+          if "signingConfig signingConfigs.stableDebug" not in source:
+              source = source.replace(
+                  build_types,
+                  build_types + """
+                  debug {
+                      signingConfig signingConfigs.stableDebug
+                  }
+          """,
+                  1
+              )
+          gradle.write_text(source)
+          PY
+          echo "stable=true" >> "$GITHUB_OUTPUT"
 
       - name: Install SVG renderer
         run: |
@@ -91,35 +165,22 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/launcher_background" />
-              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+              <foreground android:drawable="@mipmap/ic_launcher_foreground" />
           </adaptive-icon>
           XML
 
           cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
 
-          cat > "$RES/drawable/ic_launcher_foreground.xml" <<'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp"
-              android:height="108dp"
-              android:viewportWidth="512"
-              android:viewportHeight="512">
-              <path
-                  android:fillColor="#F5C77F"
-                  android:pathData="M238,129 C297.65,129 346,177.35 346,237 C346,296.65 297.65,345 238,345 C178.35,345 130,296.65 130,237 C130,177.35 178.35,129 238,129 Z" />
-              <path
-                  android:fillColor="#11152C"
-                  android:pathData="M282,99 C335.02,99 378,141.98 378,195 C378,248.02 335.02,291 282,291 C228.98,291 186,248.02 186,195 C186,141.98 228.98,99 282,99 Z" />
-              <path
-                  android:fillColor="#FFF0C9"
-                  android:pathData="M354,112 L367,146 L402,159 L367,172 L354,207 L341,172 L306,159 L341,146 Z" />
-          </vector>
-          XML
+          mkdir -p "$RES/mipmap-xxxhdpi"
+          FOREGROUND="public/assets/icons/app-icon-foreground.svg"
+          test -s "$FOREGROUND"
+          rsvg-convert --width 432 --height 432 "$FOREGROUND" > "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
+          test -s "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
 
           cat > "$RES/values/launcher-colors.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="launcher_background">#11152C</color>
+              <color name="launcher_background">#0D1423</color>
           </resources>
           XML
 
@@ -184,12 +245,26 @@ jobs:
           java-version: '21'
 
       - name: Build debug APK
+        env:
+          SHAWARMA_KEYSTORE_PASSWORD: ${{ secrets.SHAWARMA_KEYSTORE_PASSWORD }}
         run: chmod +x android/gradlew && cd android && ./gradlew --no-daemon assembleDebug
 
+      - name: Verify generated APK signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner -type f | sort | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          "$APKSIGNER" verify --print-certs "$APK"
+
       - name: Upload APK artifact
+        if: steps.signing.outputs.stable == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: shawarma-debug-apk
+          name: shawarma-debug-apk-stable-signature
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

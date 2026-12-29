@@ -38,6 +38,17 @@ export function getMemoryBestRecord(stage: number, mode: MemoryMode, store: Pick
   return readState(store).records[recordKey(stage, mode)] ?? null;
 }
 
+export function getMemoryBestStarsByMode(
+  mode: MemoryMode,
+  store: Pick<SafeStorage, 'get' | 'set'> = storage
+): Record<string, number> {
+  const stars: Record<string, number> = {};
+  for (const record of Object.values(readState(store).records)) {
+    if (record.mode === mode) stars[String(record.stage)] = record.stars;
+  }
+  return stars;
+}
+
 export function saveMemoryBestRecord(next: MemoryBestRecord, store: Pick<SafeStorage, 'get' | 'set'> = storage): { record: MemoryBestRecord; isNewBest: boolean } {
   const state = readState(store);
   const key = recordKey(next.stage, next.mode);

@@ -13,7 +13,8 @@ export interface LayerHistory {
   redo: PixelSnapshot[];
 }
 export const MAX_HISTORY_ENTRIES = 40;
-export const MAX_HISTORY_BYTES = 32 * 1024 * 1024;
+import { MAX_HISTORY_BYTES } from './types';
+export { MAX_HISTORY_BYTES } from './types';
 
 export function getPixelRectFromPoints(
   points: readonly { x: number; y: number }[],

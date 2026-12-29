@@ -1,0 +1,293 @@
+html,body{background:#0b1220;color:#edf2f9}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overscroll-behavior-y:contain}
+button:focus-visible,input:focus-visible{outline:2px solid #80D9C5;outline-offset:3px}
+.splash-screen,.app-shell,.subpage{color:#edf2f9;background:#0d1423}
+.app-shell:before,.subpage:before{opacity:.12;background-image:radial-gradient(#d8e5f655 .7px,transparent .7px);background-size:24px 24px}
+.clean-splash{background:radial-gradient(ellipse at 50% 38%,#253c55 0,transparent 38%),linear-gradient(145deg,#111d31,#0b1220 76%);padding-inline:24px}
+.clean-splash .splash-emblem{display:grid;place-items:center;width:118px;height:118px;margin-bottom:28px;border:1px solid #f3c66b55;border-radius:35px;background:linear-gradient(145deg,#ffffff12,#ffffff03);box-shadow:0 24px 65px #0008,0 0 45px #f3c66b18}
+.clean-splash .splash-emblem svg{width:84px;height:84px}
+.clean-splash .splash-kicker{margin:0 0 9px;color:#80d9c5;font-size:11px;font-weight:800;letter-spacing:.6px}
+.clean-splash h1{margin:0;color:#f8f2e7;font-size:48px;font-weight:900;letter-spacing:-1px}
+.clean-splash .splash-caption{margin-top:12px;color:#a9b7ca;font-size:13px}
+.clean-splash .splash-loader{width:74px;height:4px;margin-top:30px;overflow:hidden;border-radius:99px;background:#ffffff1a}
+.clean-splash .splash-loader i{display:block;width:45%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#80d9c5,#f3c66b);animation:splash-load .8s ease-in-out infinite alternate}
+.modern-home{position:relative;isolation:isolate;min-height:100svh;overflow:visible;padding:calc(17px + var(--safe-top)) max(15px,calc((100vw - 620px)/2)) calc(24px + var(--safe-bottom));background:radial-gradient(ellipse at 88% 4%,#29435a 0,transparent 34%),radial-gradient(ellipse at 0% 58%,#26324d 0,transparent 32%),#0d1423;color:#edf2f9}
+.home-glow{position:absolute;z-index:-1;width:250px;height:250px;border-radius:50%;filter:blur(85px);opacity:.16;pointer-events:none}
+.home-glow-a{top:-120px;right:-100px;background:#80d9c5}.home-glow-b{top:470px;left:-160px;background:#b3a0f0}
+.home-content{position:relative;width:100%;max-width:590px;margin-inline:auto}
+.home-topbar{min-height:56px;gap:11px}
+.modern-home .brand-mark{display:grid;place-items:center;flex:none;width:49px;height:49px;border:1px solid #f3c66b42;border-radius:17px;background:linear-gradient(145deg,#253650,#17243a);box-shadow:0 9px 26px #0004}
+.modern-home .brand-mark svg{width:37px;height:37px}
+.modern-home .brand-copy{flex:1}
+.modern-home .brand-copy .eyebrow{margin:0 0 3px;color:#8da0b8;font-size:9px;letter-spacing:.3px}
+.modern-home .brand-copy h1{margin:0;color:#f7f2e8;font-size:22px;font-weight:900}
+.home-pill{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #80d9c52b;border-radius:999px;background:#80d9c510;color:#9be5d4;font-size:9px;font-weight:750}
+.home-pill i{width:6px;height:6px;border-radius:50%;background:#80d9c5;box-shadow:0 0 0 4px #80d9c51c}
+.modern-home .settings-trigger{border:1px solid #e0e9f21c;background:#1b2a40;color:#bdc9d9;box-shadow:0 5px 16px #0002}
+.modern-home .settings-trigger svg{width:20px;height:20px}
+.home-hero{padding:43px 3px 30px}
+.home-kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;color:#a6b6c9;font-size:10px;font-weight:800}
+.home-kicker span{width:8px;height:8px;border-radius:3px;background:#f3c66b;box-shadow:0 0 0 4px #f3c66b20}
+.home-hero h2{margin:0;color:#f8f2e8;font-size:clamp(29px,8vw,40px);line-height:1.35;letter-spacing:-.8px;font-weight:900}
+.home-hero h2 em{color:#80d9c5;font-style:normal}
+.home-description{max-width:330px;margin:12px 0 0;color:#9aaac0;font-size:11px;line-height:1.95}
+.modern-home .section-heading{display:flex;align-items:end;justify-content:space-between;margin:0 1px 13px}
+.modern-home .section-heading .eyebrow{margin:0 0 4px;color:#8497b0;font-size:9px}
+.modern-home .section-heading h2{margin:0;color:#f1f4f8;font-size:21px;font-weight:850}
+.modern-home .game-count{display:flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #e2ebf51c;border-radius:12px;background:#18263a;color:#9eafc4;font-size:9px}
+.modern-home .game-count b{color:#f3c66b;font-size:14px}
+.modern-home .game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.modern-home .game-card{position:relative;display:flex;min-width:0;min-height:184px;flex-direction:column;justify-content:space-between;overflow:hidden;padding:13px 13px 12px;border:1px solid #dce7f31b;border-radius:22px;background:linear-gradient(145deg,#1d2b40,#142136);color:#f4f6fa;text-align:right;box-shadow:0 12px 26px #0002;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.modern-home .game-card:before{content:"";position:absolute;top:-48px;left:-44px;width:140px;height:140px;border-radius:50%;background:var(--glow);filter:blur(37px);opacity:.22;pointer-events:none}
+.modern-home .game-card:active{transform:scale(.98);border-color:var(--glow);box-shadow:0 6px 15px #0004}
+.modern-home .theme-art{--glow:#f08d86}.modern-home .theme-memory{--glow:#80d9c5}.modern-home .theme-code{--glow:#b3a0f0}.modern-home .theme-spot{--glow:#f3c66b}.modern-home .theme-word{--glow:#65a9e8}
+.modern-home .card-index{position:absolute;top:11px;right:13px;color:#b7c5d7;font-size:9px;font-weight:800;letter-spacing:1px;opacity:.7}
+.modern-home .card-art{position:relative;align-self:center;display:grid;place-items:center;width:82px;height:82px;margin-top:13px;border:1px solid color-mix(in srgb,var(--glow),transparent 57%);border-radius:25px;background:color-mix(in srgb,var(--glow),#152239 85%)}
+.modern-home .card-art svg{width:78%;height:78%;filter:drop-shadow(0 6px 10px #0004)}
+.modern-home .card-copy{position:relative;display:flex;flex-direction:column;gap:4px;padding-inline-end:18px}
+.modern-home .card-copy strong{color:#f3f5f8;font-size:12px;font-weight:850}
+.modern-home .card-copy small{color:#afbdd0;font-size:9px}
+.modern-home .card-progress{margin-top:2px;color:#8396af;font-size:8px}
+.modern-home .card-arrow{position:absolute;left:11px;bottom:12px;display:grid;place-items:center;width:21px;height:21px;color:var(--glow)}
+.modern-home .card-arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home-progress{margin-top:15px;padding:15px 16px;border:1px solid #dce7f31c;border-radius:18px;background:#18263a;box-shadow:0 9px 22px #0002}
+.modern-home .progress-heading{color:#b3c0d0;font-size:10px}
+.modern-home .progress-heading strong{color:#80d9c5;font-size:10px}
+.modern-home .overall-track{height:5px;margin:10px 0 8px;overflow:hidden;border-radius:99px;background:#ffffff13}
+.modern-home .overall-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#80d9c5,#b3a0f0,#f3c66b)}
+.modern-home .progress-caption{color:#8497b0;font-size:8px}
+.modern-home .home-footer{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:17px;color:#7588a0;font-size:8px}
+.modern-home .footer-divider{width:3px;height:3px;border-radius:50%;background:#52667f}
+.modern-home .welcome-toast{border:1px solid #80d9c54a;background:#193d43;color:#c6f5e9;box-shadow:0 12px 30px #0005}
+.subpage{max-width:680px;min-height:100svh;margin:auto;padding:calc(15px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));background:radial-gradient(ellipse at 100% 0,#263b53 0,transparent 36%),#0d1423;color:#edf2f9}
+.subpage .eyebrow{color:#91a4bc}
+.subpage-header{height:48px;display:flex;align-items:center;gap:12px}
+.subpage-header .icon-button{border-color:#dce7f31f;color:#d4dfec;background:#1c2b40}
+.subpage-header .text-button{color:#80d9c5}
+.game-intro-card,.settings-card{position:relative;margin:clamp(32px,8vh,72px) auto 18px;max-width:520px;overflow:hidden;padding:26px 22px;border:1px solid #dce7f320;border-radius:30px;background:linear-gradient(145deg,#1d2d43,#142136);color:#edf2f9;box-shadow:0 22px 56px #0004}
+.game-intro-card:before{content:"";position:absolute;top:-110px;right:-90px;width:230px;height:230px;border-radius:50%;background:var(--glow);filter:blur(68px);opacity:.14}
+.theme-art{--glow:#f08d86}.theme-memory{--glow:#80d9c5}.theme-code{--glow:#b3a0f0}.theme-spot{--glow:#f3c66b}.theme-word{--glow:#65a9e8}
+.game-intro-art{position:relative;display:grid;place-items:center;width:132px;height:132px;margin:0 auto 22px;border:1px solid color-mix(in srgb,var(--glow),transparent 55%);border-radius:34px;background:color-mix(in srgb,var(--glow),#152239 85%)}
+.game-intro-art svg{width:90%;height:90%;filter:drop-shadow(0 10px 14px #0005)}
+.game-intro-card h1{margin:6px 0 9px;color:#f5f3ec;font-size:27px;font-weight:900}
+.game-intro-card .game-description,.settings-card .settings-note{color:#aebbd0;font-size:12px;line-height:2}
+.intro-progress{display:flex;justify-content:space-between;gap:8px;margin-top:20px;padding:13px 0;border-top:1px solid #ffffff16;border-bottom:1px solid #ffffff16;color:#9bacc1;font-size:10px}
+.intro-progress b{color:#80d9c5;white-space:nowrap}
+.intro-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.primary-button,.secondary-button,.mute-button{min-height:46px;border-radius:14px;font-weight:800}
+.primary-button{border:0;background:linear-gradient(110deg,#80d9c5,#55b9aa);color:#102438;box-shadow:0 8px 18px #52bca722}
+.secondary-button,.mute-button{border:1px solid #dce7f324;background:#ffffff08;color:#d6e0ec}
+.secondary-button:disabled,.primary-button:disabled{opacity:.45}
+.text-button{border:0;background:transparent;color:#80d9c5;padding:10px 3px}
+.not-ready-note{margin-top:17px;color:#899bb2;text-align:center;font-size:10px;line-height:1.8}
+.settings-card{margin-top:8vh}
+.settings-card h1{margin:7px 0 8px;color:#f5f3ec;font-size:27px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:25px;color:#dbe4ee}
+.setting-row span{display:flex;flex-direction:column;gap:5px}
+.setting-row small,.offline-badge small,.settings-footnote{color:#8ea1b8;font-size:10px}
+.setting-row output{min-width:42px;text-align:left;color:#80d9c5;font-size:12px}
+.volume-slider{width:100%;height:22px;margin:13px 0 3px;accent-color:#80d9c5}
+.mute-button{width:100%;margin-top:24px}
+.mute-button.is-muted{border-color:#f08d8677;color:#f3a19b}
+.settings-divider{height:1px;margin:24px 0;background:#ffffff16}
+.offline-badge{display:flex;align-items:center;gap:11px}
+.status-dot{width:9px;height:9px;border-radius:50%;background:#80d9c5;box-shadow:0 0 10px #80d9c580}
+.offline-badge span:last-child{display:flex;flex-direction:column;gap:4px}
+.stages-heading{margin:35px 2px 20px}
+.stages-heading h1{margin:7px 0;color:#f2f2ed;font-size:29px}
+.stages-heading p:last-child{color:#a0b0c4;font-size:11px}
+.stage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stage-tile{display:flex;aspect-ratio:1;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #dce7f31c;border-radius:16px;background:#18263a;color:#d9e2ed}
+.stage-tile.is-open{border-color:#80d9c566;background:#193a42;color:#a8eadc}
+.stage-tile.is-complete{border-color:#b3a0f066;background:#2a2541;color:#d2c5ff}
+.stage-tile.is-locked{opacity:.4}
+.stage-note{grid-column:1/-1;padding:22px;border:1px solid #ffffff18;border-radius:18px;color:#9aabc0}
+.stage-stars{color:#f3c66b;font-size:9px;letter-spacing:1px}
+.stage-footer{margin:20px 12px;color:#8ea0b6;text-align:center;font-size:10px;line-height:1.8}
+.stage-pagination{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:16px 2px 4px;padding:10px;border:1px solid #dce7f31b;border-radius:16px;background:#17263a}
+.stage-pagination button{min-width:70px;min-height:38px;padding:0 12px;border:1px solid #80d9c544;border-radius:11px;background:#80d9c512;color:#a4ebdc;font-size:10px}
+.stage-pagination button:disabled{opacity:.3}
+.stage-pagination>span{display:grid;gap:4px;text-align:center;color:#e0e8f1;font-size:11px;font-weight:700}
+.stage-pagination small{color:#91a2b9;font-size:9px;font-weight:400}
+.game-loading{display:flex;min-height:min(58svh,520px);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;color:#a5b4c7;text-align:center}
+.game-loading strong{color:#edf2f9;font-size:14px}
+.game-loading small{color:#93a5bc;font-size:11px;line-height:1.7}
+.game-loading-spinner{width:36px;height:36px;border:3px solid #ffffff20;border-top-color:#80d9c5;border-left-color:#b3a0f0;border-radius:50%;animation:game-loading-spin .85s linear infinite}
+.game-loading.has-error{min-height:42svh}
+.game-loading.has-error .game-loading-spinner,.game-loading.has-error small{display:none}
+.game-loading.has-error .secondary-button{min-width:170px;padding:0 16px}
+@keyframes game-loading-spin{to{transform:rotate(360deg)}}
+.puzzle-screen{max-width:720px;padding-bottom:calc(26px + var(--safe-bottom))}
+.puzzle-header>div{display:flex;flex:1;flex-direction:column;gap:2px}
+.puzzle-header>div strong{color:#ecf2f8;font-size:12px}
+.puzzle-heading{margin:27px 2px 18px}
+.puzzle-heading h1{margin:5px 0;color:#f6f3eb;font-size:28px;font-weight:900}
+.puzzle-card{padding:18px;border:1px solid #dce7f324;border-radius:24px;background:linear-gradient(150deg,#1c2b41,#142136);box-shadow:0 18px 42px #0003}
+.puzzle-instruction{margin:12px 0 18px;color:#a8b7ca;font-size:11px;line-height:1.8}
+.puzzle-message{min-height:24px;margin:14px 0;color:#9ddfce;font-size:11px;line-height:1.8}
+.puzzle-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.puzzle-actions>*{flex:1;min-width:105px}
+.code-meta,.spot-progress{display:flex;align-items:center;justify-content:space-between;color:#9aaac0;font-size:10px}
+.code-meta b,.spot-progress b{color:#f3c66b;font-size:12px}
+.code-slots{display:flex;justify-content:center;gap:10px;margin:20px 0 17px}
+.code-slot{position:relative;display:grid;place-items:center;width:54px;height:66px;border:1px solid #dce7f32b;border-radius:16px;background:#0f1b2d}
+.code-slot i{width:25px;height:25px;border:2px solid #ffffff30;border-radius:50%;background:var(--token-color);box-shadow:0 4px 12px #0004}
+.code-slot small{position:absolute;bottom:5px;color:#72869f;font-size:8px}
+.code-slot.is-active{border-color:#80d9c5;box-shadow:0 0 0 3px #80d9c51a}
+.mini-label{display:block;margin:0 0 8px;color:#8fa2ba;font-size:9px;font-weight:800}
+.code-palette{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:13px;border:1px solid #ffffff13;border-radius:16px;background:#0f1b2d}
+.palette-token{width:35px;height:35px;border:3px solid #ffffff20;border-radius:50%;background:var(--token-color);box-shadow:0 4px 9px #0004}
+.palette-token.is-selected{border-color:#fff;box-shadow:0 0 0 3px #80d9c555}
+.code-history{margin-top:17px;padding:14px;border:1px solid #dce7f31b;border-radius:20px;background:#142136}
+.code-history h2{margin:0 0 11px;color:#dce7f2;font-size:13px}
+.code-history-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid #ffffff10}
+.history-number{width:18px;color:#7489a3;font-size:9px}
+.code-mini-row{display:flex;gap:4px}
+.code-mini-row i{width:13px;height:13px;border-radius:50%;background:var(--token-color)}
+.history-feedback{margin-inline-start:auto;color:#9cacc0;font-size:8px}
+.history-feedback b{color:#80d9c5}
+.spot-track{height:5px;margin:10px 0 16px;overflow:hidden;border-radius:99px;background:#ffffff17}
+.spot-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#80d9c5,#f3c66b);transition:width .2s ease}
+.spot-pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.spot-frame{min-width:0;padding:7px;border:1px solid #ffffff18;border-radius:15px;background:#101d30}
+.spot-frame>span{display:block;margin:0 0 6px;color:#aab9cb;text-align:center;font-size:9px}
+.spot-frame svg{display:block;width:100%;height:auto;border-radius:11px;overflow:hidden;touch-action:manipulation}
+.spot-misses{color:#9caec3;text-align:center;font-size:10px}
+.word-clue{padding:13px 15px;border:1px solid #b3a0f044;border-radius:16px;background:#b3a0f012}
+.word-clue p{margin:5px 0 0;color:#e5e0f5;font-size:12px;line-height:1.8}
+.word-answer{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:22px 0}
+.word-answer-slot{min-width:39px;height:48px;border:1px dashed #80d9c566;border-radius:12px;background:#0f1b2d;color:#f7f2e8;font-size:20px;font-weight:850}
+.word-letters{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:16px 10px;border:1px solid #ffffff12;border-radius:18px;background:#101d30}
+.letter-tile{min-width:41px;height:48px;border:1px solid #dce7f328;border-radius:13px;background:linear-gradient(145deg,#2a3a55,#1a2940);color:#f6f1e7;font-size:20px;font-weight:850;box-shadow:0 5px 12px #0003}
+.letter-tile:active{transform:scale(.96)}
+.letter-tile.is-used{visibility:hidden}
+.puzzle-result{margin-top:17px;padding:20px;border:1px solid #80d9c54c;border-radius:22px;background:linear-gradient(145deg,#193c40,#172b3b);text-align:center;box-shadow:0 12px 32px #0003}
+.result-medal{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 9px;border-radius:19px;background:#f3c66b1b}
+.result-medal svg{width:37px;height:37px}
+.puzzle-result h2{margin:5px 0;color:#f3f4ec;font-size:19px}
+.result-stars{margin:9px 0 14px;color:#f3c66b;font-size:22px;letter-spacing:5px}
+.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.result-actions>*{min-width:0}
+.startup-error .primary-button{min-width:160px;margin-top:14px;padding:0 20px}
+@media(min-width:560px){.modern-home .game-card{min-height:194px}.home-hero{padding-top:52px}.puzzle-card{padding:22px}.spot-frame{padding:10px}}
+@media(max-width:370px){.modern-home{padding-inline:12px}.home-hero{padding-top:35px}.modern-home .game-grid{gap:8px}.modern-home .game-card{min-height:174px;padding:10px}.modern-home .card-art{width:72px;height:72px}.modern-home .card-copy{padding-inline-end:11px}.home-description{max-width:280px}.stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.intro-actions{grid-template-columns:1fr}.code-slot{width:45px;height:59px}.code-slots{gap:6px}.spot-pictures{gap:5px}.spot-frame{padding:4px}.spot-frame>span{font-size:8px}.word-answer-slot,.letter-tile{min-width:35px;height:44px}.puzzle-card{padding:13px}}
+@media(prefers-reduced-motion:reduce){.modern-home .game-card,.spot-track i,.clean-splash .splash-loader i,.game-loading-spinner{animation:none;transition:none}}
+
+/* Mobile puzzle usability: keep both comparison images readable and tappable. */
+.subpage{overflow:visible}
+@media(max-width:560px){
+  .spot-pictures{grid-template-columns:minmax(0,1fr);gap:12px}
+  .spot-frame{max-width:480px;width:100%;margin-inline:auto;padding:8px}
+  .spot-frame svg{max-height:300px}
+}
+
+/* Settings page: grouped controls, clear feedback and a compact offline status card. */
+.settings-page{padding-bottom:calc(28px + var(--safe-bottom))}
+.settings-page .settings-card-main{margin-top:clamp(24px,5vh,42px);padding:24px 21px}
+.settings-page .settings-card-info{margin-top:12px;padding:18px 20px;background:linear-gradient(145deg,#192940,#142136)}
+.settings-section-title{display:flex;align-items:center;gap:11px;margin:22px 0 18px;padding-bottom:13px;border-bottom:1px solid #ffffff14}
+.settings-section-title>span:last-child{display:grid;gap:4px}
+.settings-section-title strong{color:#edf2f9;font-size:13px}
+.settings-section-title small{color:#8ea1b8;font-size:10px}
+.settings-section-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #80d9c544;border-radius:14px;background:#80d9c512;color:#80d9c5}
+.settings-section-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.settings-page .setting-row{margin-top:18px}
+.settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.settings-actions .secondary-button{min-height:43px;padding:8px 10px;font-size:10px}
+.settings-feedback{min-height:20px;margin:8px 2px 0;color:#9ddfce;font-size:10px;line-height:1.8}
+.settings-page .mute-button{margin-top:12px}
+.settings-page .offline-badge{gap:12px}
+.settings-page .settings-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#91a3ba;font-size:10px}
+.settings-page .settings-meta b{color:#e7edf5;font-size:10px}
+.settings-page .settings-footnote{margin:12px 0 0;line-height:1.9}
+.memory-continue-button{grid-column:1/-1}
+@media(max-width:370px){
+  .settings-page .settings-card-main{padding:20px 15px}
+  .settings-actions{grid-template-columns:1fr}
+}
+
+
+/* SHAWARMA MOTION SYSTEM — tactile, brief and battery-aware */
+:root { --motion-out:cubic-bezier(.18,.78,.24,1); --motion-spring:cubic-bezier(.2,1.35,.35,1); }
+.modern-home .home-hero { animation:shawarma-hero-in .65s var(--motion-out) both; }
+.modern-home .home-kicker span { animation:shawarma-pulse 2.8s ease-in-out infinite; }
+.modern-home .game-card { will-change:transform; animation:shawarma-card-in .5s var(--motion-out) both; }
+.modern-home .game-card:nth-child(1){animation-delay:.05s}
+.modern-home .game-card:nth-child(2){animation-delay:.10s}
+.modern-home .game-card:nth-child(3){animation-delay:.15s}
+.modern-home .game-card:nth-child(4){animation-delay:.20s}
+.modern-home .game-card:nth-child(5){animation-delay:.25s}
+.modern-home .card-art svg {transform-origin:50% 58%;animation:shawarma-art-float 5.2s ease-in-out infinite}
+.modern-home .game-card:nth-child(even) .card-art svg {animation-delay:-2.4s}
+.modern-home .card-arrow {transition:transform .22s var(--motion-out),color .22s ease}
+.modern-home .progress-overview {animation:shawarma-card-in .55s .28s var(--motion-out) both}
+.modern-home .overall-track i {transform-origin:right center;animation:shawarma-progress-in .9s .42s var(--motion-out) both}
+.settings-trigger,.subpage-header .icon-button,.primary-button,.secondary-button,.mute-button,
+.stage-pagination button,.letter-tile,.palette-token {
+ transition:transform .18s var(--motion-out),border-color .2s ease,background-color .2s ease,box-shadow .2s ease;
+ touch-action:manipulation;
+}
+.primary-button:active,.secondary-button:active,.mute-button:active,.stage-pagination button:active,
+.letter-tile:active,.palette-token:active,.settings-trigger:active {transform:translateY(1px) scale(.97)}
+.game-intro-card,.settings-card,.stages-heading,.puzzle-heading,.puzzle-card {
+ animation:shawarma-panel-in .48s var(--motion-out) both;
+}
+.stage-tile {
+ position:relative;overflow:hidden;
+ animation:shawarma-stage-in .42s var(--motion-out) both;
+ animation-delay:calc(min(var(--tile-index,0),23)*17ms);
+ transition:transform .2s var(--motion-out),box-shadow .2s ease,border-color .2s ease,background-color .2s ease;
+}
+.stage-tile.is-open:active {transform:scale(.94)}
+.stage-tile.is-complete:after {
+ content:"";position:absolute;inset:4px;border:1px solid #b3a0f04d;border-radius:12px;pointer-events:none;
+}
+.stage-tile.is-open:not(:disabled) .stage-number {text-shadow:0 0 16px #80d9c566}
+.code-slot {transition:transform .2s var(--motion-spring),border-color .2s ease,box-shadow .2s ease}
+.code-slot.is-active {box-shadow:0 0 0 3px #80d9c51f,0 0 22px #80d9c538}
+.palette-token.is-selected {transform:translateY(-4px) scale(1.1);box-shadow:0 0 0 3px #fff8,0 8px 18px #0004}
+.letter-tile:not(:disabled):active {transform:translateY(-3px) scale(.96)}
+.letter-tile.is-used {animation:shawarma-letter-picked .22s var(--motion-spring) both}
+.spot-track i {transition:width .32s var(--motion-out)}
+.puzzle-result {animation:shawarma-result-in .55s var(--motion-spring) both}
+.result-medal {animation:shawarma-medal-in .7s .12s var(--motion-spring) both}
+.memory-card-inner {will-change:transform}
+.memory-card.is-matched .memory-card-front {animation:shawarma-match-glow .6s ease-out both}
+.art-tool,.art-action-button,.art-layer-row,.art-swatch {
+ transition:transform .16s var(--motion-out),background-color .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.art-tool:active,.art-action-button:active,.art-swatch:active {transform:scale(.94)}
+@keyframes shawarma-hero-in {from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shawarma-card-in {from{opacity:0;transform:translateY(17px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shawarma-panel-in {from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shawarma-stage-in {from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shawarma-art-float {0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
+@keyframes shawarma-pulse {0%,100%{box-shadow:0 0 0 4px #f3c66b20}50%{box-shadow:0 0 0 7px #f3c66b08}}
+@keyframes shawarma-progress-in {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes shawarma-letter-picked {0%{transform:scale(.85)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shawarma-result-in {from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shawarma-medal-in {from{opacity:0;transform:rotate(-16deg) scale(.45)}to{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes shawarma-match-glow {0%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+@media (hover:hover) and (pointer:fine) {
+ .modern-home .game-card:hover {transform:translateY(-4px);border-color:color-mix(in srgb,var(--glow),white 18%);box-shadow:0 18px 34px #0005,0 0 24px color-mix(in srgb,var(--glow),transparent 84%)}
+ .modern-home .game-card:hover .card-arrow {transform:translateX(-4px);color:#80d9c5}
+ .stage-tile.is-open:hover:not(:disabled) {transform:translateY(-3px);box-shadow:0 10px 24px #0004,0 0 0 1px #80d9c54d}
+}
+@media(max-width:360px) {
+ .modern-home .game-grid{gap:8px}
+ .modern-home .game-card{min-height:168px;padding:10px;border-radius:18px}
+ .modern-home .card-art{width:72px;height:72px}
+ .stage-grid{gap:7px}
+ .stage-tile{border-radius:13px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .modern-home .home-hero,.modern-home .home-kicker span,.modern-home .game-card,
+ .modern-home .card-art svg,.modern-home .progress-overview,.modern-home .overall-track i,
+ .game-intro-card,.settings-card,.stages-heading,.puzzle-heading,.puzzle-card,.stage-tile,
+ .letter-tile.is-used,.puzzle-result,.result-medal,.memory-card.is-matched .memory-card-front {
+  animation:none!important;transform:none!important;
+ }
+ .modern-home .game-card,.stage-tile,.primary-button,.secondary-button,.letter-tile {
+  transition:none!important;
+ }
+}

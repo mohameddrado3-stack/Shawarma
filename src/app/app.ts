@@ -378,6 +378,9 @@ export class App {
     const musicOutput = this.root.querySelector<HTMLOutputElement>('#music-output');
     const effectsOutput = this.root.querySelector<HTMLOutputElement>('#effects-output');
     const muteButton = this.root.querySelector<HTMLButtonElement>('#mute-toggle');
+    const previewButton = this.root.querySelector<HTMLButtonElement>('#audio-preview');
+    const resetButton = this.root.querySelector<HTMLButtonElement>('#audio-reset');
+    const feedback = this.root.querySelector<HTMLElement>('#settings-feedback');
 
     music?.addEventListener('input', () => {
       audio.setMusicVolume(Number(music.value) / 100);
@@ -386,13 +389,31 @@ export class App {
     effects?.addEventListener('input', () => {
       audio.setEffectsVolume(Number(effects.value) / 100);
       if (effectsOutput) effectsOutput.value = effects.value + '%';
-      audio.play('tap');
     });
     muteButton?.addEventListener('click', () => {
       const muted = audio.toggleMute();
       muteButton.textContent = muted ? 'تشغيل الصوت' : 'كتم كل الأصوات';
       muteButton.classList.toggle('is-muted', muted);
       muteButton.setAttribute('aria-pressed', String(muted));
+      if (feedback) feedback.textContent = muted ? 'كل الأصوات اتكتمت.' : 'الصوت اشتغل تاني.';
+    });
+    previewButton?.addEventListener('click', () => {
+      audio.play('success');
+      if (feedback) feedback.textContent = 'شغّلنا نغمة تجريبية للمؤثرات.';
+    });
+    resetButton?.addEventListener('click', () => {
+      const defaults = audio.resetSettings();
+      if (music) music.value = String(Math.round(defaults.musicVolume * 100));
+      if (effects) effects.value = String(Math.round(defaults.effectsVolume * 100));
+      if (musicOutput) musicOutput.value = music?.value + '%';
+      if (effectsOutput) effectsOutput.value = effects?.value + '%';
+      if (muteButton) {
+        muteButton.textContent = defaults.muted ? 'تشغيل الصوت' : 'كتم كل الأصوات';
+        muteButton.classList.toggle('is-muted', defaults.muted);
+        muteButton.setAttribute('aria-pressed', String(defaults.muted));
+      }
+      audio.play('success');
+      if (feedback) feedback.textContent = 'رجّعنا إعدادات الصوت للوضع الافتراضي.';
     });
   }
 

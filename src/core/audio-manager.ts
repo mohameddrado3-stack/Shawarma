@@ -69,6 +69,23 @@ class AudioManager {
     return this.settings.muted;
   }
 
+  resetSettings(): AudioSettings {
+    this.settings = { ...DEFAULTS };
+    this.applyMusicVolume();
+    this.sequencer.setVolume(DEFAULTS.musicVolume);
+    this.persist();
+    if (!this.pausedByApp && this.currentScene) {
+      const context = this.getContext();
+      if (context?.state === 'suspended') {
+        void context.resume().then(() => this.resumeScene()).catch(() => undefined);
+      } else {
+        this.resumeScene();
+      }
+    }
+    return this.getSettings();
+  }
+
+
   playScene(scene: MusicScene): void {
     this.currentScene = scene;
     const previous = this.music;

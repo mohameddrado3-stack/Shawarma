@@ -15,7 +15,7 @@ on:
       - 'docs/android-build.md'
       - '.github/workflows/build-android.yml'
   push:
-    branches: [develop]
+    branches: [develop, rebuild/shawarma-five-games-v2]
     paths:
       - 'src/**'
       - 'scripts/**'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyCodeHint, createCodeBreakerLevel, scoreCodeGuess } from '../../src/games/code-breaker/logic';
-import { createSpotDifferenceLevel, isSpotDifferenceTarget, validateSpotDifferenceLevel } from '../../src/games/spot-difference/logic';
+import { createSpotDifferenceLevel, isSpotDifferenceTarget, renderSpotPanel, validateSpotDifferenceLevel } from '../../src/games/spot-difference/logic';
 import { getWordScrambleLevel, validateWordScrambleContent } from '../../src/games/word-scramble/logic';
 
 describe('Code Breaker content and scoring', () => {
@@ -44,6 +44,7 @@ describe('Spot the Difference level content', () => {
       expect(isSpotDifferenceTarget(level, level.differentObjects[0]!)).toBe(true);
       const unchangedIndex = [0, 1, 2, 3, 4, 5].find(index => !level.differentObjects.includes(index))!;
       expect(isSpotDifferenceTarget(level, unchangedIndex)).toBe(false);
+      expect(renderSpotPanel(level, false, new Set(), null)).not.toBe(renderSpotPanel(level, true, new Set(), null));
     }
   });
 
@@ -64,6 +65,7 @@ describe('Word Scramble content', () => {
     for (let stage = 1; stage <= 100; stage++) {
       const level = getWordScrambleLevel(stage);
       expect([...level.letters].sort()).toEqual([...Array.from(level.word)].sort());
+      expect(level.letters.join('')).not.toBe(level.word);
       expect(getWordScrambleLevel(stage)).toEqual(level);
     }
   });

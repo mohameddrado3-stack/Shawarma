@@ -2,6 +2,10 @@ import type { GameId } from '../../data/games';
 import { GAME_STAGE_LIMITS } from '../../data/game-limits';
 import { progress } from '../../core/progress-manager';
 import { audio } from '../../core/audio-manager';
+import { CODE_COLORS, CODE_COLOR_NAMES, createCodeBreakerLevel, scoreCodeGuess } from '../code-breaker/logic';
+import { createSpotDifferenceLevel, isSpotDifferenceTarget, renderSpotPanel } from '../spot-difference/logic';
+import { getWordScrambleLevel } from '../word-scramble/logic';
+
 
 export type BrainGameId = Extract<GameId, 'code-breaker' | 'spot-difference' | 'word-scramble'>;
 export interface BrainGameCallbacks {
@@ -10,10 +14,6 @@ export interface BrainGameCallbacks {
   onNext(stage: number): void;
   onComplete(stage: number, stars: number): void;
 }
-
-import { CODE_COLORS, CODE_COLOR_NAMES, createCodeBreakerLevel, scoreCodeGuess } from '../code-breaker/logic';
-import { createSpotDifferenceLevel, isSpotDifferenceTarget, renderSpotPanel } from '../spot-difference/logic';
-import { getWordScrambleLevel } from '../word-scramble/logic';
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character);

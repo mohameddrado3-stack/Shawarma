@@ -180,3 +180,28 @@ button:focus-visible,input:focus-visible{outline:2px solid #80D9C5;outline-offse
   .spot-frame{max-width:480px;width:100%;margin-inline:auto;padding:8px}
   .spot-frame svg{max-height:300px}
 }
+
+/* Settings page: grouped controls, clear feedback and a compact offline status card. */
+.settings-page{padding-bottom:calc(28px + var(--safe-bottom))}
+.settings-page .settings-card-main{margin-top:clamp(24px,5vh,42px);padding:24px 21px}
+.settings-page .settings-card-info{margin-top:12px;padding:18px 20px;background:linear-gradient(145deg,#192940,#142136)}
+.settings-section-title{display:flex;align-items:center;gap:11px;margin:22px 0 18px;padding-bottom:13px;border-bottom:1px solid #ffffff14}
+.settings-section-title>span:last-child{display:grid;gap:4px}
+.settings-section-title strong{color:#edf2f9;font-size:13px}
+.settings-section-title small{color:#8ea1b8;font-size:10px}
+.settings-section-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #80d9c544;border-radius:14px;background:#80d9c512;color:#80d9c5}
+.settings-section-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.settings-page .setting-row{margin-top:18px}
+.settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.settings-actions .secondary-button{min-height:43px;padding:8px 10px;font-size:10px}
+.settings-feedback{min-height:20px;margin:8px 2px 0;color:#9ddfce;font-size:10px;line-height:1.8}
+.settings-page .mute-button{margin-top:12px}
+.settings-page .offline-badge{gap:12px}
+.settings-page .settings-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#91a3ba;font-size:10px}
+.settings-page .settings-meta b{color:#e7edf5;font-size:10px}
+.settings-page .settings-footnote{margin:12px 0 0;line-height:1.9}
+.memory-continue-button{grid-column:1/-1}
+@media(max-width:370px){
+  .settings-page .settings-card-main{padding:20px 15px}
+  .settings-actions{grid-template-columns:1fr}
+}

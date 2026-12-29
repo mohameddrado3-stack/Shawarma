@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = path.join(ROOT, 'public', 'assets', 'audio');
-const RATE = 44_100;
-const CHANNELS = 2;
+const RATE = 24_000;
+const CHANNELS = 1; // Mono keeps offline music light on older Android devices.
 const SECONDS = 64; // 24 complete bars at 90 BPM.
 const FRAMES = RATE * SECONDS;
 const TABLE_SIZE = 4096;
@@ -159,19 +159,18 @@ async function renderTrack(name,track) {
   const fadeFrames=Math.floor(RATE*.12);
   for(let frame=0;frame<FRAMES;frame++){
     const fade=Math.min(1,frame/fadeFrames,(FRAMES-1-frame)/fadeFrames);
-    const offset=44+frame*4;
-    const l=Math.tanh(left[frame]*2.15)*.72*fade;
-    const r=Math.tanh(right[frame]*2.15)*.72*fade;
-    wav.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(l*32767))),offset);
-    wav.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(r*32767))),offset+2);
+    const offset=44+frame*2;
+    // Downmix the generated stereo image while preserving average signal energy.
+    const mono=Math.tanh((left[frame]+right[frame])/Math.SQRT2*2.15)*.72*fade;
+    wav.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(mono*32767))),offset);
   }
 
   const destination=path.join(OUTPUT,track.file);
   await writeFile(destination,wav);
-  console.log(`Original ${name} soundtrack: ${wav.length.toLocaleString()} bytes (64 seconds, stereo, 44.1 kHz / 16-bit).`);
+  console.log(`Original ${name} soundtrack: ${wav.length.toLocaleString()} bytes (64 seconds, mono, 24 kHz / 16-bit).`);
   if(wav.length!==44+RATE*SECONDS*CHANNELS*2) throw new Error(`Unexpected PCM size in ${track.file}`);
 }
 
 await mkdir(OUTPUT,{recursive:true});
 for(const [name,track] of Object.entries(TRACKS)) await renderTrack(name,track);
-console.log('Six offline soundtracks generated. Total PCM payload: 67,737,864 bytes.');
+console.log('Six offline soundtracks generated. Total PCM payload: 18,432,264 bytes.');

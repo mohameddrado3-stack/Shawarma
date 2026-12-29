@@ -18,9 +18,11 @@ export function gamePage(game: GameInfo): string {
     const continueLabel = state.unlockedStage > GAME_STAGE_LIMITS['memory-garden']
       ? 'راجع المراحل'
       : 'كمّل من المرحلة ' + continueStage;
+    const continueAction = count > 0
+      ? '<button class="secondary-button memory-continue-button" data-memory-continue-stage="' + continueStage + '" data-memory-continue-mode="' + continueMode + '">' + continueLabel + '</button>'
+      : '';
     actions = '<button class="primary-button" data-memory-mode-select="normal">العب بهدوء</button>' +
-      '<button class="secondary-button" data-memory-mode-select="timed">تحدي الوقت</button>' +
-      '<button class="secondary-button memory-continue-button" data-memory-continue-stage="' + continueStage + '" data-memory-continue-mode="' + continueMode + '">' + continueLabel + '</button>';
+      '<button class="secondary-button" data-memory-mode-select="timed">تحدي الوقت</button>' + continueAction;
     footer = 'اختار اللعب الهادي أو تحدي الوقت، وتقدر تكمل من آخر مرحلة وصلت لها.';
   } else {
     const maximum = GAME_STAGE_LIMITS[game.id];

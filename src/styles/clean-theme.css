@@ -172,3 +172,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #80D9C5;outline-offse
 @media(min-width:560px){.modern-home .game-card{min-height:194px}.home-hero{padding-top:52px}.puzzle-card{padding:22px}.spot-frame{padding:10px}}
 @media(max-width:370px){.modern-home{padding-inline:12px}.home-hero{padding-top:35px}.modern-home .game-grid{gap:8px}.modern-home .game-card{min-height:174px;padding:10px}.modern-home .card-art{width:72px;height:72px}.modern-home .card-copy{padding-inline-end:11px}.home-description{max-width:280px}.stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.intro-actions{grid-template-columns:1fr}.code-slot{width:45px;height:59px}.code-slots{gap:6px}.spot-pictures{gap:5px}.spot-frame{padding:4px}.spot-frame>span{font-size:8px}.word-answer-slot,.letter-tile{min-width:35px;height:44px}.puzzle-card{padding:13px}}
 @media(prefers-reduced-motion:reduce){.modern-home .game-card,.spot-track i,.clean-splash .splash-loader i,.game-loading-spinner{animation:none;transition:none}}
+
+/* Mobile puzzle usability: keep both comparison images readable and tappable. */
+.subpage{overflow:visible}
+@media(max-width:560px){
+  .spot-pictures{grid-template-columns:minmax(0,1fr);gap:12px}
+  .spot-frame{max-width:480px;width:100%;margin-inline:auto;padding:8px}
+  .spot-frame svg{max-height:300px}
+}

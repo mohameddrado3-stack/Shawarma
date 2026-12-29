@@ -22,6 +22,27 @@ export function createCodeBreakerLevel(stage: number): CodeBreakerLevel {
   return { stage, slots, palette, maxAttempts: 10, secret };
 }
 
+
+export function applyCodeHint(secret: readonly number[], guess: readonly number[], position: number): number[] {
+  if (
+    secret.length !== guess.length ||
+    !Number.isInteger(position) ||
+    position < 0 ||
+    position >= secret.length ||
+    secret.some(color => !Number.isInteger(color) || color < 0)
+  ) {
+    throw new RangeError('بيانات التلميح مش متوافقة مع الشفرة.');
+  }
+
+  const color = secret[position]!;
+  const next = [...guess];
+  for (let index = 0; index < next.length; index++) {
+    if (index !== position && next[index] === color) next[index] = -1;
+  }
+  next[position] = color;
+  return next;
+}
+
 export function scoreCodeGuess(secret: readonly number[], guess: readonly number[]): { exact: number; misplaced: number } {
   if (secret.length !== guess.length || guess.some(value => !Number.isInteger(value) || value < 0)) {
     throw new RangeError('المحاولة لازم تحتوي على رمز لكل خانة.');

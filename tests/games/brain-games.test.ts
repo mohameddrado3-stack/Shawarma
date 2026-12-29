@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createCodeBreakerLevel, scoreCodeGuess } from '../../src/games/code-breaker/logic';
+import { applyCodeHint, createCodeBreakerLevel, scoreCodeGuess } from '../../src/games/code-breaker/logic';
 import { createSpotDifferenceLevel, isSpotDifferenceTarget, validateSpotDifferenceLevel } from '../../src/games/spot-difference/logic';
 import { getWordScrambleLevel, validateWordScrambleContent } from '../../src/games/word-scramble/logic';
 
@@ -12,6 +12,13 @@ describe('Code Breaker content and scoring', () => {
       expect(level.secret.every(color => color >= 0 && color < level.palette)).toBe(true);
       expect(createCodeBreakerLevel(stage)).toEqual(level);
     }
+  });
+
+  it('applies a hint without leaving duplicate colors in another slot', () => {
+    expect(applyCodeHint([2, 0, 1, 3], [0, 2, -1, -1], 0)).toEqual([2, 0, -1, -1]);
+    expect(applyCodeHint([2, 0, 1, 3], [-1, -1, -1, -1], 2)).toEqual([-1, -1, 1, -1]);
+    expect(() => applyCodeHint([1], [1, 2], 0)).toThrow(RangeError);
+    expect(() => applyCodeHint([1], [-1], 1)).toThrow(RangeError);
   });
 
   it('counts exact and misplaced colors without double counting', () => {

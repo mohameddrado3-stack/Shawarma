@@ -2,7 +2,7 @@ import type { GameId } from '../../data/games';
 import { GAME_STAGE_LIMITS } from '../../data/game-limits';
 import { progress } from '../../core/progress-manager';
 import { audio } from '../../core/audio-manager';
-import { CODE_COLORS, CODE_COLOR_NAMES, createCodeBreakerLevel, scoreCodeGuess } from '../code-breaker/logic';
+import { applyCodeHint, CODE_COLORS, CODE_COLOR_NAMES, createCodeBreakerLevel, scoreCodeGuess } from '../code-breaker/logic';
 import { createSpotDifferenceLevel, isSpotDifferenceTarget, renderSpotPanel } from '../spot-difference/logic';
 import { getWordScrambleLevel } from '../word-scramble/logic';
 
@@ -24,7 +24,7 @@ export class BrainGame {
   private paused = false;
   private completedNotified = false;
   private activeSlot = 0;
-  private activeColor = 0;
+  private activeColor: number | null = null;
   private codeGuess: number[];
   private codeAttempts: Array<{ guess: number[]; exact: number; misplaced: number }> = [];
   private codeWon = false;
@@ -80,6 +80,12 @@ export class BrainGame {
       case 'next': this.callbacks.onNext(this.stage + 1); return;
       case 'code-slot': {
         if (!Number.isInteger(index) || index < 0 || index >= this.codeGuess.length) return;
+        this.activeSlot = index;
+        if (this.activeColor === null) {
+          this.codeMessage = 'اختار لون من لوحة الألوان الأول.';
+          this.render();
+          return;
+        }
         const duplicateAt = this.codeGuess.findIndex((color, slot) => slot !== index && color === this.activeColor);
         if (duplicateAt !== -1) {
           this.codeMessage = 'اللون ده موجود في خانة تانية؛ اختار لون مختلف.';
@@ -87,14 +93,19 @@ export class BrainGame {
           this.render();
           return;
         }
-        this.activeSlot = index;
         this.codeGuess[index] = this.activeColor;
-        this.codeMessage = 'اختار اللون المناسب لكل خانة.';
+        this.codeMessage = 'تمام، اختار لون تاني للخانة اللي بعدها.';
         audio.play('tap');
         this.render();
         return;
       }
-      case 'code-color': this.activeColor = index; audio.play('tap'); this.render(); return;
+      case 'code-color':
+        if (!Number.isInteger(index) || index < 0 || index >= CODE_COLORS.length) return;
+        this.activeColor = index;
+        this.codeMessage = 'اختار الخانة اللي هتحط فيها اللون.';
+        audio.play('tap');
+        this.render();
+        return;
       case 'code-submit': this.submitCode(); return;
       case 'code-hint': this.hintCode(); return;
       case 'code-retry': this.resetCode(); return;
@@ -171,6 +182,7 @@ export class BrainGame {
     }
     this.codeGuess = Array(level.slots).fill(-1) as number[];
     this.activeSlot = 0;
+    this.activeColor = null;
     this.render();
   }
 
@@ -180,7 +192,7 @@ export class BrainGame {
     const position = Math.floor(this.stage % level.slots);
     this.activeSlot = position;
     this.activeColor = level.secret[position]!;
-    this.codeGuess[position] = level.secret[position]!;
+    this.codeGuess = applyCodeHint(level.secret, this.codeGuess, position);
     this.codeHintUsed = true;
     this.codeMessage = 'الخانة رقم ' + (position + 1) + ' لونها ' + CODE_COLOR_NAMES[this.activeColor] + '.';
     audio.play('open');
@@ -189,6 +201,7 @@ export class BrainGame {
 
   private resetCode(): void {
     this.codeGuess = Array(createCodeBreakerLevel(this.stage).slots).fill(-1) as number[];
+    this.activeColor = null;
     this.codeAttempts = [];
     this.codeWon = false;
     this.codeLost = false;

@@ -94,8 +94,8 @@ export function renderSpotPanel(level: SpotDifferenceLevel, right: boolean, foun
     const missing = differs && variation === 3;
     let drawing = missing ? '' : objectDrawing(kind, fill);
     if (differs && variation === 4) drawing += '<path d="m25-31 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="#ED786F" stroke="#FFFFFF" stroke-width="2"/>'
-    const mark = found.has(index) ? '<circle cx="' + x + '" cy="' + y + '" r="34" fill="#67C9A4" fill-opacity=".15" stroke="#258F75" stroke-width="4"/>' : hintTarget === index ? '<circle cx="' + x + '" cy="' + y + '" r="34" fill="none" stroke="#F0A94D" stroke-width="4" stroke-dasharray="7 5"/>' : '';
-    const hotspot = '<circle data-action="spot" data-index="' + index + '" cx="' + x + '" cy="' + y + '" r="34" fill="transparent" style="cursor:pointer"/>';
+    const mark = found.has(index) ? '<circle cx="' + x + '" cy="' + y + '" r="40" fill="#67C9A4" fill-opacity=".15" stroke="#258F75" stroke-width="4"/>' : hintTarget === index ? '<circle cx="' + x + '" cy="' + y + '" r="40" fill="none" stroke="#F0A94D" stroke-width="4" stroke-dasharray="7 5"/>' : '';
+    const hotspot = '<circle data-action="spot" data-index="' + index + '" cx="' + x + '" cy="' + y + '" r="40" fill="transparent" style="cursor:pointer"/>';
     return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rotate + ') scale(' + scale + ')">' + drawing + '</g>' + mark + hotspot;
   }).join('');
   return '<svg viewBox="0 0 420 250" role="img" aria-label="' + (right ? 'الصورة التانية' : 'الصورة الأولى') + '">' + background + items + '</svg>';

@@ -24,21 +24,23 @@ import {
   type ShapeTool
 } from './types';
 
-type ToolButton = { id: ArtTool; label: string; glyph: string; hint: string };
+type ToolButton = { id: ArtTool; label: string; icon: string; hint: string };
+const toolIcon = (content: string): string =>
+  '<svg viewBox="0 0 24 24" aria-hidden="true">' + content + '</svg>';
 const TOOLS: ToolButton[] = [
-  { id: 'pencil', label: 'قلم', glyph: '✎', hint: 'قلم رصاص' },
-  { id: 'soft-brush', label: 'ناعمة', glyph: '◌', hint: 'فرشاة ناعمة' },
-  { id: 'thick-brush', label: 'عريضة', glyph: '▰', hint: 'فرشاة سميكة' },
-  { id: 'marker', label: 'ماركر', glyph: '▰', hint: 'قلم ماركر شفاف' },
-  { id: 'airbrush', label: 'بخاخ', glyph: '◉', hint: 'فرشاة بخاخ ناعمة' },
-  { id: 'eraser', label: 'ممحاة', glyph: '▱', hint: 'ممحاة' },
-  { id: 'fill', label: 'ملء', glyph: '◧', hint: 'ملء المساحات' },
-  { id: 'eyedropper', label: 'لون', glyph: '⌖', hint: 'منتقي لون' },
-  { id: 'line', label: 'خط', glyph: '╱', hint: 'خط مستقيم' },
-  { id: 'rectangle', label: 'مربع', glyph: '□', hint: 'مستطيل' },
-  { id: 'ellipse', label: 'دائرة', glyph: '○', hint: 'شكل بيضاوي' },
-  { id: 'gradient', label: 'تدرّج', glyph: '◢', hint: 'تدرّج لوني من اللون المحدد إلى الشفاف' },
-  { id: 'text', label: 'نص', glyph: 'T', hint: 'كتابة نص على اللوحة' }
+  { id: 'pencil', label: 'قلم', icon: toolIcon('<path d="m4 20 4.2-1L19 8.2 15.8 5 5 15.8 4 20Z"/><path d="m13.8 7 3.2 3.2"/>'), hint: 'قلم رصاص' },
+  { id: 'soft-brush', label: 'ناعمة', icon: toolIcon('<path d="M4 20c4-1 5-4 6-8l7-7 4 4-7 7c-4 1-7 2-10 4Z"/><path d="M14 7 17 10"/>'), hint: 'فرشاة ناعمة' },
+  { id: 'thick-brush', label: 'عريضة', icon: toolIcon('<path d="m4 17 9-9 5 5-9 9H4v-5Z"/><path d="m12 9 3 3m-7 7 3 3"/>'), hint: 'فرشاة سميكة' },
+  { id: 'marker', label: 'ماركر', icon: toolIcon('<path d="m5 16 9-11 5 4-9 11H5v-4Z"/><path d="m12 8 5 4M4 20h14"/>'), hint: 'قلم ماركر شفاف' },
+  { id: 'airbrush', label: 'بخاخ', icon: toolIcon('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1m0-14-1 1M6 18l-1 1"/>'), hint: 'فرشاة بخاخ ناعمة' },
+  { id: 'eraser', label: 'ممحاة', icon: toolIcon('<path d="m7 16 8-10a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3l-7 8H9l-2-3Z"/><path d="m4 20 5-1m4-9 5 5"/>'), hint: 'ممحاة' },
+  { id: 'fill', label: 'ملء', icon: toolIcon('<path d="m3 11 8-8 10 10-8 8H7l-4-4v-6Z"/><path d="m8 6 10 10m-4 5h8"/><path d="M18 19v-2"/>'), hint: 'ملء المساحات' },
+  { id: 'eyedropper', label: 'لون', icon: toolIcon('<path d="m14 4 6 6-9 9-6 1 1-6 8-10Z"/><path d="m11 7 6 6M5 20l-2 2"/>'), hint: 'منتقي لون' },
+  { id: 'line', label: 'خط', icon: toolIcon('<path d="m5 19 14-14"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>'), hint: 'خط مستقيم' },
+  { id: 'rectangle', label: 'مربع', icon: toolIcon('<rect x="4" y="5" width="16" height="14" rx="1.5"/>'), hint: 'مستطيل' },
+  { id: 'ellipse', label: 'دائرة', icon: toolIcon('<ellipse cx="12" cy="12" rx="8" ry="6.5"/>'), hint: 'شكل بيضاوي' },
+  { id: 'gradient', label: 'تدرّج', icon: toolIcon('<path d="M4 5h16v14H4z"/><path d="M4 19 20 5M8 19l12-12M4 15 16 5" opacity=".65"/>'), hint: 'تدرّج لوني من اللون المحدد إلى الشفاف' },
+  { id: 'text', label: 'نص', icon: toolIcon('<path d="M4 6V4h16v2M12 4v16m-4 0h8"/>'), hint: 'كتابة نص على اللوحة' }
 ];
 const SHAPE_TOOLS: ShapeTool[] = ['line', 'rectangle', 'ellipse', 'gradient'];
 const BRUSH_TOOLS: BrushSettings['tool'][] = ['pencil', 'soft-brush', 'thick-brush', 'marker', 'airbrush', 'eraser'];
@@ -146,19 +148,19 @@ export class ArtStudio {
   }
 
   private editorMarkup(): string {
-    const tools = TOOLS.map(tool => `<button type="button" class="art-tool ${tool.id === this.selectedTool ? 'is-active' : ''}" data-art-tool="${tool.id}" aria-label="${tool.hint}" title="${tool.hint}"><span>${tool.glyph}</span><small>${tool.label}</small></button>`).join('');
+    const tools = TOOLS.map(tool => `<button type="button" class="art-tool ${tool.id === this.selectedTool ? 'is-active' : ''}" data-art-tool="${tool.id}" aria-label="${tool.hint}" title="${tool.hint}"><span class="art-tool-icon">${tool.icon}</span><small>${tool.label}</small></button>`).join('');
     const palette = ART_PALETTE.map(color => `<button type="button" class="art-swatch ${color === this.brush.color ? 'is-active' : ''}" data-art-color="${color}" style="--swatch:${color}" aria-label="اختاري اللون ${color}"></button>`).join('');
     return `<main class="art-studio-shell">
       <header class="art-studio-header">
         <button type="button" class="art-icon-button" data-art-home aria-label="الرئيسية" title="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></button>
         <div class="art-project-heading"><span class="art-eyebrow">استوديو الرسم</span><input id="art-project-name" maxlength="48" value="${this.escapeHtml(this.projectName)}" aria-label="اسم الرسمة" /></div>
         <div class="art-header-actions">
-          <button type="button" class="art-icon-button" data-art-new title="رسمة جديدة" aria-label="رسمة جديدة">＋</button>
-          <button type="button" class="art-icon-button" data-art-import title="استيراد صورة" aria-label="استيراد صورة">⇧</button>
+          <button type="button" class="art-icon-button" data-art-new title="رسمة جديدة" aria-label="رسمة جديدة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" class="art-icon-button" data-art-import title="استيراد صورة" aria-label="استيراد صورة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3"/></svg></button>
           <input type="file" id="art-image-file" accept="image/png,image/jpeg,image/webp" hidden />
-          <button type="button" class="art-icon-button" data-art-gallery title="المعرض" aria-label="المعرض">▦</button>
-          <button type="button" class="art-icon-button" data-art-save title="حفظ الرسمة" aria-label="حفظ الرسمة">⌑</button>
-          <button type="button" class="art-icon-button" data-art-export title="تصدير PNG" aria-label="تصدير PNG">⇩</button>
+          <button type="button" class="art-icon-button" data-art-gallery title="المعرض" aria-label="المعرض"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+          <button type="button" class="art-icon-button" data-art-save title="حفظ الرسمة" aria-label="حفظ الرسمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4h1Z"/><path d="M8 4v6h8V4M8 20v-7h8v7"/></svg></button>
+          <button type="button" class="art-icon-button" data-art-export title="تصدير PNG" aria-label="تصدير PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M4 20h16"/></svg></button>
         </div>
       </header>
 
@@ -167,8 +169,8 @@ export class ArtStudio {
           <div class="art-editor-toolbar">
             <div class="art-tool-list" aria-label="أدوات الرسم">${tools}</div>
             <div class="art-history-actions">
-              <button type="button" class="art-action-button" id="art-undo" title="تراجع">↶ <span>تراجع</span></button>
-              <button type="button" class="art-action-button" id="art-redo" title="إعادة">↷ <span>إعادة</span></button>
+              <button type="button" class="art-action-button" id="art-undo" title="تراجع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8 4 12l5 4M4 12h9a7 7 0 0 1 7 7"/></svg><span>تراجع</span></button>
+              <button type="button" class="art-action-button" id="art-redo" title="إعادة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 8 5 4-5 4m5-4h-9a7 7 0 0 0-7 7"/></svg><span>إعادة</span></button>
               <button type="button" class="art-action-button" id="art-clear-layer" title="مسح الطبقة">مسح</button>
             </div>
           </div>

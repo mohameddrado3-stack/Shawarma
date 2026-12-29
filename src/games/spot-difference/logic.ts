@@ -93,6 +93,7 @@ export function renderSpotPanel(level: SpotDifferenceLevel, right: boolean, foun
     const rotate = differs && variation === 2 ? 34 : 0;
     const missing = differs && variation === 3;
     let drawing = missing ? '' : objectDrawing(kind, fill);
+    if (differs && variation === 2) drawing += '<circle cx="24" cy="-19" r="6" fill="#ED786F" stroke="#FFFFFF" stroke-width="2"/>';
     if (differs && variation === 4) drawing += '<path d="m25-31 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="#ED786F" stroke="#FFFFFF" stroke-width="2"/>'
     const mark = found.has(index) ? '<circle cx="' + x + '" cy="' + y + '" r="40" fill="#67C9A4" fill-opacity=".15" stroke="#258F75" stroke-width="4"/>' : hintTarget === index ? '<circle cx="' + x + '" cy="' + y + '" r="40" fill="none" stroke="#F0A94D" stroke-width="4" stroke-dasharray="7 5"/>' : '';
     const hotspot = '<circle data-action="spot" data-index="' + index + '" cx="' + x + '" cy="' + y + '" r="40" fill="transparent" style="cursor:pointer"/>';

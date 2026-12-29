@@ -23,7 +23,11 @@ export function gamePage(game: GameInfo): string {
       '<button class="secondary-button memory-continue-button" data-memory-continue-stage="' + continueStage + '" data-memory-continue-mode="' + continueMode + '">' + continueLabel + '</button>';
     footer = 'اختار اللعب الهادي أو تحدي الوقت، وتقدر تكمل من آخر مرحلة وصلت لها.';
   } else {
-    actions = '<button class="primary-button" data-open-stages>اختار مرحلة</button><button class="secondary-button" data-play-game-stage="' + state.unlockedStage + '">كمّل من المرحلة ' + state.unlockedStage + '</button>';
+    const maximum = GAME_STAGE_LIMITS[game.id];
+    actions = '<button class="primary-button" data-open-stages>اختار مرحلة</button>' +
+      (state.unlockedStage <= maximum
+        ? '<button class="secondary-button" data-play-game-stage="' + state.unlockedStage + '">كمّل من المرحلة ' + state.unlockedStage + '</button>'
+        : '<button class="secondary-button" data-open-stages>راجع المراحل المكتملة</button>');
   }
 
   return '<main class="subpage game-landing">' +

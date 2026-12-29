@@ -209,10 +209,13 @@ export class App {
   }
 
   private mountMemoryGarden(generation: number, stage: number, mode: MemoryMode): void {
-    if (stage > progress.getGame('memory-garden').unlockedStage) {
+    const unlockedStage = progress.getGame('memory-garden').unlockedStage;
+    if (!Number.isSafeInteger(stage) || stage < 1 ||
+        stage > GAME_STAGE_LIMITS['memory-garden'] || stage > unlockedStage) {
       this.router.replace({ name: 'game', gameId: 'memory-garden' });
       return;
     }
+    storage.set('memory-garden:last-mode', mode);
     void import('../games/memory-garden/memory-garden').then(({ MemoryGardenGame: Game }) => {
       if (generation !== this.renderGeneration) return;
       this.memoryGarden = new Game(this.root, stage, mode, {
@@ -226,7 +229,8 @@ export class App {
 
   private mountBrainGame(generation: number, gameId: GameId, stage: number): void {
     if (!BRAIN_GAME_IDS.has(gameId)) return;
-    if (stage > progress.getGame(gameId).unlockedStage) {
+    if (!Number.isSafeInteger(stage) || stage < 1 ||
+        stage > GAME_STAGE_LIMITS[gameId] || stage > progress.getGame(gameId).unlockedStage) {
       this.router.replace({ name: 'game', gameId });
       return;
     }
@@ -420,6 +424,11 @@ export class App {
       if (feedback) feedback.textContent = muted ? 'كل الأصوات اتكتمت.' : 'الصوت اشتغل تاني.';
     });
     previewButton?.addEventListener('click', () => {
+      const current = audio.getSettings();
+      if (current.muted || current.effectsVolume <= 0) {
+        if (feedback) feedback.textContent = 'فعّلي الصوت أو ارفعي مستوى المؤثرات الأول.';
+        return;
+      }
       audio.play('success');
       if (feedback) feedback.textContent = 'شغّلنا نغمة تجريبية للمؤثرات.';
     });
@@ -427,8 +436,8 @@ export class App {
       const defaults = audio.resetSettings();
       if (music) music.value = String(Math.round(defaults.musicVolume * 100));
       if (effects) effects.value = String(Math.round(defaults.effectsVolume * 100));
-      if (musicOutput) musicOutput.value = music?.value + '%';
-      if (effectsOutput) effectsOutput.value = effects?.value + '%';
+      if (music && musicOutput) musicOutput.value = music.value + '%';
+      if (effects && effectsOutput) effectsOutput.value = effects.value + '%';
       if (muteButton) {
         muteButton.textContent = defaults.muted ? 'تشغيل الصوت' : 'كتم كل الأصوات';
         muteButton.classList.toggle('is-muted', defaults.muted);

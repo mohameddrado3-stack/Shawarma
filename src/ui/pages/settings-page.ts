@@ -49,7 +49,7 @@ export function settingsPage(): string {
         <span><strong>شاورما شغّالة أوفلاين</strong><small>الألعاب والتقدم وبياناتك محفوظة على نفس الجهاز.</small></span>
       </div>
       <div class="settings-divider"></div>
-      <div class="settings-meta"><span>الإصدار</span><b>2.0 · نسخة تجريبية</b></div>
+      <div class="settings-meta"><span>الإصدار</span><b>0.2.0 · نسخة تجريبية</b></div>
       <p class="settings-footnote">الموسيقى والمؤثرات بتتولد محليًا، ومفيش اتصال مطلوب أثناء اللعب.</p>
     </section>
   </main>`;

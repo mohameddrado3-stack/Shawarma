@@ -64,3 +64,10 @@ export function scoreCodeGuess(secret: readonly number[], guess: readonly number
   return { exact, misplaced };
 }
 
+
+
+export function calculateCodeBreakerStars(attempts: number, hintUsed: boolean): 1 | 2 | 3 {
+  const safeAttempts = Number.isSafeInteger(attempts) ? Math.max(1, attempts) : 10;
+  const base: 1 | 2 | 3 = safeAttempts <= 3 ? 3 : safeAttempts <= 6 ? 2 : 1;
+  return hintUsed ? Math.max(1, base - 1) as 1 | 2 | 3 : base;
+}

@@ -34,11 +34,11 @@ export function stagesPage(game: GameInfo, mode: MemoryMode = 'normal', requeste
     const stars = bestStarsByMode?.[String(n)] ?? state.bestStars[String(n)] ?? 0;
     const classes = 'stage-tile ' + (complete ? 'is-complete ' : '') + (unlocked ? 'is-open' : 'is-locked');
     if (game.id === 'memory-garden') {
-      return '<button type="button" class="' + classes + '" data-play-memory-stage="' + n + '" data-memory-mode="' + mode + '" ' + (unlocked ? '' : 'disabled') + ' aria-label="' + (unlocked ? 'ابدأ' : 'مقفولة') + ' مرحلة ' + n + '">' +
+      return '<button type="button" class="' + classes + '" style="--tile-index:' + index + '" data-play-memory-stage="' + n + '" data-memory-mode="' + mode + '" ' + (unlocked ? '' : 'disabled') + ' aria-label="' + (unlocked ? 'ابدأ' : 'مقفولة') + ' مرحلة ' + n + '">' +
         '<span class="stage-number">' + n + '</span><span class="stage-stars">' + (complete ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : unlocked ? 'ابدأ' : 'مقفولة') + '</span></button>';
     }
     if (game.id === 'code-breaker' || game.id === 'spot-difference' || game.id === 'word-scramble') {
-      return '<button type="button" class="' + classes + '" data-play-game-stage="' + n + '" ' + (unlocked ? '' : 'disabled') + ' aria-label="' + (unlocked ? 'ابدأ' : 'مقفولة') + ' مرحلة ' + n + '">' +
+      return '<button type="button" class="' + classes + '" style="--tile-index:' + index + '" data-play-game-stage="' + n + '" ' + (unlocked ? '' : 'disabled') + ' aria-label="' + (unlocked ? 'ابدأ' : 'مقفولة') + ' مرحلة ' + n + '">' +
         '<span class="stage-number">' + n + '</span><span class="stage-stars">' + (complete ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : unlocked ? 'ابدأ' : 'مقفولة') + '</span></button>';
     }
     return '<div class="' + classes + '" aria-label="مرحلة ' + n + '"><span class="stage-number">' + n + '</span><span class="stage-stars">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</span></div>';

@@ -205,3 +205,89 @@ button:focus-visible,input:focus-visible{outline:2px solid #80D9C5;outline-offse
   .settings-page .settings-card-main{padding:20px 15px}
   .settings-actions{grid-template-columns:1fr}
 }
+
+
+/* SHAWARMA MOTION SYSTEM — tactile, brief and battery-aware */
+:root { --motion-out:cubic-bezier(.18,.78,.24,1); --motion-spring:cubic-bezier(.2,1.35,.35,1); }
+.modern-home .home-hero { animation:shawarma-hero-in .65s var(--motion-out) both; }
+.modern-home .home-kicker span { animation:shawarma-pulse 2.8s ease-in-out infinite; }
+.modern-home .game-card { will-change:transform; animation:shawarma-card-in .5s var(--motion-out) both; }
+.modern-home .game-card:nth-child(1){animation-delay:.05s}
+.modern-home .game-card:nth-child(2){animation-delay:.10s}
+.modern-home .game-card:nth-child(3){animation-delay:.15s}
+.modern-home .game-card:nth-child(4){animation-delay:.20s}
+.modern-home .game-card:nth-child(5){animation-delay:.25s}
+.modern-home .card-art svg {transform-origin:50% 58%;animation:shawarma-art-float 5.2s ease-in-out infinite}
+.modern-home .game-card:nth-child(even) .card-art svg {animation-delay:-2.4s}
+.modern-home .card-arrow {transition:transform .22s var(--motion-out),color .22s ease}
+.modern-home .progress-overview {animation:shawarma-card-in .55s .28s var(--motion-out) both}
+.modern-home .overall-track i {transform-origin:right center;animation:shawarma-progress-in .9s .42s var(--motion-out) both}
+.settings-trigger,.subpage-header .icon-button,.primary-button,.secondary-button,.mute-button,
+.stage-pagination button,.letter-tile,.palette-token {
+ transition:transform .18s var(--motion-out),border-color .2s ease,background-color .2s ease,box-shadow .2s ease;
+ touch-action:manipulation;
+}
+.primary-button:active,.secondary-button:active,.mute-button:active,.stage-pagination button:active,
+.letter-tile:active,.palette-token:active,.settings-trigger:active {transform:translateY(1px) scale(.97)}
+.game-intro-card,.settings-card,.stages-heading,.puzzle-heading,.puzzle-card {
+ animation:shawarma-panel-in .48s var(--motion-out) both;
+}
+.stage-tile {
+ position:relative;overflow:hidden;
+ animation:shawarma-stage-in .42s var(--motion-out) both;
+ animation-delay:calc(min(var(--tile-index,0),23)*17ms);
+ transition:transform .2s var(--motion-out),box-shadow .2s ease,border-color .2s ease,background-color .2s ease;
+}
+.stage-tile.is-open:active {transform:scale(.94)}
+.stage-tile.is-complete:after {
+ content:"";position:absolute;inset:4px;border:1px solid #b3a0f04d;border-radius:12px;pointer-events:none;
+}
+.stage-tile.is-open:not(:disabled) .stage-number {text-shadow:0 0 16px #80d9c566}
+.code-slot {transition:transform .2s var(--motion-spring),border-color .2s ease,box-shadow .2s ease}
+.code-slot.is-active {box-shadow:0 0 0 3px #80d9c51f,0 0 22px #80d9c538}
+.palette-token.is-selected {transform:translateY(-4px) scale(1.1);box-shadow:0 0 0 3px #fff8,0 8px 18px #0004}
+.letter-tile:not(:disabled):active {transform:translateY(-3px) scale(.96)}
+.letter-tile.is-used {animation:shawarma-letter-picked .22s var(--motion-spring) both}
+.spot-track i {transition:width .32s var(--motion-out)}
+.puzzle-result {animation:shawarma-result-in .55s var(--motion-spring) both}
+.result-medal {animation:shawarma-medal-in .7s .12s var(--motion-spring) both}
+.memory-card-inner {will-change:transform}
+.memory-card.is-matched .memory-card-front {animation:shawarma-match-glow .6s ease-out both}
+.art-tool,.art-action-button,.art-layer-row,.art-swatch {
+ transition:transform .16s var(--motion-out),background-color .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.art-tool:active,.art-action-button:active,.art-swatch:active {transform:scale(.94)}
+@keyframes shawarma-hero-in {from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shawarma-card-in {from{opacity:0;transform:translateY(17px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shawarma-panel-in {from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shawarma-stage-in {from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shawarma-art-float {0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
+@keyframes shawarma-pulse {0%,100%{box-shadow:0 0 0 4px #f3c66b20}50%{box-shadow:0 0 0 7px #f3c66b08}}
+@keyframes shawarma-progress-in {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes shawarma-letter-picked {0%{transform:scale(.85)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shawarma-result-in {from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shawarma-medal-in {from{opacity:0;transform:rotate(-16deg) scale(.45)}to{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes shawarma-match-glow {0%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+@media (hover:hover) and (pointer:fine) {
+ .modern-home .game-card:hover {transform:translateY(-4px);border-color:color-mix(in srgb,var(--glow),white 18%);box-shadow:0 18px 34px #0005,0 0 24px color-mix(in srgb,var(--glow),transparent 84%)}
+ .modern-home .game-card:hover .card-arrow {transform:translateX(-4px);color:#80d9c5}
+ .stage-tile.is-open:hover:not(:disabled) {transform:translateY(-3px);box-shadow:0 10px 24px #0004,0 0 0 1px #80d9c54d}
+}
+@media(max-width:360px) {
+ .modern-home .game-grid{gap:8px}
+ .modern-home .game-card{min-height:168px;padding:10px;border-radius:18px}
+ .modern-home .card-art{width:72px;height:72px}
+ .stage-grid{gap:7px}
+ .stage-tile{border-radius:13px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .modern-home .home-hero,.modern-home .home-kicker span,.modern-home .game-card,
+ .modern-home .card-art svg,.modern-home .progress-overview,.modern-home .overall-track i,
+ .game-intro-card,.settings-card,.stages-heading,.puzzle-heading,.puzzle-card,.stage-tile,
+ .letter-tile.is-used,.puzzle-result,.result-medal,.memory-card.is-matched .memory-card-front {
+  animation:none!important;transform:none!important;
+ }
+ .modern-home .game-card,.stage-tile,.primary-button,.secondary-button,.letter-tile {
+  transition:none!important;
+ }
+}

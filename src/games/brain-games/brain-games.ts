@@ -2,8 +2,8 @@ import type { GameId } from '../../data/games';
 import { GAME_STAGE_LIMITS } from '../../data/game-limits';
 import { progress } from '../../core/progress-manager';
 import { audio } from '../../core/audio-manager';
-import { applyCodeHint, CODE_COLORS, CODE_COLOR_NAMES, createCodeBreakerLevel, scoreCodeGuess } from '../code-breaker/logic';
-import { createSpotDifferenceLevel, isSpotDifferenceTarget, renderSpotPanel } from '../spot-difference/logic';
+import { applyCodeHint, calculateCodeBreakerStars, CODE_COLORS, CODE_COLOR_NAMES, createCodeBreakerLevel, scoreCodeGuess } from '../code-breaker/logic';
+import { calculateSpotDifferenceStars, createSpotDifferenceLevel, isSpotDifferenceTarget, renderSpotPanel } from '../spot-difference/logic';
 import { getWordScrambleLevel } from '../word-scramble/logic';
 
 
@@ -154,7 +154,7 @@ export class BrainGame {
       '<button type="button" class="palette-token ' + (this.activeColor === index ? 'is-selected' : '') + '" data-action="code-color" data-index="' + index + '" style="--token-color:' + CODE_COLORS[index] + '" aria-label="' + CODE_COLOR_NAMES[index] + '"></button>'
     ).join('');
     let result = '';
-    if (this.codeWon) result = this.renderCompletion(this.codeAttempts.length <= 3 ? 3 : this.codeAttempts.length <= 6 ? 2 : 1, 'فكّيت الشفرة بنجاح!');
+    if (this.codeWon) result = this.renderCompletion(calculateCodeBreakerStars(this.codeAttempts.length, this.codeHintUsed), 'فكّيت الشفرة بنجاح!');
     else if (this.codeLost) result = this.renderCompletion(0, 'المحاولات خلصت، جرّب تاني.', 'code-retry');
     return this.shell('شفرة الرموز', 'فكّر في كل محاولة', '<section class="puzzle-card"><div class="code-meta"><span>المحاولات</span><b>' + this.codeAttempts.length + ' / ' + level.maxAttempts + '</b></div><p class="puzzle-instruction">كوّن شفرة من ' + level.slots + ' ألوان مختلفة. التلميح هيقولك كام لون صح وفي مكانه.</p>' +
       '<div class="code-slots">' + slots + '</div><p class="mini-label">اختار لون</p><div class="code-palette">' + palette + '</div>' +
@@ -170,7 +170,7 @@ export class BrainGame {
     if (score.exact === level.slots) {
       this.codeWon = true;
       this.codeMessage = 'الشفرة اتفكت.';
-      this.notifyComplete(this.codeAttempts.length <= 3 ? 3 : this.codeAttempts.length <= 6 ? 2 : 1);
+      this.notifyComplete(calculateCodeBreakerStars(this.codeAttempts.length, this.codeHintUsed));
       audio.play('success');
     } else if (this.codeAttempts.length >= level.maxAttempts) {
       this.codeLost = true;
@@ -216,7 +216,7 @@ export class BrainGame {
     const found = this.spotFound.size;
     const left = renderSpotPanel(level, false, this.spotFound, this.spotHintTarget);
     const right = renderSpotPanel(level, true, this.spotFound, this.spotHintTarget);
-    const result = found === 5 ? this.renderCompletion(this.spotMisses <= 1 ? 3 : this.spotMisses <= 4 ? 2 : 1, 'عينك لقطت كل الاختلافات!') : '';
+    const result = found === 5 ? this.renderCompletion(calculateSpotDifferenceStars(this.spotMisses, this.spotHintUsed), 'عينك لقطت كل الاختلافات!') : '';
     return this.shell('مين المختلف؟', 'لاحظ التفاصيل الصغيرة', '<section class="puzzle-card"><div class="spot-progress"><span>الاختلافات</span><b>' + found + ' / 5</b></div><div class="spot-track"><i style="width:' + (found * 20) + '%"></i></div><div class="spot-pictures"><div class="spot-frame"><span>الصورة الأولى</span>' + left + '</div><div class="spot-frame"><span>الصورة التانية</span>' + right + '</div></div><p class="puzzle-message" role="status">' + escapeHtml(this.spotMessage) + '</p><div class="puzzle-actions"><button class="secondary-button" data-action="spot-hint" ' + (this.spotHintUsed || found === 5 ? 'disabled' : '') + '>ورّيني تلميح</button><span class="spot-misses">محاولات غلط: ' + this.spotMisses + '</span></div></section>' + result);
   }
 
@@ -237,7 +237,7 @@ export class BrainGame {
     this.spotMessage = 'صح! لقيت اختلاف كمان.';
     audio.play('success');
     if (this.spotFound.size === 5) {
-      const stars = this.spotMisses <= 1 ? 3 : this.spotMisses <= 4 ? 2 : 1;
+      const stars = calculateSpotDifferenceStars(this.spotMisses, this.spotHintUsed);
       this.notifyComplete(stars);
     }
     this.render();

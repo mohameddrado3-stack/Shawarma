@@ -102,3 +102,10 @@ export function renderSpotPanel(level: SpotDifferenceLevel, right: boolean, foun
   return '<svg viewBox="0 0 420 250" role="img" aria-label="' + (right ? 'الصورة التانية' : 'الصورة الأولى') + '">' + background + items + '</svg>';
 }
 
+
+
+export function calculateSpotDifferenceStars(misses: number, hintUsed: boolean): 1 | 2 | 3 {
+  const safeMisses = Number.isSafeInteger(misses) ? Math.max(0, misses) : Number.MAX_SAFE_INTEGER;
+  const base: 1 | 2 | 3 = safeMisses <= 1 ? 3 : safeMisses <= 4 ? 2 : 1;
+  return hintUsed ? Math.max(1, base - 1) as 1 | 2 | 3 : base;
+}

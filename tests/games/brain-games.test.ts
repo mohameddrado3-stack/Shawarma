@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyCodeHint, createCodeBreakerLevel, scoreCodeGuess } from '../../src/games/code-breaker/logic';
-import { createSpotDifferenceLevel, isSpotDifferenceTarget, renderSpotPanel, validateSpotDifferenceLevel } from '../../src/games/spot-difference/logic';
+import { applyCodeHint, calculateCodeBreakerStars, createCodeBreakerLevel, scoreCodeGuess } from '../../src/games/code-breaker/logic';
+import { calculateSpotDifferenceStars, createSpotDifferenceLevel, isSpotDifferenceTarget, renderSpotPanel, validateSpotDifferenceLevel } from '../../src/games/spot-difference/logic';
 import { getWordScrambleLevel, validateWordScrambleContent } from '../../src/games/word-scramble/logic';
 
 describe('Code Breaker content and scoring', () => {
@@ -27,6 +27,14 @@ describe('Code Breaker content and scoring', () => {
     expect(scoreCodeGuess([0, 1, 2, 3], [0, 1, 2, 3])).toEqual({ exact: 4, misplaced: 0 });
   });
 
+  it('deducts one star when a hint is used', () => {
+    expect(calculateCodeBreakerStars(2, false)).toBe(3);
+    expect(calculateCodeBreakerStars(2, true)).toBe(2);
+    expect(calculateCodeBreakerStars(5, false)).toBe(2);
+    expect(calculateCodeBreakerStars(5, true)).toBe(1);
+    expect(calculateCodeBreakerStars(10, true)).toBe(1);
+  });
+
   it('rejects incomplete guesses', () => {
     expect(() => scoreCodeGuess([0, 1], [0])).toThrow(RangeError);
     expect(() => scoreCodeGuess([0, 1], [0, -1])).toThrow(RangeError);
@@ -46,6 +54,14 @@ describe('Spot the Difference level content', () => {
       expect(isSpotDifferenceTarget(level, unchangedIndex)).toBe(false);
       expect(renderSpotPanel(level, false, new Set(), null)).not.toBe(renderSpotPanel(level, true, new Set(), null));
     }
+  });
+
+  it('deducts one star when a hint is used', () => {
+    expect(calculateSpotDifferenceStars(0, false)).toBe(3);
+    expect(calculateSpotDifferenceStars(0, true)).toBe(2);
+    expect(calculateSpotDifferenceStars(3, false)).toBe(2);
+    expect(calculateSpotDifferenceStars(3, true)).toBe(1);
+    expect(calculateSpotDifferenceStars(8, true)).toBe(1);
   });
 
   it('rejects an invalid or duplicated difference target', () => {
